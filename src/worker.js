@@ -394,6 +394,17 @@ export default {
 
     // Machine-readable & AI-native endpoints
     if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.0.0', chains: Object.keys(ALLOWED_CHAINS) });
+    if (p === '/robots.txt') {
+      return new Response(`User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`, {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+    if (p === '/sitemap.xml') {
+      const allW = await loadAllWishes(kv);
+      const urls = ['', '/post', '/leaderboard', '/developers', '/rules', '/llms.txt', ...allW.filter(w => w.shareVerified).map(w => `/w/${w.id}`)];
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>`;
+      return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+    }
     if (p === '/mcp' && request.method === 'POST') return handleMcp(kv, request);
     if (p === '/llms.txt') {
       return new Response(
