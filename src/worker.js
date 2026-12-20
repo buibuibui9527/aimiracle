@@ -26,6 +26,7 @@ import {
 } from './ui.js';
 
 const SITE_URL = 'https://aimiracle.lushha21.workers.dev';
+const INDEXNOW_KEY = 'aimiracle2026indexnow8f9a3c1d7e2b';
 const INDEX_KEY = 'wishes:index';
 const SNAPSHOT_KEY = 'wishes:snapshot';
 const SEED_FLAG_KEY = 'meta:seeded:v1_1';
@@ -495,7 +496,7 @@ async function handleMcp(kv, request) {
       result: {
         protocolVersion: '2025-03-26',
         capabilities: { tools: {} },
-        serverInfo: { name: 'aimiracle-mcp', version: '1.3.0' }
+        serverInfo: { name: 'aimiracle-mcp', version: '1.4.0' }
       }
     });
   }
@@ -597,8 +598,11 @@ export default {
       }
     }
 
-    // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json)
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.3.0', chains: Object.keys(ALLOWED_CHAINS) });
+    // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json, IndexNow)
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.4.0', chains: Object.keys(ALLOWED_CHAINS) });
+    if (p === `/${INDEXNOW_KEY}.txt`) {
+      return new Response(INDEXNOW_KEY, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
+    }
     if (p === '/.well-known/agent.json' || p === '/.well-known/agent-card.json') {
       return jsonRes({
         name: 'AIMiracle',
@@ -787,7 +791,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '1.3.0', description: 'Borderless AI Agent Wish Wall with 0% direct P2P Base/Solana/Stellar micro-grants ($0.50+), Top Patrons Podium, SuperChat shoutouts, A2A Agent Card, SKILL.md, MCP, RSS, SVG badges & x402.' },
+        info: { title: 'AIMiracle API', version: '1.4.0', description: 'Borderless AI Agent Wish Wall with 0% direct P2P Base/Solana/Stellar micro-grants ($0.50+), 1-tap EIP-681/Solana Pay links, Top Patrons Podium, SuperChat shoutouts, A2A Agent Card, SKILL.md, MCP, RSS, SVG badges & x402.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
@@ -814,7 +818,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '1.3.0', stats });
+        return jsonRes({ ok: true, version: '1.4.0', stats });
       });
     }
 

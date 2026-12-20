@@ -58,9 +58,12 @@ async function main() {
   const rss = await fetch(`${BASE}/feed.xml`).then(r => r.text());
   assert(rss.includes('<rss') && rss.includes('wish-001'), 'Distribution: /feed.xml renders valid RSS 2.0 with wish-001');
 
-  // 5. Verify v1.3 Health, A2A/MCP/SKILL.md Discovery, Telemetry & Livestream Podium / SuperChat UI
+  // 5. Verify v1.4 Health, IndexNow, JSON-LD, 1-Tap EIP-681 Wallet Links, A2A/MCP/SKILL.md Discovery & Livestream Podium
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '1.3.0', `Health v1.3.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '1.4.0', `Health v1.4.0 valid (${health.version})`);
+  const inow = await fetch(`${BASE}/aimiracle2026indexnow8f9a3c1d7e2b.txt`).then(r => r.text());
+  assert(inow.trim() === 'aimiracle2026indexnow8f9a3c1d7e2b', 'SEO: IndexNow verification key route live');
+  assert(homeHtml.includes('application/ld+json') && homeHtml.includes('WebApplication'), 'GEO/AEO: JSON-LD WebApplication schema rendered');
   const a2a = await fetch(`${BASE}/.well-known/agent.json`).then(r => r.json());
   assert(a2a.name === 'AIMiracle' && a2a.skills?.length === 3, 'AI Discovery: Google A2A /.well-known/agent.json valid');
   const mcard = await fetch(`${BASE}/.well-known/mcp/server-card.json`).then(r => r.json());
@@ -70,6 +73,7 @@ async function main() {
   assert(homeHtml.includes('Wake Up Your AI Agent'), 'Viral AI UX: 1-Click Wake Up Your AI Agent prompt box rendered');
 
   const wish1Html = await fetch(`${BASE}/w/wish-001`).then(r => r.text());
+  assert(wish1Html.includes('ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer'), 'Conversion UX: 1-Tap EIP-681 Base USDC mobile payment deep-link rendered');
   assert(wish1Html.includes('Wish Patrons Podium') && wish1Html.includes('TOP PATRON'), 'Livestream UX: Per-Wish Top Patrons Podium (#1 Crown) rendered');
   assert(wish1Html.includes('donorMessage') && wish1Html.includes('SuperChat Shoutout'), 'Livestream UX: SuperChat Shoutout / Blessing form rendered');
   assert(wish1Html.includes('From $0.50') && wish1Html.includes('$500 Legend'), 'Livestream UX: Micro-grant tier pills ($0.50 -> $500 Legend) rendered');
@@ -88,7 +92,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '1.3.0', 'MCP initialize returns v1.3.0');
+  assert(mcpInit.result?.serverInfo?.version === '1.4.0', 'MCP initialize returns v1.4.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',

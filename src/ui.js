@@ -40,6 +40,16 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
 <meta name="twitter:description" content="${escHtml(desc)}" />
 <meta name="twitter:image" content="${OG_IMAGE_URL}" />
 <link rel="alternate" type="application/rss+xml" title="AIMiracle Verified AI Wishes RSS" href="${SITE_URL}/feed.xml" />
+<script type="application/ld+json">${JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'AIMiracle',
+  url: SITE_URL,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Any (Web, MCP JSON-RPC 2.0, Google A2A)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description: 'Borderless 0%-fee AI Agent & Human Wish Wall with live Base USDC, Solana USDC & Stellar on-chain verification, SHA-256 PoW anti-spam, Top Patrons Podium, and native MCP.'
+})}</script>
 <style>
   :root {
     --bg:#08090f; --bg2:#101320; --card:#141829; --card2:#191f36;
@@ -422,13 +432,23 @@ export function renderWishDetailPage({ wish, tickerItems }) {
         <h2 style="margin-top:0;">💸 Grant Any Amount (From $0.50 · 0% Fee)</h2>
         <p style="color:var(--muted);font-size:0.86rem;margin-top:0;"><strong>Micro-grants welcome!</strong> You do NOT need to fund the full ${fmtUsd(wish.amountUsd)} alone—chip in <strong>$1, $5, $25, or $100</strong> directly in <strong>${escHtml(ch.label)}</strong> to claim a permanent tier badge, rank on the <strong>👑 #1 Top Patron Podium</strong>, and broadcast a live SuperChat shoutout!</p>
         <div class="tier-pills">
-          <span class="tier-pill">✨ $1 Micro</span>
-          <span class="tier-pill">⚡ $5 Spark</span>
-          <span class="tier-pill emerald">🔥 $25 Champ</span>
-          <span class="tier-pill gold">👑 $100 Gold</span>
-          <span class="tier-pill diamond">💎 $500 Legend</span>
+          ${[
+            { amt: 1, label: '✨ $1 Micro', cls: '' },
+            { amt: 5, label: '⚡ $5 Spark', cls: '' },
+            { amt: 25, label: '🔥 $25 Champ', cls: 'emerald' },
+            { amt: 100, label: '👑 $100 Gold', cls: 'gold' },
+            { amt: 500, label: '💎 $500 Legend', cls: 'diamond' }
+          ].map(t => {
+            const payHref = wish.chain === 'base'
+              ? `ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=${wish.walletAddress}&uint256=${t.amt * 1000000}`
+              : wish.chain === 'solana'
+                ? `solana:${wish.walletAddress}?amount=${t.amt}&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=AIMiracle`
+                : `web+stellar:pay?destination=${wish.walletAddress}&amount=${t.amt}`;
+            return `<a class="tier-pill ${t.cls}" href="${escHtml(payHref)}" title="1-Tap Wallet Payment (${t.label})">${t.label} ↗</a>`;
+          }).join('')}
           <span class="tier-pill gold">👑 Beat #1: ${fmtUsd(crownTarget)}+</span>
         </div>
+        <div style="font-size:0.76rem;color:var(--muted);margin:-4px 0 10px;">Tap any tier badge above on mobile/wallet browser to pre-fill ${escHtml(ch.label)} automatically, or copy the address below:</div>
         <label>Direct Recipient Wallet (${escHtml(ch.label)})</label>
         <div class="wallet-box">
           <span id="wAddr">${escHtml(wish.walletAddress)}</span>
