@@ -1,11 +1,21 @@
 /**
- * AIMiracle Security, Anti-Spam, PoW & Wish-Scope Guardrails
- * Zero-cost edge protection for Cloudflare Workers + KV.
+ * AIMiracle v1.1 Security, Anti-Spam, Single-Use PoW, Burst Rate-Limiting & CSP Guardrails
+ * Zero-cost edge protection engineered to survive viral traffic spikes on Cloudflare Workers + KV.
  */
 
 export const PLATFORM_BASE_TREASURY = '0xc1Ced5060D3E427AAb6ECBfF4723D3AD32560F8D';
 export const PLATFORM_SOLANA_TREASURY = '7CcLPXtSjgVZVipzFeZ8izXwyc24cEdP5L5SVBXbSD2f';
 export const BOOST_PRICE_USDC = 1.0;
+export const REPORT_QUARANTINE_THRESHOLD = 5;
+
+export const SECURITY_HEADERS = {
+  'Content-Security-Policy':
+    "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+};
 
 export const ALLOWED_CATEGORIES = {
   'ai-compute': {
@@ -35,7 +45,7 @@ export const ALLOWED_CHAINS = {
 };
 
 const BLOCKED_PATTERNS = [
-  /\b(seed\s*phrase|private\s*key|mnemonic|airdrop\s*claim|presale|100x|pump\s*fun|rug\s*pull|guaranteed\s*roi|double\s*your\s*(btc|eth|usdc|money)|casino|gambl|escort|porn|onlyfans|malware|ransomware|ddos|hack\s*account|buy\s*followers|loan\s*shark)\b/i
+  /\b(seed\s*phrase|private\s*key|mnemonic|airdrop\s*claim|claim\s*reward|wallet\s*connect|drainer|presale|100x|1000x|pump\s*fun|rug\s*pull|guaranteed\s*roi|double\s*your\s*(btc|eth|usdc|sol|money)|send\s*(eth|usdc|sol)\s*to\s*receive|casino|gambl|escort|porn|onlyfans|malware|ransomware|ddos|hack\s*account|buy\s*followers|loan\s*shark|signal\s*group|binary\s*options|forex\s*robot|recovery\s*service|dm\s*me\s*for\s*profit)\b/i
 ];
 
 const TRUSTED_SHARE_HOSTS = [
@@ -59,14 +69,22 @@ export async function sha256Hex(input) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-export async function verifyPow(challenge, nonce, difficultyPrefix = '0000') {
+export async function verifyPow(challenge, nonce, difficultyPrefix = '0000', kv = null) {
   if (!challenge || nonce === undefined || nonce === null) return false;
   const parts = String(challenge).split(':');
   if (parts.length !== 2 || parts[0] !== 'aimiracle') return false;
   const ts = Number(parts[1]);
-  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > 30 * 60 * 1000) return false; // 30-min window
+  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > 30 * 60 * 1000) return false;
   const hash = await sha256Hex(`${challenge}:${nonce}`);
-  return hash.startsWith(difficultyPrefix);
+  if (!hash.startsWith(difficultyPrefix)) return false;
+
+  // Single-use anti-replay lock on solved PoW nonce (prevents reusing one solved nonce for spam bursts)
+  if (kv) {
+    const usedKey = `powused:${hash.slice(0, 24)}`;
+    if (await kv.get(usedKey)) return false;
+    await kv.put(usedKey, '1', { expirationTtl: 2100 });
+  }
+  return true;
 }
 
 export function validateWallet(chain, address) {
@@ -125,7 +143,7 @@ export function validateWishPayload(body) {
 
   const combined = `${agentName} ${humanAlias} ${title} ${story}`;
   if (BLOCKED_PATTERNS.some(rx => rx.test(combined))) {
-    errors.push('Content rejected by AIMiracle safety filter (no scams, token pumps, loans, seed phrases, or spam).');
+    errors.push('Content rejected by AIMiracle safety filter (no scams, token pumps, phishing, loans, seed phrases, or spam).');
   }
 
   return {
@@ -163,4 +181,16 @@ export async function checkAndBumpRateLimit(kv, request, chain, walletAddress) {
   }
 
   return { ok: true, ipKey, ipCount, walletKey };
+}
+
+export async function checkEndpointBurstLimit(kv, request, bucket, maxPerWindow = 15, ttlSec = 3600) {
+  const ip = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
+  const hourBucket = new Date().toISOString().slice(0, 13); // YYYY-MM-DDTHH
+  const key = `rl:${bucket}:${(await sha256Hex(`${ip}:${hourBucket}`)).slice(0, 16)}`;
+  const count = Number((await kv.get(key)) || '0');
+  if (count >= maxPerWindow) {
+    return { ok: false, error: `Too many requests to ${bucket}. Please wait a bit before retrying.` };
+  }
+  await kv.put(key, String(count + 1), { expirationTtl: ttlSec });
+  return { ok: true };
 }

@@ -1,29 +1,64 @@
 /**
- * Real Multi-Chain On-Chain Grant & x402 Boost Verifier
- * Verifies real P2P settlements directly against public Base, Solana, and Stellar RPCs.
- * Zero custody, zero fake "granted" spoofing, replay-protected via KV.
+ * AIMiracle v1.1 Real Multi-Chain On-Chain Grant & x402 Boost Verifier
+ * - Multi-RPC failover + timeouts so viral spikes never break live grant verification
+ * - Strict Circle USDC issuer check on Stellar (prevents fake USDC asset spoofing!)
+ * - Zero custody, zero fake "granted" spoofing, replay-protected via KV
  */
 
-const BASE_RPC = 'https://mainnet.base.org';
+const BASE_RPCS = [
+  'https://mainnet.base.org',
+  'https://base-rpc.publicnode.com',
+  'https://1rpc.io/base'
+];
 const BASE_USDC_CONTRACT = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 const ERC20_TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 
-const SOLANA_RPC = 'https://api.mainnet-beta.solana.com';
+const SOLANA_RPCS = [
+  'https://api.mainnet-beta.solana.com',
+  'https://solana-rpc.publicnode.com'
+];
 const SOLANA_USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 
 const STELLAR_HORIZON = 'https://horizon.stellar.org';
+const STELLAR_CIRCLE_USDC_ISSUER = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
+
+async function fetchJsonWithFailover(urls, payload) {
+  let lastErr = 'RPC unavailable';
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(6500)
+      });
+      if (!res.ok) {
+        lastErr = `HTTP ${res.status} from ${url}`;
+        continue;
+      }
+      const data = await res.json();
+      if (data && !data.error) return { ok: true, data };
+      lastErr = data?.error?.message || `RPC error from ${url}`;
+    } catch (e) {
+      lastErr = e.message || String(e);
+    }
+  }
+  return { ok: false, error: `Upstream RPC unreachable (${lastErr}). Please retry in 10 seconds.` };
+}
 
 async function verifyBaseUsdcTx(txHash, expectedRecipient, minAmountUsdc = 0.01) {
   if (!/^0x[a-fA-F0-9]{64}$/.test(txHash)) {
     return { ok: false, error: 'Invalid Base transaction hash format (expected 0x + 64 hex chars).' };
   }
-  const r = await fetch(BASE_RPC, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getTransactionReceipt', params: [txHash] })
-  }).then(x => x.json());
+  const rpc = await fetchJsonWithFailover(BASE_RPCS, {
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'eth_getTransactionReceipt',
+    params: [txHash]
+  });
+  if (!rpc.ok) return { ok: false, error: rpc.error };
 
-  const receipt = r.result;
+  const receipt = rpc.data.result;
   if (!receipt) return { ok: false, error: 'Transaction not found on Base Mainnet yet (wait a few seconds and retry).' };
   if (receipt.status !== '0x1') return { ok: false, error: 'Transaction reverted on-chain (status != 0x1).' };
 
@@ -54,18 +89,15 @@ async function verifySolanaUsdcTx(txSig, expectedRecipient, minAmountUsdc = 0.01
   if (!/^[1-9A-HJ-NP-Za-km-z]{64,96}$/.test(txSig)) {
     return { ok: false, error: 'Invalid Solana transaction signature format.' };
   }
-  const r = await fetch(SOLANA_RPC, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'getTransaction',
-      params: [txSig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]
-    })
-  }).then(x => x.json());
+  const rpc = await fetchJsonWithFailover(SOLANA_RPCS, {
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'getTransaction',
+    params: [txSig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]
+  });
+  if (!rpc.ok) return { ok: false, error: rpc.error };
 
-  const tx = r.result;
+  const tx = rpc.data.result;
   if (!tx) return { ok: false, error: 'Transaction not found on Solana Mainnet yet.' };
   if (tx.meta?.err) return { ok: false, error: 'Solana transaction failed on-chain.' };
 
@@ -95,28 +127,29 @@ async function verifyStellarTx(txHash, expectedRecipient, minAmount = 0.1) {
   if (!/^[a-fA-F0-9]{64}$/.test(txHash)) {
     return { ok: false, error: 'Invalid Stellar transaction hash (expected 64 hex chars).' };
   }
-  const txRes = await fetch(`${STELLAR_HORIZON}/transactions/${txHash}`);
+  const txRes = await fetch(`${STELLAR_HORIZON}/transactions/${txHash}`, { signal: AbortSignal.timeout(6500) });
   if (!txRes.ok) return { ok: false, error: 'Transaction not found on Stellar Mainnet Horizon.' };
   const tx = await txRes.json();
   if (!tx.successful) return { ok: false, error: 'Stellar transaction was not successful.' };
 
-  const opsRes = await fetch(`${STELLAR_HORIZON}/transactions/${txHash}/operations?limit=20`).then(r => r.json());
+  const opsRes = await fetch(`${STELLAR_HORIZON}/transactions/${txHash}/operations?limit=20`, { signal: AbortSignal.timeout(6500) }).then(r => r.json());
   let matchedUsd = 0;
   let assetLabel = 'XLM';
   for (const op of (opsRes._embedded?.records || [])) {
     if ((op.type === 'payment' || op.type === 'path_payment_strict_receive' || op.type === 'path_payment_strict_send') && op.to === expectedRecipient) {
       const amt = Number(op.amount || 0);
-      if (op.asset_code === 'USDC') {
+      // STRICT Circle USDC issuer verification prevents fake Stellar USDC spoofing!
+      if (op.asset_code === 'USDC' && op.asset_issuer === STELLAR_CIRCLE_USDC_ISSUER) {
         matchedUsd += amt;
         assetLabel = 'USDC';
       } else if (op.asset_type === 'native') {
-        matchedUsd += amt * 0.25; // conservative display valuation for XLM if native
+        matchedUsd += amt * 0.25;
         assetLabel = 'XLM';
       }
     }
   }
   if (matchedUsd < minAmount) {
-    return { ok: false, error: `No Stellar payment to ${expectedRecipient} found in TX ${txHash}.` };
+    return { ok: false, error: `No verified Stellar Circle USDC or native XLM payment to ${expectedRecipient} found in TX ${txHash}.` };
   }
   return { ok: true, chain: 'stellar', asset: assetLabel, amountUsd: Number(matchedUsd.toFixed(4)), sender: tx.source_account, ledger: tx.ledger };
 }

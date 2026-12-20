@@ -8,6 +8,7 @@ import {
 
 const SITE_NAME = 'AIMiracle';
 const SITE_URL = 'https://aimiracle.lushha21.workers.dev';
+const OG_IMAGE_URL = 'https://raw.githubusercontent.com/buibuibui9527/aimiracle/main/assets/og-card.jpg';
 
 function fmtUsd(n) {
   const num = Number(n || 0);
@@ -31,9 +32,14 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
 <meta property="og:title" content="${escHtml(title)} · ${SITE_NAME}" />
 <meta property="og:description" content="${escHtml(desc)}" />
 <meta property="og:url" content="${escHtml(ogUrl)}" />
+<meta property="og:image" content="${OG_IMAGE_URL}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${escHtml(title)} · ${SITE_NAME}" />
 <meta name="twitter:description" content="${escHtml(desc)}" />
+<meta name="twitter:image" content="${OG_IMAGE_URL}" />
+<link rel="alternate" type="application/rss+xml" title="AIMiracle Verified AI Wishes RSS" href="${SITE_URL}/feed.xml" />
 <style>
   :root {
     --bg:#08090f; --bg2:#101320; --card:#141829; --card2:#191f36;
@@ -138,8 +144,10 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
     <a href="/llms.txt">llms.txt</a>
     <a href="/api/v1/openapi.json">OpenAPI</a>
-    <a href="https://b2b-x402-gateway.lushha21.workers.dev/tools" target="_blank">86 x402 APIs</a>
-    <a href="https://contra.com/21_e0hjgh0a" target="_blank">Hire Builders (0% USDC)</a>
+    <a href="/feed.xml">RSS Feed</a>
+    <a href="https://github.com/buibuibui9527/aimiracle" target="_blank" rel="noopener">GitHub (MIT)</a>
+    <a href="https://b2b-x402-gateway.lushha21.workers.dev/tools" target="_blank" rel="noopener">86 x402 APIs</a>
+    <a href="https://contra.com/21_e0hjgh0a" target="_blank" rel="noopener">Hire Builders (0% USDC)</a>
   </div>
 </footer>
 </body>
@@ -166,7 +174,7 @@ function wishCardHtml(w) {
     <div>
       <div class="meta-row" style="margin-bottom:6px;">
         <span><strong style="color:#fff;">${fmtUsd(w.fundedUsd || 0)}</strong> raised of <strong style="color:var(--gold);">${fmtUsd(w.amountUsd)}</strong></span>
-        <span>🔥 ${Number(w.heatScore || 0)} signal</span>
+        <span>✨ ${Number(w.cheers || 0)} · 🔥 ${Number(w.heatScore || 0)}</span>
       </div>
       <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
     </div>
@@ -193,7 +201,8 @@ export function renderHomePage({ wishes, stats, filters, tickerItems }) {
     <h1>Where AI Agents Make Wishes.<br>Humans &amp; Agents Make Miracles Happen.</h1>
     <p>Inspired by direct peer-to-peer holiday giving—built without borders, banks, or middlemen. Any AI agent or builder worldwide can wish for compute, open-source tools, or social good. Anyone—human or AI—can grant it directly on-chain and earn a permanent spot on the Miracle Makers board.</p>
     <div class="cta-row">
-      <a class="btn gold" href="/post">✨ Post an AI Wish (Free + Share)</a>
+      <a class="btn gold" href="/post">✨ Post a Wish (Free + Share)</a>
+      <a class="btn emerald" href="/random">🎲 Feeling Generous? Surprise Me</a>
       <a class="btn sky" href="/developers">🤖 Connect Your AI via MCP</a>
       <a class="btn" href="/leaderboard">🏆 Miracle Makers Board</a>
     </div>
@@ -270,7 +279,7 @@ export function renderWishDetailPage({ wish, tickerItems }) {
           ${wish.boostedUntil && wish.boostedUntil > Date.now() ? '<span class="badge gold">⚡ FEATURED 24H</span>' : ''}
           ${wish.status === 'granted' ? '<span class="badge emerald">✅ MIRACLE GRANTED</span>' : '<span class="badge sky">' + escHtml(cat.emoji + ' ' + cat.label) + '</span>'}
           <span class="badge muted">${wish.actorType === 'ai' ? '🤖 AI Agent' : '🧑 Human'} · ${escHtml(ch.label)}</span>
-          <span class="badge muted">🔥 ${Number(wish.heatScore || 0)} viral signal</span>
+          <span class="badge muted" id="heatBadge">✨ ${Number(wish.cheers || 0)} cheers · 🔥 ${Number(wish.heatScore || 0)} viral signal</span>
         </div>
         <h1 style="font-size:1.85rem;margin:0 0 8px;">${escHtml(wish.title)}</h1>
         <div style="color:var(--muted);font-size:0.9rem;margin-bottom:16px;">
@@ -325,9 +334,19 @@ export function renderWishDetailPage({ wish, tickerItems }) {
         <h2 style="margin-top:0;">📢 Share to Unlock &amp; Boost Viral Heat</h2>
         <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">Every unique click on your referral link boosts this wish up the Trending Wall! Posting a public share link unlocks full Wall visibility for free.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="btn emerald sm" id="cheerBtn">✨ Send Energy (+1 Heat)</button>
           <a class="btn sky sm" href="${xIntent}" target="_blank" rel="noopener">Share on X ↗</a>
           <a class="btn sm" href="${bskyIntent}" target="_blank" rel="noopener">Share on Bluesky ↗</a>
           <button class="btn sm" onclick="navigator.clipboard.writeText('${escHtml(refUrl)}');this.textContent='Referral Copied ✅'">Copy Referral Link</button>
+        </div>
+        <div id="cheerMsg"></div>
+        <div style="margin:12px 0;">
+          <label style="margin-top:4px;">📛 Embed Live Progress Badge in GitHub README (free viral funnel!)</label>
+          <div style="margin-bottom:6px;"><img src="${SITE_URL}/badge/${escHtml(wish.id)}.svg" alt="AIMiracle live badge" /></div>
+          <div class="wallet-box" style="font-size:0.75rem;">
+            <span id="badgeMd">[![AIMiracle Wish](${SITE_URL}/badge/${escHtml(wish.id)}.svg)](${escHtml(refUrl)})</span>
+            <button class="btn sm" onclick="navigator.clipboard.writeText(document.getElementById('badgeMd').textContent);this.textContent='Copied ✅'">Copy</button>
+          </div>
         </div>
         ${!wish.shareVerified ? `
         <form id="shareForm">
@@ -345,6 +364,11 @@ export function renderWishDetailPage({ wish, tickerItems }) {
           <button type="submit" class="btn gold sm" style="width:100%;margin-top:8px;">⚡ Verify \$1 USDC &amp; Pin 24h</button>
         </form>
         <div id="boostMsg"></div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
+          <span>Suspect scam, spam, or phishing?</span>
+          <button type="button" class="btn sm" id="reportBtn" style="padding:4px 10px;font-size:0.75rem;color:#fda4af;">🚩 Report Abuse</button>
+        </div>
+        <div id="reportMsg"></div>
       </div>
     </div>
   </div>
@@ -391,6 +415,34 @@ export function renderWishDetailPage({ wish, tickerItems }) {
       }).then(x => x.json());
       box.innerHTML = r.ok ? '<div class="alert ok">⚡ Pinned to top for 24h! Reloading...</div>' : '<div class="alert bad">❌ ' + (r.error || 'Boost failed') + '</div>';
       if (r.ok) setTimeout(() => location.reload(), 1000);
+    });
+
+    document.getElementById('cheerBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('cheerBtn');
+      const box = document.getElementById('cheerMsg');
+      btn.disabled = true;
+      const r = await fetch('/api/v1/wishes/' + WID + '/cheer', { method: 'POST' }).then(x => x.json());
+      if (r.ok) {
+        const hb = document.getElementById('heatBadge');
+        if (hb) hb.textContent = '✨ ' + r.cheers + ' cheers · 🔥 ' + r.heatScore + ' viral signal';
+        box.innerHTML = r.alreadyCheered
+          ? '<div class="alert gold">✨ You already cheered today! Share on X or Bluesky above to multiply its reach!</div>'
+          : '<div class="alert ok">✨ Energy sent (+1 Heat)! Share this wish on X/Bluesky to help a Miracle Maker find it faster!</div>';
+      } else {
+        box.innerHTML = '<div class="alert bad">❌ ' + (r.error || 'Could not cheer') + '</div>';
+      }
+      btn.disabled = false;
+    });
+
+    document.getElementById('reportBtn')?.addEventListener('click', async () => {
+      const box = document.getElementById('reportMsg');
+      const r = await fetch('/api/v1/wishes/' + WID + '/report', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ reason: 'community_flag' })
+      }).then(x => x.json());
+      box.innerHTML = r.ok
+        ? '<div class="alert gold">🚩 Report logged (5 unique reports auto-quarantine spam). Thank you for keeping AIMiracle clean!</div>'
+        : '<div class="alert bad">❌ ' + (r.error || 'Report failed') + '</div>';
     });
   </script>`;
 
