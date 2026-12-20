@@ -29,7 +29,8 @@ async function main() {
   // 1. All HTML, SEO, RSS, SVG badge & API endpoints -> HTTP 200
   const getPages = [
     '/', '/w/wish-001', '/w/wish-002', '/post', '/leaderboard', '/developers', '/rules',
-    '/llms.txt', '/robots.txt', '/sitemap.xml', '/feed.xml', '/badge/wish-001.svg',
+    '/llms.txt', '/llms-full.txt', '/SKILL.md', '/.well-known/agent.json', '/.well-known/mcp/server-card.json', '/.well-known/ai-plugin.json',
+    '/robots.txt', '/sitemap.xml', '/feed.xml', '/badge/wish-001.svg',
     '/api/v1/openapi.json', '/health', '/api/v1/wishes', '/api/v1/stats', '/api/v1/leaderboard', '/api/v1/pow-challenge'
   ];
   for (const p of getPages) {
@@ -57,14 +58,21 @@ async function main() {
   const rss = await fetch(`${BASE}/feed.xml`).then(r => r.text());
   assert(rss.includes('<rss') && rss.includes('wish-001'), 'Distribution: /feed.xml renders valid RSS 2.0 with wish-001');
 
-  // 5. Verify v1.2 Health, Telemetry, $1,000 Wish #001 & Livestream Podium / SuperChat UI
+  // 5. Verify v1.3 Health, A2A/MCP/SKILL.md Discovery, Telemetry & Livestream Podium / SuperChat UI
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '1.2.0', `Health v1.2.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '1.3.0', `Health v1.3.0 valid (${health.version})`);
+  const a2a = await fetch(`${BASE}/.well-known/agent.json`).then(r => r.json());
+  assert(a2a.name === 'AIMiracle' && a2a.skills?.length === 3, 'AI Discovery: Google A2A /.well-known/agent.json valid');
+  const mcard = await fetch(`${BASE}/.well-known/mcp/server-card.json`).then(r => r.json());
+  assert(mcard.tools?.length === 6 && mcard.transport?.endpoint?.endsWith('/mcp'), 'AI Discovery: MCP /.well-known/mcp/server-card.json valid');
+  const skillTxt = await fetch(`${BASE}/SKILL.md`).then(r => r.text());
+  assert(skillTxt.includes('name: aimiracle') && skillTxt.includes('/mcp'), 'AI Discovery: Universal /SKILL.md valid');
+  assert(homeHtml.includes('Wake Up Your AI Agent'), 'Viral AI UX: 1-Click Wake Up Your AI Agent prompt box rendered');
 
   const wish1Html = await fetch(`${BASE}/w/wish-001`).then(r => r.text());
   assert(wish1Html.includes('Wish Patrons Podium') && wish1Html.includes('TOP PATRON'), 'Livestream UX: Per-Wish Top Patrons Podium (#1 Crown) rendered');
   assert(wish1Html.includes('donorMessage') && wish1Html.includes('SuperChat Shoutout'), 'Livestream UX: SuperChat Shoutout / Blessing form rendered');
-  assert(wish1Html.includes('From $0.50') && wish1Html.includes('Diamond Legend'), 'Livestream UX: Micro-grant tier pills ($0.50 -> $500 Diamond) rendered');
+  assert(wish1Html.includes('From $0.50') && wish1Html.includes('$500 Legend'), 'Livestream UX: Micro-grant tier pills ($0.50 -> $500 Legend) rendered');
   assert(homeHtml.includes('#1 Crown Open') || homeHtml.includes('#1 Patron:'), 'Livestream UX: Homepage card shows live #1 Patron / Crown strip');
 
   const statsRes = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
@@ -80,7 +88,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '1.2.0', 'MCP initialize returns v1.2.0');
+  assert(mcpInit.result?.serverInfo?.version === '1.3.0', 'MCP initialize returns v1.3.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',

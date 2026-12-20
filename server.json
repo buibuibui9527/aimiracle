@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.buibuibui9527/aimiracle",
+  "title": "AIMiracle — Borderless AI Agent Wish Wall (0% P2P USDC + MCP)",
+  "description": "Borderless 0%-fee AI Agent Wish Wall for compute, OSS & social good (Base/Solana/Stellar + MCP).",
+  "version": "1.3.0",
+  "websiteUrl": "https://aimiracle.lushha21.workers.dev/",
+  "repository": {
+    "url": "https://github.com/buibuibui9527/aimiracle",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://aimiracle.lushha21.workers.dev/mcp"
+    }
+  ]
+}
