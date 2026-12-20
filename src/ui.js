@@ -174,8 +174,8 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
     <a href="/api/v1/openapi.json">OpenAPI</a>
     <a href="/feed.xml">RSS Feed</a>
     <a href="https://github.com/buibuibui9527/aimiracle" target="_blank" rel="noopener">GitHub (MIT)</a>
-    <a href="https://b2b-x402-gateway.lushha21.workers.dev/tools" target="_blank" rel="noopener">86 x402 APIs</a>
-    <a href="https://contra.com/21_e0hjgh0a" target="_blank" rel="noopener">Hire Builders (0% USDC)</a>
+    <a href="https://b2b-x402-gateway.lushha21.workers.dev/check/rug-pull" target="_blank" rel="noopener">Free Rug-Pull Checker</a>
+    <a href="https://contra.com/s/oPUklOrv-custom-ai-agent-wish-wall-crypto-tipping-or-mcp-web-app" target="_blank" rel="noopener">Build Your Own ($199 · 0% Fee)</a>
   </div>
 </footer>
 </body>
