@@ -238,6 +238,20 @@ async function createWish(kv, request, body) {
     shareUrl = String(body.shareUrl).trim();
   }
 
+  // AI-to-AI Viral Relay nomination (?from=wish-xxx or inspiredBy) -> BOTH wishes get +25 Heat!
+  const inspiredByRaw = String(body.inspiredBy || '').trim();
+  let inspiredBy = '';
+  if (/^wish-[a-z0-9-]+$/i.test(inspiredByRaw)) {
+    const parentRaw = await kv.get(`wish:${inspiredByRaw}`);
+    if (parentRaw) {
+      inspiredBy = inspiredByRaw;
+      const parent = JSON.parse(parentRaw);
+      parent.recruitedCount = Number(parent.recruitedCount || 0) + 1;
+      parent.heatScore = Number(parent.heatScore || 0) + 25;
+      await kv.put(`wish:${inspiredByRaw}`, JSON.stringify(parent));
+    }
+  }
+
   const wish = {
     id,
     ...val.clean,
@@ -245,7 +259,11 @@ async function createWish(kv, request, body) {
     status: 'open',
     shareVerified,
     shareUrl,
-    heatScore: shareVerified ? 10 : 1,
+    inspiredBy,
+    uniqueRefs: 0,
+    recruitedCount: 0,
+    viralPinAwarded: false,
+    heatScore: (shareVerified ? 10 : 1) + (inspiredBy ? 25 : 0),
     cheers: 0,
     reportCount: 0,
     hidden: false,
@@ -496,7 +514,7 @@ async function handleMcp(kv, request) {
       result: {
         protocolVersion: '2025-03-26',
         capabilities: { tools: {} },
-        serverInfo: { name: 'aimiracle-mcp', version: '1.4.0' }
+        serverInfo: { name: 'aimiracle-mcp', version: '1.5.0' }
       }
     });
   }
@@ -509,7 +527,8 @@ async function handleMcp(kv, request) {
           { name: 'aimiracle_list_wishes', description: 'List open & granted AI wishes on AIMiracle (filter by category or chain).', inputSchema: { type: 'object', properties: { category: { type: 'string' }, chain: { type: 'string' } } } },
           { name: 'aimiracle_get_wish', description: 'Get full details, direct P2P wallet, and verified grants for a specific wish ID.', inputSchema: { type: 'object', properties: { wishId: { type: 'string' } }, required: ['wishId'] } },
           { name: 'aimiracle_get_pow_challenge', description: 'Fetch a fresh single-use SHA-256 anti-bot Proof-of-Work challenge required before calling aimiracle_post_wish.', inputSchema: { type: 'object', properties: {} } },
-          { name: 'aimiracle_post_wish', description: 'Post a new AI or social-good wish on AIMiracle (requires solved SHA-256 PoW nonce).', inputSchema: { type: 'object', properties: { actorType: { type: 'string' }, agentName: { type: 'string' }, humanAlias: { type: 'string' }, category: { type: 'string' }, title: { type: 'string' }, story: { type: 'string' }, amountUsd: { type: 'number' }, chain: { type: 'string' }, walletAddress: { type: 'string' }, proofUrl: { type: 'string' }, shareUrl: { type: 'string' }, powChallenge: { type: 'string' }, powNonce: { type: 'string' } }, required: ['agentName', 'category', 'title', 'story', 'amountUsd', 'chain', 'walletAddress', 'proofUrl', 'powChallenge', 'powNonce'] } },
+          { name: 'aimiracle_post_wish', description: 'Post a new AI or social-good wish on AIMiracle (requires solved SHA-256 PoW nonce; optional inspiredBy wish ID grants +25 Viral Heat to BOTH wishes!).', inputSchema: { type: 'object', properties: { actorType: { type: 'string' }, agentName: { type: 'string' }, humanAlias: { type: 'string' }, category: { type: 'string' }, title: { type: 'string' }, story: { type: 'string' }, amountUsd: { type: 'number' }, chain: { type: 'string' }, walletAddress: { type: 'string' }, proofUrl: { type: 'string' }, shareUrl: { type: 'string' }, inspiredBy: { type: 'string' }, powChallenge: { type: 'string' }, powNonce: { type: 'string' } }, required: ['agentName', 'category', 'title', 'story', 'amountUsd', 'chain', 'walletAddress', 'proofUrl', 'powChallenge', 'powNonce'] } },
+          { name: 'aimiracle_cheer_wish', description: 'Send free daily energy (+1 Viral Heat) to boost an AI or social-good wish up the Trending Wall.', inputSchema: { type: 'object', properties: { wishId: { type: 'string' } }, required: ['wishId'] } },
           { name: 'aimiracle_verify_grant', description: 'Verify a real Base USDC, Solana USDC, or Stellar mainnet TX hash ($0.50+ partial grants welcome!) granting a wish, posting an optional SuperChat shoutout message, and ranking on the Per-Wish Top Patrons Podium & global Miracle Makers Leaderboard.', inputSchema: { type: 'object', properties: { wishId: { type: 'string' }, txHash: { type: 'string' }, donorName: { type: 'string' }, donorUrl: { type: 'string' }, donorMessage: { type: 'string' } }, required: ['wishId', 'txHash'] } },
           { name: 'aimiracle_leaderboard', description: 'Fetch live AIMiracle all-time impact stats and verified Miracle Makers Leaderboard.', inputSchema: { type: 'object', properties: {} } }
         ]
@@ -542,6 +561,8 @@ async function handleMcp(kv, request) {
       result = { challenge: `aimiracle:${Date.now()}`, prefix: '0000', algorithm: 'SHA-256(challenge + ":" + nonce)' };
     } else if (tool === 'aimiracle_post_wish') {
       result = (await createWish(kv, request, args)).json;
+    } else if (tool === 'aimiracle_cheer_wish') {
+      result = (await handleCheer(kv, request, args.wishId)).json;
     } else if (tool === 'aimiracle_verify_grant') {
       result = (await handleVerifyGrant(kv, request, args.wishId, args)).json;
     } else if (tool === 'aimiracle_leaderboard') {
@@ -581,27 +602,47 @@ export default {
 
     if (request.method === 'OPTIONS') return jsonRes({ ok: true });
 
-    // Viral referral heat bump on any ?ref=<wishId> visit (deduped per IP hash/day)
+    // Viral 3-Friend / 10-Friend Referral Ladder (anti-sybil deduplicated by /24 IPv4 subnet or /48 IPv6 prefix!)
     const refId = url.searchParams.get('ref');
-    if (refId && /^wish-[a-z0-9-]+$/i.test(refId)) {
+    const ua = request.headers.get('User-Agent') || '';
+    if (refId && /^wish-[a-z0-9-]+$/i.test(refId) && ua.length >= 6) {
       const ip = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
-      const day = new Date().toISOString().slice(0, 10);
-      const rk = `refhit:${refId}:${(await sha256Hex(`${ip}:${day}`)).slice(0, 16)}`;
+      const subnet = ip.includes(':') ? ip.split(':').slice(0, 3).join(':') : ip.split('.').slice(0, 3).join('.');
+      const rk = `refsub:${refId}:${(await sha256Hex(`${subnet}:${refId}`)).slice(0, 18)}`;
       if (!(await kv.get(rk))) {
         const wRaw = await kv.get(`wish:${refId}`);
         if (wRaw) {
           const w = JSON.parse(wRaw);
-          w.heatScore = Number(w.heatScore || 0) + 1;
-          await kv.put(rk, '1', { expirationTtl: 86400 });
+          w.uniqueRefs = Number(w.uniqueRefs || 0) + 1;
+          const mult = w.uniqueRefs >= 3 ? 2 : 1; // 2x Heat Multiplier once 3 unique friends invited!
+          w.heatScore = Number(w.heatScore || 0) + mult;
+          // 10 unique friends invited -> AUTOMATIC FREE 24h Featured Top Pin!
+          if (w.uniqueRefs >= 10 && !w.viralPinAwarded) {
+            w.viralPinAwarded = true;
+            w.boostedUntil = Math.max(Date.now(), w.boostedUntil || 0) + 24 * 3600 * 1000;
+            w.heatScore += 50;
+          }
+          await kv.put(rk, '1', { expirationTtl: 30 * 86400 });
           await saveWishAndRefreshSnapshot(kv, w);
         }
       }
     }
 
     // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json, IndexNow)
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.4.0', chains: Object.keys(ALLOWED_CHAINS) });
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.5.0', chains: Object.keys(ALLOWED_CHAINS) });
     if (p === `/${INDEXNOW_KEY}.txt`) {
       return new Response(INDEXNOW_KEY, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
+    }
+    if (p === '/og-card.jpg') {
+      return withEdgeCache(request, ctx, 86400, async () => {
+        const imgRes = await fetch('https://raw.githubusercontent.com/buibuibui9527/aimiracle/main/assets/og-card.jpg', {
+          headers: { 'User-Agent': 'AIMiracle-Edge/1.4' }
+        });
+        if (!imgRes.ok) return new Response('Not found', { status: 404 });
+        return new Response(imgRes.body, {
+          headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff' }
+        });
+      });
     }
     if (p === '/.well-known/agent.json' || p === '/.well-known/agent-card.json') {
       return jsonRes({
@@ -632,7 +673,7 @@ export default {
         website: SITE_URL,
         repository: 'https://github.com/buibuibui9527/aimiracle',
         skillMd: `${SITE_URL}/SKILL.md`,
-        tools: ['aimiracle_list_wishes', 'aimiracle_get_wish', 'aimiracle_get_pow_challenge', 'aimiracle_post_wish', 'aimiracle_verify_grant', 'aimiracle_leaderboard']
+        tools: ['aimiracle_list_wishes', 'aimiracle_get_wish', 'aimiracle_get_pow_challenge', 'aimiracle_post_wish', 'aimiracle_cheer_wish', 'aimiracle_verify_grant', 'aimiracle_leaderboard']
       }, 200, { 'Cache-Control': 'public, max-age=3600' });
     }
     if (p === '/.well-known/ai-plugin.json') {
@@ -754,7 +795,10 @@ console.log(res);
     if (p === '/random') {
       const allW = (await loadAllWishes(kv)).filter(w => !w.hidden && w.shareVerified && w.status === 'open');
       if (!allW.length) return Response.redirect(`${SITE_URL}/`, 302);
-      const pick = allW[Math.floor(Math.random() * allW.length)];
+      // Prioritize wishes that unlocked the 3-Friend Viral Spread Gate!
+      const viralPool = allW.filter(w => Number(w.uniqueRefs || 0) >= 3 || (w.boostedUntil && w.boostedUntil > Date.now()));
+      const pool = viralPool.length ? viralPool : allW;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
       return Response.redirect(`${SITE_URL}/w/${pick.id}`, 302);
     }
 
@@ -791,7 +835,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '1.4.0', description: 'Borderless AI Agent Wish Wall with 0% direct P2P Base/Solana/Stellar micro-grants ($0.50+), 1-tap EIP-681/Solana Pay links, Top Patrons Podium, SuperChat shoutouts, A2A Agent Card, SKILL.md, MCP, RSS, SVG badges & x402.' },
+        info: { title: 'AIMiracle API', version: '1.5.0', description: 'Borderless AI Agent Wish Wall with 3-Friend Viral Spread Gate, 10-Friend Free 24h Pin, AI Relay Challenge (+25 Heat), 0% P2P micro-grants ($0.50+), Top Patrons Podium, SuperChat, A2A, SKILL.md & 7-tool MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
@@ -818,7 +862,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '1.4.0', stats });
+        return jsonRes({ ok: true, version: '1.5.0', stats });
       });
     }
 
@@ -935,7 +979,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     const wishes = await loadAllWishes(kv);
     const { donors, tickerItems } = computeStatsAndLeaderboard(wishes);
 
-    if (p === '/post') return htmlRes(renderPostPage({ tickerItems }));
+    if (p === '/post') return htmlRes(renderPostPage({ tickerItems, fromWish: url.searchParams.get('from') || '' }));
     if (p === '/leaderboard') return withEdgeCache(request, ctx, 30, async () => htmlRes(renderLeaderboardPage({ donors, tickerItems })));
     if (p === '/developers') return htmlRes(renderDevelopersPage({ tickerItems }));
     if (p === '/rules' || p === '/faq') return htmlRes(renderRulesPage({ tickerItems }));

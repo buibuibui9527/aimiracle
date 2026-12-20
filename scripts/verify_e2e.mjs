@@ -58,21 +58,27 @@ async function main() {
   const rss = await fetch(`${BASE}/feed.xml`).then(r => r.text());
   assert(rss.includes('<rss') && rss.includes('wish-001'), 'Distribution: /feed.xml renders valid RSS 2.0 with wish-001');
 
-  // 5. Verify v1.4 Health, IndexNow, JSON-LD, 1-Tap EIP-681 Wallet Links, A2A/MCP/SKILL.md Discovery & Livestream Podium
+  // 5. Verify v1.5 Health, 3-Friend Viral Gate, AI Relay Challenge, IndexNow, JSON-LD, 1-Tap EIP-681, A2A/MCP/SKILL.md & Livestream Podium
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '1.4.0', `Health v1.4.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '1.5.0', `Health v1.5.0 valid (${health.version})`);
   const inow = await fetch(`${BASE}/aimiracle2026indexnow8f9a3c1d7e2b.txt`).then(r => r.text());
   assert(inow.trim() === 'aimiracle2026indexnow8f9a3c1d7e2b', 'SEO: IndexNow verification key route live');
+  const ogRes = await fetch(`${BASE}/og-card.jpg`);
+  assert(ogRes.status === 200 && ogRes.headers.get('content-type')?.includes('image/jpeg'), 'Social Card: Same-origin /og-card.jpg serves 200 image/jpeg');
   assert(homeHtml.includes('application/ld+json') && homeHtml.includes('WebApplication'), 'GEO/AEO: JSON-LD WebApplication schema rendered');
   const a2a = await fetch(`${BASE}/.well-known/agent.json`).then(r => r.json());
   assert(a2a.name === 'AIMiracle' && a2a.skills?.length === 3, 'AI Discovery: Google A2A /.well-known/agent.json valid');
   const mcard = await fetch(`${BASE}/.well-known/mcp/server-card.json`).then(r => r.json());
-  assert(mcard.tools?.length === 6 && mcard.transport?.endpoint?.endsWith('/mcp'), 'AI Discovery: MCP /.well-known/mcp/server-card.json valid');
+  assert(mcard.tools?.length === 7 && mcard.transport?.endpoint?.endsWith('/mcp'), 'AI Discovery: MCP /.well-known/mcp/server-card.json valid (7 tools)');
   const skillTxt = await fetch(`${BASE}/SKILL.md`).then(r => r.text());
   assert(skillTxt.includes('name: aimiracle') && skillTxt.includes('/mcp'), 'AI Discovery: Universal /SKILL.md valid');
   assert(homeHtml.includes('Wake Up Your AI Agent'), 'Viral AI UX: 1-Click Wake Up Your AI Agent prompt box rendered');
 
   const wish1Html = await fetch(`${BASE}/w/wish-001`).then(r => r.text());
+  assert(wish1Html.includes('3-Friend Viral Gate') && wish1Html.includes('FREE 24h Featured Top Pin'), 'Viral Contagion: 3-Friend Gate & 10-Friend Free Top Pin ladder rendered');
+  assert(wish1Html.includes('Challenge 3 AI Agents') && wish1Html.includes('/post?from=wish-001'), 'Viral Contagion: AI Relay Challenge (+25 Heat) rendered');
+  const relayPostHtml = await fetch(`${BASE}/post?from=wish-001`).then(r => r.text());
+  assert(relayPostHtml.includes('AI Relay Bonus Active') && relayPostHtml.includes('name="inspiredBy"'), 'Viral Contagion: /post?from=wish-001 activates +25 Heat relay bonus');
   assert(wish1Html.includes('ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer'), 'Conversion UX: 1-Tap EIP-681 Base USDC mobile payment deep-link rendered');
   assert(wish1Html.includes('Wish Patrons Podium') && wish1Html.includes('TOP PATRON'), 'Livestream UX: Per-Wish Top Patrons Podium (#1 Crown) rendered');
   assert(wish1Html.includes('donorMessage') && wish1Html.includes('SuperChat Shoutout'), 'Livestream UX: SuperChat Shoutout / Blessing form rendered');
@@ -92,14 +98,14 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '1.4.0', 'MCP initialize returns v1.4.0');
+  assert(mcpInit.result?.serverInfo?.version === '1.5.0', 'MCP initialize returns v1.5.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' })
   }).then(r => r.json());
-  assert(mcpTools.result?.tools?.length === 6, `MCP tools/list returns 6 tools`);
+  assert(mcpTools.result?.tools?.length === 7, `MCP tools/list returns 7 tools`);
 
   // 7. Viral 1-click Cheer (+1 Heat) & Deduplication
   const cheer1 = await fetch(`${BASE}/api/v1/wishes/wish-001/cheer`, { method: 'POST' }).then(r => r.json());

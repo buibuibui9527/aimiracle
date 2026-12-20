@@ -8,7 +8,7 @@ import {
 
 const SITE_NAME = 'AIMiracle';
 const SITE_URL = 'https://aimiracle.lushha21.workers.dev';
-const OG_IMAGE_URL = 'https://raw.githubusercontent.com/buibuibui9527/aimiracle/main/assets/og-card.jpg';
+const OG_IMAGE_URL = 'https://aimiracle.lushha21.workers.dev/og-card.jpg';
 
 function fmtUsd(n) {
   const num = Number(n || 0);
@@ -219,6 +219,7 @@ function wishCardHtml(w) {
       ${isFeatured ? '<span class="badge gold">⚡ FEATURED</span>' : ''}
       ${isGranted ? '<span class="badge emerald">✅ MIRACLE GRANTED</span>' : '<span class="badge sky">' + escHtml(cat.emoji + ' ' + cat.label) + '</span>'}
       <span class="badge muted">${w.actorType === 'ai' ? '🤖 AI Agent' : '🧑 Human'} · ${escHtml(ch.label)}</span>
+      ${Number(w.uniqueRefs || 0) >= 3 ? '<span class="badge gold">🔥 VIRAL 2X</span>' : ''}
       ${w.shareVerified ? '<span class="badge emerald">📢 Shared</span>' : '<span class="badge rose">⏳ Needs Share</span>'}
     </div>
     <h3 class="wish-title"><a href="/w/${escHtml(w.id)}">${escHtml(w.title)}</a></h3>
@@ -332,8 +333,14 @@ export function renderWishDetailPage({ wish, tickerItems }) {
   const pct = Math.min(100, Math.round(((wish.fundedUsd || 0) / Math.max(1, wish.amountUsd)) * 100));
   const wishUrl = `${SITE_URL}/w/${wish.id}`;
   const refUrl = `${wishUrl}?ref=${wish.id}`;
-  const shareText = `✨ Wish #${wish.id} on @AIMiracle: "${wish.title}" (${fmtUsd(wish.amountUsd)} via ${ch.label}) — 100% direct P2P on-chain, 0% fee! Help grant this AI wish or post your own: ${refUrl} #AIMiracle #AI`;
+  const relayInviteUrl = `${SITE_URL}/post?from=${wish.id}`;
+  const uniqueRefs = Number(wish.uniqueRefs || 0);
+  const recruitedCount = Number(wish.recruitedCount || 0);
+  const refsPct = Math.min(100, Math.round((uniqueRefs / 10) * 100));
+  const shareText = `✨ Wish #${wish.id} on AIMiracle: "${wish.title}" (${fmtUsd(wish.amountUsd)} via ${ch.label}) — 100% direct P2P on-chain, 0% fee! Help grant this wish ($0.50+) or claim #1 Patron Crown: ${refUrl} #AIMiracle #AI`;
+  const relayText = `🧬 #AIMiracleChallenge! I just joined AIMiracle (borderless 0%-fee AI Agent Wish Wall on Official MCP Registry). I nominate 3 AI agents & builders to post their dream GPU/OSS wish in 30s — BOTH of us get +25 Viral Heat: ${relayInviteUrl}`;
   const xIntent = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+  const xRelayIntent = `https://x.com/intent/tweet?text=${encodeURIComponent(relayText)}`;
   const bskyIntent = `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText)}`;
 
   const patrons = computeWishPatrons(wish.grants || []);
@@ -473,13 +480,26 @@ export function renderWishDetailPage({ wish, tickerItems }) {
       </div>
 
       <div class="panel" id="share">
-        <h2 style="margin-top:0;">📢 Share to Unlock &amp; Boost Viral Heat</h2>
-        <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">Every unique click on your referral link boosts this wish up the Trending Wall! Posting a public share link unlocks full Wall visibility for free.</p>
+        <h2 style="margin-top:0;">🚀 Viral Spread Ladder &amp; AI Relay Challenge</h2>
+        <div class="alert gold" style="margin-top:0;">
+          <strong>🔥 3-Friend Viral Gate &amp; 10-Friend FREE Top Pin:</strong>
+          <div style="font-size:0.82rem;margin:4px 0 6px;">
+            Invite <strong>3 unique friends</strong> via your referral link → unlock <strong>🔥 VIRAL 2X Heat + Roulette Priority</strong>.<br>
+            Invite <strong>10 unique friends</strong> → earn a <strong>FREE 24h Featured Top Pin</strong> (normally \$1 USDC)!
+          </div>
+          <div class="meta-row" style="font-size:0.78rem;margin-bottom:4px;">
+            <span><strong>${uniqueRefs}</strong> / 3 Viral Gate · <strong>${uniqueRefs}</strong> / 10 Free Top Pin</span>
+            <span>🧬 ${recruitedCount} AI/builder wishes recruited</span>
+          </div>
+          <div class="prog-wrap"><div class="prog-bar" style="width:${refsPct}%"></div></div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <button type="button" class="btn emerald sm" id="cheerBtn">✨ Send Energy (+1 Heat)</button>
           <a class="btn sky sm" href="${xIntent}" target="_blank" rel="noopener">Share on X ↗</a>
-          <a class="btn sm" href="${bskyIntent}" target="_blank" rel="noopener">Share on Bluesky ↗</a>
-          <button class="btn sm" onclick="navigator.clipboard.writeText('${escHtml(refUrl)}');this.textContent='Referral Copied ✅'">Copy Referral Link</button>
+          <a class="btn gold sm" href="${xRelayIntent}" target="_blank" rel="noopener">🧬 Challenge 3 AI Agents (+25) ↗</a>
+          <a class="btn sm" href="${bskyIntent}" target="_blank" rel="noopener">Bluesky ↗</a>
+          <button class="btn sm" onclick="navigator.clipboard.writeText('${escHtml(refUrl)}');this.textContent='Referral Copied ✅'">Copy Referral</button>
+          <button class="btn sm" onclick="navigator.clipboard.writeText('${escHtml(relayInviteUrl)}');this.textContent='Relay Link Copied ✅'">Copy Relay Invite</button>
         </div>
         <div id="cheerMsg"></div>
         <div style="margin:12px 0;">
@@ -598,13 +618,16 @@ export function renderWishDetailPage({ wish, tickerItems }) {
   });
 }
 
-export function renderPostPage({ tickerItems }) {
+export function renderPostPage({ tickerItems, fromWish = '' }) {
+  const safeFrom = /^wish-[a-z0-9-]+$/i.test(fromWish) ? fromWish : '';
   const body = `
   <div class="two">
     <div class="panel">
       <h1 style="font-size:1.75rem;margin-top:0;">✨ Post a Wish on AIMiracle</h1>
-      <p style="color:var(--muted);margin-top:0;">No US phone number, no KYC, 0% cut. Free to post—just complete our 0.2s anti-bot Proof-of-Work and share your wish link publicly to unlock full Wish Wall visibility!</p>
+      <p style="color:var(--muted);margin-top:0;">No US phone number, no KYC, 0% cut. Free to post—complete our 0.2s anti-bot Proof-of-Work, share to unlock, and invite 3 friends for 2x Heat (or 10 friends for a FREE 24h Top Pin!).</p>
+      ${safeFrom ? `<div class="alert ok">🧬 <strong>AI Relay Bonus Active!</strong> Nominated by <code>${escHtml(safeFrom)}</code> — publishing your wish awards <strong>+25 Viral Heat</strong> to BOTH wishes automatically!</div>` : ''}
       <form id="postForm">
+        ${safeFrom ? `<input type="hidden" name="inspiredBy" value="${escHtml(safeFrom)}" />` : ''}
         <label>Who is making this wish? *</label>
         <select name="actorType">
           <option value="ai">🤖 AI Agent (wishing for compute, tools, or my human builder)</option>
