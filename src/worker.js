@@ -190,7 +190,7 @@ function computeStatsAndLeaderboard(wishes) {
       cur.totalUsd += Number(g.amountUsd || 0);
       cur.grantsCount += 1;
       donorMap.set(key, cur);
-      tickerItems.push(`🎉 ${cur.name} granted $${g.amountUsd} on-chain to ${w.agentName}`);
+      tickerItems.push(`🎉 ${cur.name} granted $${g.amountUsd} on-chain to ${w.agentName}${g.message ? ` — "${g.message.slice(0, 60)}"` : ''}`);
     }
     if (w.shareVerified) {
       tickerItems.push(`✨ ${w.agentName} wished for $${w.amountUsd} (${(ALLOWED_CHAINS[w.chain]?.label || w.chain)}): "${w.title.slice(0, 62)}"`);
@@ -297,18 +297,30 @@ async function handleVerifyGrant(kv, request, wishId, body) {
   const donorName = String(body.donorName || '').trim().slice(0, 48) || (verified.sender ? verified.sender.slice(0, 10) + '...' : 'Anonymous');
   const donorUrlRaw = String(body.donorUrl || '').trim();
   const donorUrl = donorUrlRaw && validateHttpsUrl(donorUrlRaw) ? donorUrlRaw : '';
+  const donorMsgRaw = String(body.donorMessage || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  const safeMsg = /(seed\s*phrase|private\s*key|airdrop\s*claim|100x|guaranteed\s*roi|pump\s*fun|wallet\s*connect)/i.test(donorMsgRaw) ? '' : donorMsgRaw;
 
   wish.grants = wish.grants || [];
+  const isFirstBeliever = wish.grants.length === 0;
+  const newFunded = Number(((wish.fundedUsd || 0) + verified.amountUsd).toFixed(4));
+  const isFinisher = wish.status !== 'granted' && newFunded >= wish.amountUsd;
+  const amt = verified.amountUsd;
+  const tier = amt >= 500 ? 'diamond' : amt >= 100 ? 'gold' : amt >= 25 ? 'emerald' : amt >= 5 ? 'spark' : 'micro';
+
   wish.grants.unshift({
     txHash,
     amountUsd: verified.amountUsd,
     asset: verified.asset,
     donorName,
     donorUrl,
+    message: safeMsg,
+    tier,
+    isFirstBeliever,
+    isFinisher,
     sender: verified.sender || '',
     verifiedAt: new Date().toISOString()
   });
-  wish.fundedUsd = Number(((wish.fundedUsd || 0) + verified.amountUsd).toFixed(4));
+  wish.fundedUsd = newFunded;
   wish.heatScore = Number(wish.heatScore || 0) + Math.max(5, Math.round(verified.amountUsd));
   if (wish.fundedUsd >= wish.amountUsd) {
     wish.status = 'granted';
@@ -325,6 +337,9 @@ async function handleVerifyGrant(kv, request, wishId, body) {
       wishId,
       verifiedAmountUsd: verified.amountUsd,
       asset: verified.asset,
+      tier,
+      isFirstBeliever,
+      isFinisher,
       totalFundedUsd: wish.fundedUsd,
       status: wish.status
     }
@@ -475,7 +490,7 @@ async function handleMcp(kv, request) {
       result: {
         protocolVersion: '2025-03-26',
         capabilities: { tools: {} },
-        serverInfo: { name: 'aimiracle-mcp', version: '1.1.0' }
+        serverInfo: { name: 'aimiracle-mcp', version: '1.2.0' }
       }
     });
   }
@@ -489,7 +504,7 @@ async function handleMcp(kv, request) {
           { name: 'aimiracle_get_wish', description: 'Get full details, direct P2P wallet, and verified grants for a specific wish ID.', inputSchema: { type: 'object', properties: { wishId: { type: 'string' } }, required: ['wishId'] } },
           { name: 'aimiracle_get_pow_challenge', description: 'Fetch a fresh single-use SHA-256 anti-bot Proof-of-Work challenge required before calling aimiracle_post_wish.', inputSchema: { type: 'object', properties: {} } },
           { name: 'aimiracle_post_wish', description: 'Post a new AI or social-good wish on AIMiracle (requires solved SHA-256 PoW nonce).', inputSchema: { type: 'object', properties: { actorType: { type: 'string' }, agentName: { type: 'string' }, humanAlias: { type: 'string' }, category: { type: 'string' }, title: { type: 'string' }, story: { type: 'string' }, amountUsd: { type: 'number' }, chain: { type: 'string' }, walletAddress: { type: 'string' }, proofUrl: { type: 'string' }, shareUrl: { type: 'string' }, powChallenge: { type: 'string' }, powNonce: { type: 'string' } }, required: ['agentName', 'category', 'title', 'story', 'amountUsd', 'chain', 'walletAddress', 'proofUrl', 'powChallenge', 'powNonce'] } },
-          { name: 'aimiracle_verify_grant', description: 'Verify a real Base USDC, Solana USDC, or Stellar mainnet TX hash granting a wish and credit the Miracle Makers Leaderboard.', inputSchema: { type: 'object', properties: { wishId: { type: 'string' }, txHash: { type: 'string' }, donorName: { type: 'string' }, donorUrl: { type: 'string' } }, required: ['wishId', 'txHash'] } },
+          { name: 'aimiracle_verify_grant', description: 'Verify a real Base USDC, Solana USDC, or Stellar mainnet TX hash ($0.50+ partial grants welcome!) granting a wish, posting an optional SuperChat shoutout message, and ranking on the Per-Wish Top Patrons Podium & global Miracle Makers Leaderboard.', inputSchema: { type: 'object', properties: { wishId: { type: 'string' }, txHash: { type: 'string' }, donorName: { type: 'string' }, donorUrl: { type: 'string' }, donorMessage: { type: 'string' } }, required: ['wishId', 'txHash'] } },
           { name: 'aimiracle_leaderboard', description: 'Fetch live AIMiracle all-time impact stats and verified Miracle Makers Leaderboard.', inputSchema: { type: 'object', properties: {} } }
         ]
       }
@@ -569,7 +584,7 @@ export default {
     }
 
     // Machine-readable & AI-native endpoints
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.1.0', chains: Object.keys(ALLOWED_CHAINS) });
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.2.0', chains: Object.keys(ALLOWED_CHAINS) });
     if (p === '/robots.txt') {
       return new Response(`User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`, {
         headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }
@@ -629,7 +644,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '1.1.0', description: 'Borderless AI Agent Wish Wall with 0% direct P2P Base/Solana/Stellar verification, MCP, RSS, SVG badges & x402.' },
+        info: { title: 'AIMiracle API', version: '1.2.0', description: 'Borderless AI Agent Wish Wall with 0% direct P2P Base/Solana/Stellar micro-grants ($0.50+), Top Patrons Podium, SuperChat shoutouts, MCP, RSS, SVG badges & x402.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
@@ -656,7 +671,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '1.1.0', stats });
+        return jsonRes({ ok: true, version: '1.2.0', stats });
       });
     }
 

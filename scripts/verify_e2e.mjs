@@ -57,9 +57,15 @@ async function main() {
   const rss = await fetch(`${BASE}/feed.xml`).then(r => r.text());
   assert(rss.includes('<rss') && rss.includes('wish-001'), 'Distribution: /feed.xml renders valid RSS 2.0 with wish-001');
 
-  // 5. Verify v1.1 Health, Telemetry & $1,000 Wish #001 migration
+  // 5. Verify v1.2 Health, Telemetry, $1,000 Wish #001 & Livestream Podium / SuperChat UI
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '1.1.0', `Health v1.1.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '1.2.0', `Health v1.2.0 valid (${health.version})`);
+
+  const wish1Html = await fetch(`${BASE}/w/wish-001`).then(r => r.text());
+  assert(wish1Html.includes('Wish Patrons Podium') && wish1Html.includes('TOP PATRON'), 'Livestream UX: Per-Wish Top Patrons Podium (#1 Crown) rendered');
+  assert(wish1Html.includes('donorMessage') && wish1Html.includes('SuperChat Shoutout'), 'Livestream UX: SuperChat Shoutout / Blessing form rendered');
+  assert(wish1Html.includes('From $0.50') && wish1Html.includes('Diamond Legend'), 'Livestream UX: Micro-grant tier pills ($0.50 -> $500 Diamond) rendered');
+  assert(homeHtml.includes('#1 Crown Open') || homeHtml.includes('#1 Patron:'), 'Livestream UX: Homepage card shows live #1 Patron / Crown strip');
 
   const statsRes = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
   assert(statsRes.ok === true && statsRes.stats.totalWishesCount >= 2, `Telemetry /api/v1/stats valid (wishes=${statsRes.stats.totalWishesCount})`);
@@ -74,7 +80,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '1.1.0', 'MCP initialize returns v1.1.0');
+  assert(mcpInit.result?.serverInfo?.version === '1.2.0', 'MCP initialize returns v1.2.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',

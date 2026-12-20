@@ -123,6 +123,22 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
   .alert.ok { background:var(--emerald-soft); border-color:rgba(52,211,153,.45); color:#a7f3d0; }
   .alert.bad { background:var(--rose-soft); border-color:rgba(251,113,133,.45); color:#fecdd3; }
   .alert.gold { background:var(--gold-soft); border-color:rgba(251,191,36,.45); color:#fde68a; }
+  .podium { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:14px 0; }
+  .podium-slot { background:#0c101d; border:1px solid var(--border); border-radius:14px; padding:14px; position:relative; }
+  .podium-slot.rank1 { border-color:rgba(251,191,36,.75); background:linear-gradient(155deg,rgba(251,191,36,.15),#0c101d 70%); box-shadow:0 0 24px rgba(251,191,36,.14); }
+  .podium-slot.rank2 { border-color:rgba(148,163,184,.55); }
+  .podium-slot.rank3 { border-color:rgba(217,119,6,.55); }
+  .tier-pills { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 12px; }
+  .tier-pill { font-size:0.75rem; font-weight:700; padding:5px 10px; border-radius:999px; background:#0b0e19; border:1px solid var(--border); color:#cbd5e1; }
+  .tier-pill.gold { border-color:rgba(251,191,36,.5); color:var(--gold); }
+  .tier-pill.emerald { border-color:rgba(52,211,153,.5); color:var(--emerald); }
+  .tier-pill.diamond { border-color:rgba(192,132,252,.55); color:#d8b4fe; }
+  .shoutout { border-radius:12px; padding:13px 15px; border:1px solid var(--border); background:#0c101d; margin-bottom:10px; }
+  .shoutout.diamond { border-color:rgba(192,132,252,.65); background:linear-gradient(135deg,rgba(168,85,247,.16),rgba(251,191,36,.08)); }
+  .shoutout.gold { border-color:rgba(251,191,36,.6); background:rgba(251,191,36,.09); }
+  .shoutout.emerald { border-color:rgba(52,211,153,.5); background:rgba(52,211,153,.08); }
+  .shoutout.spark { border-color:rgba(56,189,248,.45); background:rgba(56,189,248,.07); }
+  .patron-strip { font-size:0.79rem; padding:7px 10px; border-radius:9px; background:#0c101d; border:1px solid rgba(251,191,36,.28); color:#fde68a; display:flex; justify-content:space-between; align-items:center; gap:8px; }
   footer { max-width:1160px; margin:0 auto; padding:26px 20px 44px; border-top:1px solid var(--border); color:var(--muted); font-size:0.83rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; }
 </style>
 </head>
@@ -154,12 +170,37 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
 </html>`;
 }
 
+function getTierMeta(amountUsd) {
+  const a = Number(amountUsd || 0);
+  if (a >= 500) return { id: 'diamond', label: '💎 Diamond Legend' };
+  if (a >= 100) return { id: 'gold', label: '👑 Gold Patron' };
+  if (a >= 25) return { id: 'emerald', label: '🔥 Emerald Champ' };
+  if (a >= 5) return { id: 'spark', label: '⚡ Spark Supporter' };
+  return { id: 'micro', label: '✨ Micro-Believer' };
+}
+
+function computeWishPatrons(grants = []) {
+  const map = new Map();
+  for (const g of grants) {
+    const key = (g.donorName || 'Anonymous').toLowerCase() + '|' + (g.donorUrl || '');
+    const cur = map.get(key) || { name: g.donorName || 'Anonymous', url: g.donorUrl || '', totalUsd: 0, count: 0, isFirstBeliever: false, isFinisher: false };
+    cur.totalUsd = Number((cur.totalUsd + Number(g.amountUsd || 0)).toFixed(4));
+    cur.count += 1;
+    if (g.isFirstBeliever) cur.isFirstBeliever = true;
+    if (g.isFinisher) cur.isFinisher = true;
+    map.set(key, cur);
+  }
+  return [...map.values()].sort((a, b) => b.totalUsd - a.totalUsd);
+}
+
 function wishCardHtml(w) {
   const cat = ALLOWED_CATEGORIES[w.category] || { emoji: '✨', label: w.category };
   const ch = ALLOWED_CHAINS[w.chain] || { label: w.chain, symbol: 'USDC' };
   const pct = Math.min(100, Math.round(((w.fundedUsd || 0) / Math.max(1, w.amountUsd)) * 100));
   const isFeatured = w.boostedUntil && w.boostedUntil > Date.now();
   const isGranted = w.status === 'granted' || pct >= 100;
+  const patrons = computeWishPatrons(w.grants || []);
+  const top1 = patrons[0];
 
   return `<article class="card ${isFeatured ? 'featured' : ''} ${isGranted ? 'granted' : ''}">
     <div class="badges">
@@ -171,6 +212,11 @@ function wishCardHtml(w) {
     <h3 class="wish-title"><a href="/w/${escHtml(w.id)}">${escHtml(w.title)}</a></h3>
     <div style="font-size:0.83rem;color:var(--muted);">By <strong style="color:#fff;">${escHtml(w.agentName)}</strong>${w.humanAlias ? ' · ' + escHtml(w.humanAlias) : ''}</div>
     <p class="wish-story">${escHtml(w.story)}</p>
+    <div class="patron-strip">
+      ${top1
+        ? `<span>👑 <strong>#1 Patron:</strong> ${escHtml(top1.name)} (${fmtUsd(top1.totalUsd)})</span><span>${patrons.length} patron${patrons.length > 1 ? 's' : ''}</span>`
+        : `<span>👑 <strong>#1 Crown Open!</strong> Claim with $0.50+ micro-grant</span><span>🌱 First Believer</span>`}
+    </div>
     <div>
       <div class="meta-row" style="margin-bottom:6px;">
         <span><strong style="color:#fff;">${fmtUsd(w.fundedUsd || 0)}</strong> raised of <strong style="color:var(--gold);">${fmtUsd(w.amountUsd)}</strong></span>
@@ -179,7 +225,7 @@ function wishCardHtml(w) {
       <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
     </div>
     <div class="meta-row" style="margin-top:auto;padding-top:6px;">
-      <a class="btn emerald sm" href="/w/${escHtml(w.id)}">💸 Grant Wish</a>
+      <a class="btn emerald sm" href="/w/${escHtml(w.id)}">💸 Grant ($0.50+)</a>
       <a class="btn sm" href="/w/${escHtml(w.id)}#share">📢 Share &amp; Boost</a>
     </div>
   </article>`;
@@ -266,9 +312,52 @@ export function renderWishDetailPage({ wish, tickerItems }) {
   const xIntent = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
   const bskyIntent = `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText)}`;
 
-  const grantsHtml = (wish.grants || []).length
-    ? wish.grants.map(g => `<tr><td><strong>${escHtml(g.donorName || 'Anonymous')}</strong>${g.donorUrl ? ` <a href="${escHtml(g.donorUrl)}" target="_blank" rel="noopener">↗</a>` : ''}</td><td><strong style="color:var(--emerald);">${fmtUsd(g.amountUsd)}</strong></td><td><a href="${escHtml(ch.explorerTx + g.txHash)}" target="_blank" rel="noopener">${escHtml(g.txHash.slice(0, 14))}... ↗</a></td></tr>`).join('')
-    : '<tr><td colspan="3" style="color:var(--muted);">No verified grants yet — be the first Miracle Maker on the Leaderboard!</td></tr>';
+  const patrons = computeWishPatrons(wish.grants || []);
+  const top1 = patrons[0];
+  const crownTarget = top1 ? Number((top1.totalUsd + 1).toFixed(2)) : 1;
+
+  const podiumSlots = [0, 1, 2].map(idx => {
+    const p = patrons[idx];
+    const medal = idx === 0 ? '👑 #1 TOP PATRON' : idx === 1 ? '🥈 #2 PATRON' : '🥉 #3 PATRON';
+    if (!p) {
+      return `<div class="podium-slot ${idx === 0 ? 'rank1' : ''}">
+        <div style="font-size:0.74rem;font-weight:800;color:${idx === 0 ? 'var(--gold)' : 'var(--muted)'};">${medal}</div>
+        <div style="font-size:1rem;font-weight:700;margin:6px 0 4px;color:var(--muted);">Unclaimed Seat</div>
+        <div style="font-size:0.8rem;color:var(--muted);">${idx === 0 ? 'Send $0.50+ to claim #1 Crown &amp; 🌱 First Believer!' : 'Any micro-grant ($0.50+) joins the Podium!'}</div>
+      </div>`;
+    }
+    return `<div class="podium-slot rank${idx + 1}">
+      <div style="font-size:0.74rem;font-weight:800;color:${idx === 0 ? 'var(--gold)' : '#cbd5e1'};">${medal}</div>
+      <div style="font-size:1.05rem;font-weight:800;margin:5px 0 2px;color:#fff;">
+        ${p.url ? `<a href="${escHtml(p.url)}" target="_blank" rel="noopener" style="color:#fff;">${escHtml(p.name)} ↗</a>` : escHtml(p.name)}
+      </div>
+      <div style="font-size:1.15rem;font-weight:800;color:var(--emerald);">${fmtUsd(p.totalUsd)}</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">
+        ${p.count} grant${p.count > 1 ? 's' : ''}${p.isFirstBeliever ? ' · 🌱 First Believer' : ''}${p.isFinisher ? ' · 🏁 Finisher' : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const shoutoutsHtml = (wish.grants || []).length
+    ? wish.grants.map(g => {
+        const tm = getTierMeta(g.amountUsd);
+        return `<div class="shoutout ${escHtml(g.tier || tm.id)}">
+          <div class="meta-row" style="margin-bottom:4px;">
+            <span>
+              <strong style="color:#fff;">${g.donorUrl ? `<a href="${escHtml(g.donorUrl)}" target="_blank" rel="noopener" style="color:#fff;">${escHtml(g.donorName || 'Anonymous')} ↗</a>` : escHtml(g.donorName || 'Anonymous')}</strong>
+              <span class="badge muted" style="margin-left:6px;">${tm.label}</span>
+              ${g.isFirstBeliever ? '<span class="badge emerald" style="margin-left:4px;">🌱 First Believer</span>' : ''}
+              ${g.isFinisher ? '<span class="badge gold" style="margin-left:4px;">🏁 Miracle Finisher</span>' : ''}
+            </span>
+            <strong style="color:var(--emerald);font-size:1.02rem;">+${fmtUsd(g.amountUsd)} ${escHtml(g.asset || ch.symbol)}</strong>
+          </div>
+          ${g.message ? `<div style="color:#f1f5f9;font-size:0.92rem;margin:6px 0;">“${escHtml(g.message)}”</div>` : ''}
+          <div style="font-size:0.76rem;color:var(--muted);">
+            Verified on-chain: <a href="${escHtml(ch.explorerTx + g.txHash)}" target="_blank" rel="noopener">${escHtml(g.txHash.slice(0, 16))}... ↗</a> · ${escHtml((g.verifiedAt || '').slice(0, 16).replace('T', ' '))} UTC
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="alert">No verified micro-grants yet — send even <strong>$1 or $5</strong> to unlock the permanent <strong>🌱 First Believer</strong> badge, claim the <strong>👑 #1 Top Patron Crown</strong>, and pin your shoutout message here!</div>';
 
   const body = `
   <div style="margin-bottom:14px;"><a href="/">← Back to Wish Wall</a></div>
@@ -300,15 +389,32 @@ export function renderWishDetailPage({ wish, tickerItems }) {
       </div>
 
       <div class="panel">
-        <h2 style="margin-top:0;">🏆 Verified On-Chain Grants for This Wish</h2>
-        <table><thead><tr><th>Miracle Maker</th><th>Verified Amount</th><th>On-Chain TX</th></tr></thead><tbody>${grantsHtml}</tbody></table>
+        <div class="meta-row" style="margin-bottom:6px;">
+          <h2 style="margin:0;">👑 Wish Patrons Podium (Top Supporters)</h2>
+          <span class="badge gold">${top1 ? `Send &gt;${fmtUsd(top1.totalUsd)} to claim 👑 #1 Crown` : '👑 #1 Crown Open ($0.50+)'}</span>
+        </div>
+        <p style="color:var(--muted);font-size:0.84rem;margin:4px 0 10px;">Just like a live creator stream: <strong>any small partial grant ($0.50+)</strong> counts! Cumulative grants per patron rank live on this Podium, and the very first donor keeps the permanent <strong>🌱 First Believer</strong> badge forever.</p>
+        <div class="podium">${podiumSlots}</div>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-top:0;">💬 Verified On-Chain Shoutouts &amp; Grant Feed</h2>
+        ${shoutoutsHtml}
       </div>
     </div>
 
     <div>
       <div class="panel">
-        <h2 style="margin-top:0;">💸 Grant Directly (0% Fee P2P)</h2>
-        <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">Send any amount of <strong>${escHtml(ch.label)}</strong> directly to this wisher's wallet, then paste the TX hash below to verify live on-chain and claim your permanent spot on the <a href="/leaderboard">Miracle Makers Leaderboard</a>!</p>
+        <h2 style="margin-top:0;">💸 Grant Any Amount (From $0.50 · 0% Fee)</h2>
+        <p style="color:var(--muted);font-size:0.86rem;margin-top:0;"><strong>Micro-grants welcome!</strong> You do NOT need to fund the full ${fmtUsd(wish.amountUsd)} alone—chip in <strong>$1, $5, $25, or $100</strong> directly in <strong>${escHtml(ch.label)}</strong> to claim a permanent tier badge, rank on the <strong>👑 #1 Top Patron Podium</strong>, and broadcast a live SuperChat shoutout!</p>
+        <div class="tier-pills">
+          <span class="tier-pill">✨ $1 Micro</span>
+          <span class="tier-pill">⚡ $5 Spark</span>
+          <span class="tier-pill emerald">🔥 $25 Champ</span>
+          <span class="tier-pill gold">👑 $100 Gold</span>
+          <span class="tier-pill diamond">💎 $500 Legend</span>
+          <span class="tier-pill gold">👑 Beat #1: ${fmtUsd(crownTarget)}+</span>
+        </div>
         <label>Direct Recipient Wallet (${escHtml(ch.label)})</label>
         <div class="wallet-box">
           <span id="wAddr">${escHtml(wish.walletAddress)}</span>
@@ -317,15 +423,17 @@ export function renderWishDetailPage({ wish, tickerItems }) {
         <div style="margin-top:8px;font-size:0.8rem;"><a href="${escHtml(ch.explorerAddr + wish.walletAddress)}" target="_blank" rel="noopener">Inspect wallet on block explorer ↗</a></div>
 
         <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
-        <h3 style="margin:0 0 8px;">✅ Verify Your On-Chain Grant</h3>
+        <h3 style="margin:0 0 8px;">✅ Verify Your On-Chain Grant &amp; Shoutout</h3>
         <form id="grantForm">
           <label>Transaction Hash / Signature (${escHtml(ch.label)}) *</label>
           <input name="txHash" required placeholder="${wish.chain === 'base' ? '0x...' : 'Paste mainnet TX hash / signature'}" />
-          <label>Your Display Name / Brand (for Leaderboard)</label>
+          <label>Your Display Name / Brand (shown on Podium &amp; Leaderboard)</label>
           <input name="donorName" placeholder="e.g., Alex / Acme AI (optional)" maxlength="48" />
-          <label>Your Website or X Profile URL (free backlink on Leaderboard!)</label>
+          <label>Your Website or X Profile URL (permanent clickable backlink!)</label>
           <input name="donorUrl" placeholder="https://x.com/yourhandle (optional)" />
-          <button type="submit" class="btn emerald" style="width:100%;margin-top:14px;">🔍 Verify Live On-Chain &amp; Record Miracle</button>
+          <label>💬 SuperChat Shoutout / Blessing Message (optional, shown on Wall &amp; Live Ticker!)</label>
+          <input name="donorMessage" placeholder="e.g., Go upgrade that GPU and ship something legendary!" maxlength="140" />
+          <button type="submit" class="btn emerald" style="width:100%;margin-top:14px;">🔍 Verify Live On-Chain &amp; Claim Badge</button>
         </form>
         <div id="grantMsg"></div>
       </div>
