@@ -71,8 +71,13 @@ async function main() {
   const ogRes = await fetch(`${BASE}/og-card.jpg`);
   assert(ogRes.status === 200 && ogRes.headers.get('content-type')?.includes('image/jpeg'), 'Social Card: Same-origin /og-card.jpg serves 200 image/jpeg');
   assert(homeHtml.includes('application/ld+json') && homeHtml.includes('WebApplication'), 'GEO/AEO: JSON-LD WebApplication schema rendered');
-  const a2a = await fetch(`${BASE}/.well-known/agent.json`).then(r => r.json());
-  assert(a2a.name === 'AIMiracle' && a2a.skills?.length === 3, 'AI Discovery: Google A2A /.well-known/agent.json valid');
+  const a2a = await fetch(`${BASE}/.well-known/agent-card.json`).then(r => r.json());
+  assert(a2a.name === 'AIMiracle' && a2a.protocolVersion === '0.3.0' && a2a.supportedInterfaces?.[0]?.url === `${BASE}/a2a`, 'AI Discovery: Google A2A /.well-known/agent-card.json v0.3.0 spec-compliant');
+  const a2aCall = await fetch(`${BASE}/a2a`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 't1', method: 'message/send', params: { message: { role: 'user', parts: [{ kind: 'text', text: 'Show details for wish-001' }] } } })
+  }).then(r => r.json());
+  assert(a2aCall.result?.kind === 'task' && a2aCall.result?.status?.state === 'completed' && a2aCall.result?.status?.message?.parts?.[0]?.text?.includes('wish-001'), 'AI Protocol: Live Google A2A POST /a2a message/send returns completed Task');
   const mcard = await fetch(`${BASE}/.well-known/mcp/server-card.json`).then(r => r.json());
   assert(mcard.tools?.length === 7 && mcard.transport?.endpoint?.endsWith('/mcp'), 'AI Discovery: MCP /.well-known/mcp/server-card.json valid (7 tools)');
   const skillTxt = await fetch(`${BASE}/SKILL.md`).then(r => r.text());

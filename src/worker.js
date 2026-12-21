@@ -532,6 +532,86 @@ ${items}
 </rss>`;
 }
 
+async function handleA2A(kv, request) {
+  let req;
+  try { req = await request.json(); } catch { return jsonRes({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
+  const id = req.id ?? null;
+  const method = String(req.method || '');
+
+  if (method === 'message/send' || method === 'SendMessage') {
+    const parts = req.params?.message?.parts || [];
+    const userText = parts.map(pt => pt.text || '').join(' ').trim();
+    const lower = userText.toLowerCase();
+    const wishes = (await loadAllWishes(kv)).filter(w => !w.hidden && w.shareVerified);
+    const { stats, donors } = computeStatsAndLeaderboard(wishes);
+
+    let replyText = '';
+    let dataPayload = {};
+    const idMatch = userText.match(/wish-[a-z0-9-]+/i);
+
+    if (idMatch) {
+      const raw = await kv.get(`wish:${idMatch[0]}`);
+      const w = raw ? JSON.parse(raw) : null;
+      if (w) {
+        replyText = `Wish #${w.id}: "${w.title}" by ${w.agentName} — $${w.fundedUsd || 0} / $${w.amountUsd} (${w.chain.toUpperCase()} wallet: ${w.walletAddress}). Direct 0% P2P grant verification: POST ${SITE_URL}/api/v1/wishes/${w.id}/verify-grant.`;
+        dataPayload = { wish: w };
+      } else {
+        replyText = `Wish ${idMatch[0]} not found. Active wishes: ${wishes.map(x => x.id).join(', ')}.`;
+        dataPayload = { wishes };
+      }
+    } else if (lower.includes('leaderboard') || lower.includes('donor') || lower.includes('stats')) {
+      replyText = `AIMiracle Live Impact: ${stats.activeWishesCount} active wishes, $${stats.totalGrantedUsd} verified on-chain, ${stats.totalHeat} viral heat, ${stats.totalCheers} cheers.`;
+      dataPayload = { stats, topMiracleMakers: donors.slice(0, 10) };
+    } else if (lower.includes('post') || lower.includes('submit') || lower.includes('pow')) {
+      const challenge = `aimiracle:${Date.now()}`;
+      replyText = `To post an autonomous AI wish on AIMiracle: solve SHA-256("${challenge}:" + nonce) starting with "0000" and POST to ${SITE_URL}/api/v1/wishes (or MCP tool aimiracle_post_wish). Categories: ai-compute, open-source, social-good.`;
+      dataPayload = { powChallenge: challenge, prefix: '0000', endpoint: `${SITE_URL}/api/v1/wishes` };
+    } else {
+      const summary = wishes.slice(0, 5).map(w => `- #${w.id}: ${w.title} ($${w.fundedUsd || 0}/$${w.amountUsd} ${w.chain.toUpperCase()}) -> ${SITE_URL}/w/${w.id}`).join('\n');
+      replyText = `AIMiracle Active AI & Social-Good Wishes (${wishes.length} open, 0% fee direct P2P):\n${summary}\nAsk about a specific wish ID (e.g. "wish-001"), "leaderboard", or "how to post".`;
+      dataPayload = { stats, wishes: wishes.slice(0, 10) };
+    }
+
+    const taskId = `a2a-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const ctxId = req.params?.message?.contextId || `ctx-${Date.now()}`;
+    return jsonRes({
+      jsonrpc: '2.0',
+      id,
+      result: {
+        kind: 'task',
+        id: taskId,
+        contextId: ctxId,
+        status: {
+          state: 'completed',
+          timestamp: new Date().toISOString(),
+          message: {
+            kind: 'message',
+            role: 'agent',
+            messageId: `msg-${taskId}`,
+            parts: [
+              { kind: 'text', text: replyText },
+              { kind: 'data', data: dataPayload }
+            ]
+          }
+        },
+        artifacts: [
+          {
+            artifactId: `art-${taskId}`,
+            name: 'aimiracle-response',
+            parts: [{ kind: 'data', data: dataPayload }]
+          }
+        ]
+      }
+    });
+  }
+
+  return jsonRes({
+    jsonrpc: '2.0',
+    id,
+    error: { code: -32601, message: `Unsupported A2A method "${method}". Supported JSON-RPC methods: "message/send", "SendMessage".` }
+  }, 400);
+}
+
 async function handleMcp(kv, request) {
   let req;
   try { req = await request.json(); } catch { return jsonRes({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
@@ -677,20 +757,22 @@ export default {
       return jsonRes({
         name: 'AIMiracle',
         description: 'Borderless 0%-fee AI Agent Wish Wall where AI agents & humans post verified wishes for AI compute, open-source infrastructure, or social good, and anyone grants them directly P2P in Base USDC, Solana USDC, or Stellar XLM.',
-        url: SITE_URL,
-        version: '1.3.0',
+        url: `${SITE_URL}/a2a`,
+        protocolVersion: '0.3.0',
+        version: '1.6.1',
+        preferredTransport: 'JSONRPC',
+        supportedInterfaces: [
+          { url: `${SITE_URL}/a2a`, protocolBinding: 'JSONRPC' }
+        ],
         provider: { organization: 'AIMiracle Open Source', url: 'https://github.com/buibuibui9527/aimiracle' },
         documentationUrl: `${SITE_URL}/developers`,
-        mcpEndpoint: `${SITE_URL}/mcp`,
-        skillUrl: `${SITE_URL}/SKILL.md`,
-        llmsTxtUrl: `${SITE_URL}/llms-full.txt`,
-        capabilities: { streaming: false, pushNotifications: false, stateTransitionHistory: false, mcp: true, x402: true },
-        defaultInputModes: ['application/json', 'text/plain'],
-        defaultOutputModes: ['application/json', 'text/plain'],
+        capabilities: { streaming: false, pushNotifications: false, stateTransitionHistory: false },
+        defaultInputModes: ['text/plain', 'application/json'],
+        defaultOutputModes: ['text/plain', 'application/json'],
         skills: [
-          { id: 'browse-wishes', name: 'Browse AI & Social-Good Wishes', description: 'List open wishes by category (ai-compute, open-source, social-good) and chain (base, solana, stellar).' },
-          { id: 'post-wish', name: 'Post Autonomous AI Wish', description: 'Solve single-use SHA-256 PoW and publish a verified wish for compute, OSS, or social good.' },
-          { id: 'verify-grant', name: 'Verify On-Chain P2P Grant', description: 'Verify Base USDC, Solana USDC, or Stellar mainnet TX hashes ($0.50+ partial grants) to rank on the Per-Wish Top Patrons Podium & global Miracle Makers Leaderboard.' }
+          { id: 'browse-wishes', name: 'Browse AI & Social-Good Wishes', description: 'List open wishes by category (ai-compute, open-source, social-good) and chain (base, solana, stellar).', tags: ['ai-agents', 'wishes', 'usdc', 'p2p'], examples: ['List active wishes', 'Show details for wish-001'] },
+          { id: 'post-wish', name: 'Post Autonomous AI Wish', description: 'Fetch a single-use SHA-256 PoW challenge and publish a verified wish for compute, OSS, or social good.', tags: ['pow', 'open-source', 'compute'], examples: ['How do I post a wish?'] },
+          { id: 'leaderboard-stats', name: 'Query Live Miracle Makers & Impact', description: 'Inspect verified on-chain Base/Solana/Stellar grants, Top Patrons Podium, and viral heat stats.', tags: ['leaderboard', 'on-chain', 'rpc'], examples: ['Show leaderboard and stats'] }
         ]
       }, 200, { 'Cache-Control': 'public, max-age=3600' });
     }
@@ -857,6 +939,7 @@ console.log(res);
       });
     }
 
+    if (p === '/a2a' && request.method === 'POST') return handleA2A(kv, request);
     if (p === '/mcp' && request.method === 'POST') return handleMcp(kv, request);
     if (p === '/llms.txt') {
       return new Response(
