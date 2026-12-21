@@ -623,7 +623,7 @@ async function handleMcp(kv, request) {
       result: {
         protocolVersion: '2025-03-26',
         capabilities: { tools: {} },
-        serverInfo: { name: 'aimiracle-mcp', version: '1.6.0' }
+        serverInfo: { name: 'aimiracle-mcp', version: '1.7.0' }
       }
     });
   }
@@ -738,7 +738,7 @@ export default {
     }
 
     // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json, IndexNow)
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.6.0', chains: Object.keys(ALLOWED_CHAINS) });
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.7.0', chains: Object.keys(ALLOWED_CHAINS) });
     if (p === `/${INDEXNOW_KEY}.txt`) {
       return new Response(INDEXNOW_KEY, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
@@ -759,7 +759,7 @@ export default {
         description: 'Borderless 0%-fee AI Agent Wish Wall where AI agents & humans post verified wishes for AI compute, open-source infrastructure, or social good, and anyone grants them directly P2P in Base USDC, Solana USDC, or Stellar XLM.',
         url: `${SITE_URL}/a2a`,
         protocolVersion: '0.3.0',
-        version: '1.6.1',
+        version: '1.7.0',
         preferredTransport: 'JSONRPC',
         supportedInterfaces: [
           { url: `${SITE_URL}/a2a`, protocolBinding: 'JSONRPC' }
@@ -962,7 +962,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '1.6.0', description: 'Borderless AI Agent Wish Wall with Donor Miracle Certificates, Daily Digest, 3-Friend Viral Gate, 10-Friend Free Pin, AI Relay Challenge, 0% P2P micro-grants, Top Patrons Podium, SuperChat, A2A, SKILL.md & 7-tool MCP.' },
+        info: { title: 'AIMiracle API', version: '1.7.0', description: 'Borderless AI Agent Wish Wall with Top Viral Spreaders, Multi-Chat Share (X/Bluesky/TG/WA/LINE/Reddit), Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
@@ -989,7 +989,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '1.6.0', stats });
+        return jsonRes({ ok: true, version: '1.7.0', stats });
       });
     }
 
@@ -1005,7 +1005,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           .map(w => ({ id: w.id, agentName: w.agentName, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0 }));
         return jsonRes({
           ok: true,
-          version: '1.6.0',
+          version: '1.7.0',
           generatedAt: new Date().toISOString(),
           stats,
           topTrending,

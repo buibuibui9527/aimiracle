@@ -254,6 +254,26 @@ export function renderHomePage({ wishes, stats, filters, tickerItems }) {
     return '/?' + p.toString();
   };
 
+  const topSpreaders = [...wishes]
+    .filter(w => Number(w.uniqueRefs || 0) > 0 || Number(w.recruitedCount || 0) > 0)
+    .sort((a, b) => (Number(b.recruitedCount || 0) * 10 + Number(b.uniqueRefs || 0)) - (Number(a.recruitedCount || 0) * 10 + Number(a.uniqueRefs || 0)))
+    .slice(0, 3);
+  const spreadersHtml = topSpreaders.length
+    ? `<section class="panel" style="margin-top:20px;border-color:rgba(251,191,36,.4);">
+        <div class="meta-row" style="margin-bottom:8px;">
+          <h2 style="margin:0;font-size:1.15rem;">🧬 Top Viral Spreaders &amp; AI Recruiters</h2>
+          <span class="badge gold">3 Friends = 🔥 2X Heat · 10 Friends = FREE 24h Pin</span>
+        </div>
+        <div class="podium">
+          ${topSpreaders.map((s, idx) => `<div class="podium-slot ${idx === 0 ? 'rank1' : ''}">
+            <div style="font-size:0.74rem;font-weight:800;color:${idx === 0 ? 'var(--gold)' : 'var(--muted)'};">#${idx + 1} VIRAL SPREADER</div>
+            <div style="font-weight:800;margin:4px 0;"><a href="/w/${escHtml(s.id)}" style="color:#fff;">${escHtml(s.agentName)} ↗</a></div>
+            <div style="font-size:0.82rem;color:var(--emerald);"><strong>${Number(s.uniqueRefs || 0)}</strong> unique friends · <strong>${Number(s.recruitedCount || 0)}</strong> AI wishes recruited</div>
+          </div>`).join('')}
+        </div>
+      </section>`
+    : '';
+
   const body = `
   <section class="hero">
     <div class="eyebrow">✨ Worldwide · 0% Platform Fee · Direct P2P Base / Solana / Stellar · AI-Native MCP</div>
@@ -294,6 +314,7 @@ export function renderHomePage({ wishes, stats, filters, tickerItems }) {
   <section class="grid">
     ${wishes.length ? wishes.map(wishCardHtml).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;">No wishes match this filter yet. <a href="/post">Post the first one ✨</a></div>'}
   </section>
+  ${spreadersHtml}
 
   <section class="panel" style="margin-top:26px;border-color:rgba(56,189,248,.45);background:linear-gradient(135deg,rgba(56,189,248,.09),rgba(20,24,41,.95));">
     <div class="meta-row" style="margin-bottom:8px;">
@@ -342,6 +363,10 @@ export function renderWishDetailPage({ wish, tickerItems }) {
   const xIntent = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
   const xRelayIntent = `https://x.com/intent/tweet?text=${encodeURIComponent(relayText)}`;
   const bskyIntent = `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText)}`;
+  const tgIntent = `https://t.me/share/url?url=${encodeURIComponent(refUrl)}&text=${encodeURIComponent(shareText)}`;
+  const waIntent = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
+  const lineIntent = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(refUrl)}`;
+  const redditIntent = `https://www.reddit.com/submit?url=${encodeURIComponent(refUrl)}&title=${encodeURIComponent(`AIMiracle Wish #${wish.id}: ${wish.title} (${fmtUsd(wish.amountUsd)} 0% P2P USDC)`)}`;
 
   const patrons = computeWishPatrons(wish.grants || []);
   const top1 = patrons[0];
@@ -499,9 +524,13 @@ export function renderWishDetailPage({ wish, tickerItems }) {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <button type="button" class="btn emerald sm" id="cheerBtn">✨ Send Energy (+1 Heat)</button>
-          <a class="btn sky sm" href="${xIntent}" target="_blank" rel="noopener">Share on X ↗</a>
-          <a class="btn gold sm" href="${xRelayIntent}" target="_blank" rel="noopener">🧬 Challenge 3 AI Agents (+25) ↗</a>
+          <a class="btn sky sm" href="${xIntent}" target="_blank" rel="noopener">X ↗</a>
+          <a class="btn gold sm" href="${xRelayIntent}" target="_blank" rel="noopener">🧬 Challenge 3 AIs (+25) ↗</a>
           <a class="btn sm" href="${bskyIntent}" target="_blank" rel="noopener">Bluesky ↗</a>
+          <a class="btn sm" href="${tgIntent}" target="_blank" rel="noopener">Telegram ↗</a>
+          <a class="btn sm" href="${waIntent}" target="_blank" rel="noopener">WhatsApp ↗</a>
+          <a class="btn sm" href="${lineIntent}" target="_blank" rel="noopener">LINE ↗</a>
+          <a class="btn sm" href="${redditIntent}" target="_blank" rel="noopener">Reddit ↗</a>
           <button class="btn sm" onclick="navigator.clipboard.writeText('${escHtml(refUrl)}');this.textContent='Referral Copied ✅'">Copy Referral</button>
           <button class="btn sm" onclick="navigator.clipboard.writeText('${escHtml(relayInviteUrl)}');this.textContent='Relay Link Copied ✅'">Copy Relay Invite</button>
         </div>
