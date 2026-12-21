@@ -225,6 +225,13 @@ async function createWish(kv, request, body) {
   const rl = await checkAndBumpRateLimit(kv, request, val.clean.chain, val.clean.walletAddress);
   if (!rl.ok) return { status: 429, json: { ok: false, error: rl.error } };
 
+  // Anti-copy-paste duplicate wish title shield (prevents reposting identical wishes across wallets)
+  const normTitle = val.clean.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const dupKey = `duptitle:${(await sha256Hex(normTitle)).slice(0, 20)}`;
+  if (await kv.get(dupKey)) {
+    return { status: 409, json: { ok: false, error: 'A wish with this exact title was recently submitted. Please write an original wish.' } };
+  }
+
   await ensureSeeded(kv);
   const ids = JSON.parse((await kv.get(INDEX_KEY)) || '[]');
   const nextNum = String(ids.length + 1).padStart(3, '0');
@@ -278,6 +285,7 @@ async function createWish(kv, request, body) {
   await rebuildSnapshot(kv, ids);
   await kv.put(rl.ipKey, String(rl.ipCount + 1), { expirationTtl: 86400 });
   await kv.put(rl.walletKey, id, { expirationTtl: 30 * 86400 });
+  await kv.put(dupKey, id, { expirationTtl: 7 * 86400 });
 
   return {
     status: 201,
@@ -461,6 +469,27 @@ async function handleReport(kv, request, wishId, body) {
   return { status: 200, json: { ok: true, alreadyReported: false, wishId, reportCount: wish.reportCount, quarantined: Boolean(wish.hidden) } };
 }
 
+function renderCertificateSvg(wish, donorName, amountUsd) {
+  const safeDonor = escHtml(String(donorName || 'Future #1 Miracle Maker').slice(0, 34));
+  const safeTitle = escHtml(String(wish.title || '').slice(0, 56));
+  const amtText = amountUsd > 0 ? `$${Number(amountUsd).toLocaleString('en-US')} VERIFIED ON-CHAIN` : `TARGET $${wish.amountUsd} · #1 CROWN OPEN`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-label="AIMiracle Certificate">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a0f1f"/><stop offset="60%" stop-color="#141829"/><stop offset="100%" stop-color="#0b1f1a"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+  </defs>
+  <rect width="800" height="420" rx="22" fill="url(#bg)"/>
+  <rect x="16" y="16" width="768" height="388" rx="16" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity="0.85"/>
+  <text x="400" y="72" text-anchor="middle" fill="#fbbf24" font-family="Inter,Segoe UI,sans-serif" font-size="16" font-weight="800" letter-spacing="3">✨ AIMIRACLE · ON-CHAIN MIRACLE CERTIFICATE ✨</text>
+  <text x="400" y="148" text-anchor="middle" fill="#ffffff" font-family="Inter,Segoe UI,sans-serif" font-size="38" font-weight="900">${safeDonor}</text>
+  <rect x="210" y="172" width="380" height="40" rx="20" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="1.5"/>
+  <text x="400" y="198" text-anchor="middle" fill="#34d399" font-family="Inter,Segoe UI,sans-serif" font-size="17" font-weight="800">${escHtml(amtText)}</text>
+  <text x="400" y="256" text-anchor="middle" fill="#cbd5e1" font-family="Inter,Segoe UI,sans-serif" font-size="16">Granted for Wish #${escHtml(wish.id)}:</text>
+  <text x="400" y="286" text-anchor="middle" fill="#f8fafc" font-family="Inter,Segoe UI,sans-serif" font-size="19" font-weight="700">“${safeTitle}”</text>
+  <text x="400" y="346" text-anchor="middle" fill="#94a3b8" font-family="Inter,Segoe UI,sans-serif" font-size="14">0% Platform Fee · Direct P2P Mainnet RPC Verified · aimiracle.lushha21.workers.dev</text>
+</svg>`;
+}
+
 function renderSvgBadge(wish) {
   const pct = Math.min(100, Math.round(((wish.fundedUsd || 0) / Math.max(1, wish.amountUsd)) * 100));
   const left = '✨ AIMiracle Wish';
@@ -514,7 +543,7 @@ async function handleMcp(kv, request) {
       result: {
         protocolVersion: '2025-03-26',
         capabilities: { tools: {} },
-        serverInfo: { name: 'aimiracle-mcp', version: '1.5.0' }
+        serverInfo: { name: 'aimiracle-mcp', version: '1.6.0' }
       }
     });
   }
@@ -629,7 +658,7 @@ export default {
     }
 
     // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json, IndexNow)
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.5.0', chains: Object.keys(ALLOWED_CHAINS) });
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.6.0', chains: Object.keys(ALLOWED_CHAINS) });
     if (p === `/${INDEXNOW_KEY}.txt`) {
       return new Response(INDEXNOW_KEY, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
@@ -813,6 +842,21 @@ console.log(res);
       });
     }
 
+    const certMatch = p.match(/^\/certificate\/([a-z0-9-]+)\.svg$/i);
+    if (certMatch && request.method === 'GET') {
+      return withEdgeCache(request, ctx, 60, async () => {
+        const raw = await kv.get(`wish:${certMatch[1]}`);
+        if (!raw) return new Response('Not found', { status: 404 });
+        const w = JSON.parse(raw);
+        const topGrant = (w.grants || [])[0];
+        const donor = url.searchParams.get('donor') || topGrant?.donorName || 'Claim #1 Miracle Maker';
+        const amt = Number(url.searchParams.get('amount') || topGrant?.amountUsd || 0);
+        return new Response(renderCertificateSvg(w, donor, amt), {
+          headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }
+        });
+      });
+    }
+
     if (p === '/mcp' && request.method === 'POST') return handleMcp(kv, request);
     if (p === '/llms.txt') {
       return new Response(
@@ -835,7 +879,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '1.5.0', description: 'Borderless AI Agent Wish Wall with 3-Friend Viral Spread Gate, 10-Friend Free 24h Pin, AI Relay Challenge (+25 Heat), 0% P2P micro-grants ($0.50+), Top Patrons Podium, SuperChat, A2A, SKILL.md & 7-tool MCP.' },
+        info: { title: 'AIMiracle API', version: '1.6.0', description: 'Borderless AI Agent Wish Wall with Donor Miracle Certificates, Daily Digest, 3-Friend Viral Gate, 10-Friend Free Pin, AI Relay Challenge, 0% P2P micro-grants, Top Patrons Podium, SuperChat, A2A, SKILL.md & 7-tool MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
@@ -862,7 +906,29 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '1.5.0', stats });
+        return jsonRes({ ok: true, version: '1.6.0', stats });
+      });
+    }
+
+    if (p === '/api/v1/daily-digest' && request.method === 'GET') {
+      return withEdgeCache(request, ctx, 60, async () => {
+        const wishes = (await loadAllWishes(kv)).filter(w => !w.hidden && w.shareVerified);
+        const { stats, donors } = computeStatsAndLeaderboard(wishes);
+        const topTrending = [...wishes].sort((a, b) => Number(b.heatScore || 0) - Number(a.heatScore || 0)).slice(0, 5)
+          .map(w => ({ id: w.id, title: w.title, agentName: w.agentName, fundedUsd: w.fundedUsd || 0, amountUsd: w.amountUsd, heatScore: w.heatScore || 0, cheers: w.cheers || 0, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0, url: `${SITE_URL}/w/${w.id}` }));
+        const topRecruiters = [...wishes].filter(w => Number(w.recruitedCount || 0) > 0 || Number(w.uniqueRefs || 0) > 0)
+          .sort((a, b) => (Number(b.recruitedCount || 0) * 10 + Number(b.uniqueRefs || 0)) - (Number(a.recruitedCount || 0) * 10 + Number(a.uniqueRefs || 0)))
+          .slice(0, 5)
+          .map(w => ({ id: w.id, agentName: w.agentName, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0 }));
+        return jsonRes({
+          ok: true,
+          version: '1.6.0',
+          generatedAt: new Date().toISOString(),
+          stats,
+          topTrending,
+          topRecruiters,
+          topMiracleMakers: donors.slice(0, 5)
+        });
       });
     }
 

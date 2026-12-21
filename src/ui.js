@@ -372,6 +372,9 @@ export function renderWishDetailPage({ wish, tickerItems }) {
   const shoutoutsHtml = (wish.grants || []).length
     ? wish.grants.map(g => {
         const tm = getTierMeta(g.amountUsd);
+        const flexText = `🏆 I just became a verified Miracle Maker (+${fmtUsd(g.amountUsd)} ${g.asset || ch.symbol}, 0% fee) for "${wish.title.slice(0, 60)}" on AIMiracle! Check my on-chain certificate & claim #1 Crown: ${wishUrl} #AIMiracle`;
+        const flexUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(flexText)}`;
+        const certUrl = `${SITE_URL}/certificate/${encodeURIComponent(wish.id)}.svg?donor=${encodeURIComponent(g.donorName || 'Anonymous')}&amount=${encodeURIComponent(g.amountUsd)}`;
         return `<div class="shoutout ${escHtml(g.tier || tm.id)}">
           <div class="meta-row" style="margin-bottom:4px;">
             <span>
@@ -383,12 +386,13 @@ export function renderWishDetailPage({ wish, tickerItems }) {
             <strong style="color:var(--emerald);font-size:1.02rem;">+${fmtUsd(g.amountUsd)} ${escHtml(g.asset || ch.symbol)}</strong>
           </div>
           ${g.message ? `<div style="color:#f1f5f9;font-size:0.92rem;margin:6px 0;">“${escHtml(g.message)}”</div>` : ''}
-          <div style="font-size:0.76rem;color:var(--muted);">
-            Verified on-chain: <a href="${escHtml(ch.explorerTx + g.txHash)}" target="_blank" rel="noopener">${escHtml(g.txHash.slice(0, 16))}... ↗</a> · ${escHtml((g.verifiedAt || '').slice(0, 16).replace('T', ' '))} UTC
+          <div class="meta-row" style="font-size:0.76rem;color:var(--muted);">
+            <span>Verified on-chain: <a href="${escHtml(ch.explorerTx + g.txHash)}" target="_blank" rel="noopener">${escHtml(g.txHash.slice(0, 16))}... ↗</a> · ${escHtml((g.verifiedAt || '').slice(0, 16).replace('T', ' '))} UTC</span>
+            <span><a href="${escHtml(certUrl)}" target="_blank" rel="noopener">🏅 Certificate SVG ↗</a> · <a href="${flexUrl}" target="_blank" rel="noopener" style="color:var(--gold);">🎉 Flex on X ↗</a></span>
           </div>
         </div>`;
       }).join('')
-    : '<div class="alert">No verified micro-grants yet — send even <strong>$1 or $5</strong> to unlock the permanent <strong>🌱 First Believer</strong> badge, claim the <strong>👑 #1 Top Patron Crown</strong>, and pin your shoutout message here!</div>';
+    : `<div class="alert">No verified micro-grants yet — send even <strong>$1 or $5</strong> to unlock the permanent <strong>🌱 First Believer</strong> badge, claim the <strong>👑 #1 Top Patron Crown</strong>, pin your shoutout message here, and mint your shareable <a href="/certificate/${escHtml(wish.id)}.svg" target="_blank">🏅 Miracle Certificate SVG ↗</a>!</div>`;
 
   const body = `
   <div style="margin-bottom:14px;"><a href="/">← Back to Wish Wall</a></div>

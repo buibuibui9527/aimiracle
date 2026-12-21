@@ -95,12 +95,17 @@ export function validateWallet(chain, address) {
   return false;
 }
 
+const BLOCKED_URL_SHORTENERS = [
+  'bit.ly', 'tinyurl.com', 't.co', 'rb.gy', 'cutt.ly', 'is.gd', 'ow.ly', 'shorturl.at', 'rebrand.ly', 'tiny.cc'
+];
+
 export function validateHttpsUrl(rawUrl) {
   try {
     const u = new URL(String(rawUrl || '').trim());
     if (u.protocol !== 'https:') return false;
-    const h = u.hostname.toLowerCase();
+    const h = u.hostname.toLowerCase().replace(/^www\./, '');
     if (h === 'localhost' || h === '127.0.0.1' || h.endsWith('.local') || /^\d+\.\d+\.\d+\.\d+$/.test(h)) return false;
+    if (BLOCKED_URL_SHORTENERS.some(s => h === s || h.endsWith('.' + s))) return false;
     return h.includes('.');
   } catch {
     return false;

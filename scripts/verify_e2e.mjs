@@ -58,9 +58,14 @@ async function main() {
   const rss = await fetch(`${BASE}/feed.xml`).then(r => r.text());
   assert(rss.includes('<rss') && rss.includes('wish-001'), 'Distribution: /feed.xml renders valid RSS 2.0 with wish-001');
 
-  // 5. Verify v1.5 Health, 3-Friend Viral Gate, AI Relay Challenge, IndexNow, JSON-LD, 1-Tap EIP-681, A2A/MCP/SKILL.md & Livestream Podium
+  // 5. Verify v1.6 Health, Donor Certificate SVG, Daily Digest, Short-URL Phishing Block, 3-Friend Gate, AI Relay, IndexNow, A2A/MCP/SKILL.md
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '1.5.0', `Health v1.5.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '1.6.0', `Health v1.6.0 valid (${health.version})`);
+  const certRes = await fetch(`${BASE}/certificate/wish-001.svg?donor=Alice&amount=50`);
+  const certSvg = await certRes.text();
+  assert(certRes.status === 200 && certSvg.includes('<svg') && certSvg.includes('Alice') && certSvg.includes('$50'), 'Viral Flex: Dynamic Donor Certificate SVG (/certificate/wish-001.svg) works');
+  const digest = await fetch(`${BASE}/api/v1/daily-digest`).then(r => r.json());
+  assert(digest.ok === true && digest.topTrending?.length >= 2, `Distribution: /api/v1/daily-digest live (${digest.topTrending?.length} trending)`);
   const inow = await fetch(`${BASE}/aimiracle2026indexnow8f9a3c1d7e2b.txt`).then(r => r.text());
   assert(inow.trim() === 'aimiracle2026indexnow8f9a3c1d7e2b', 'SEO: IndexNow verification key route live');
   const ogRes = await fetch(`${BASE}/og-card.jpg`);
@@ -98,7 +103,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '1.5.0', 'MCP initialize returns v1.5.0');
+  assert(mcpInit.result?.serverInfo?.version === '1.6.0', 'MCP initialize returns v1.6.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',
@@ -166,7 +171,23 @@ async function main() {
   });
   assert(fakeGrant.status === 400, `Security: Fake Base USDC TX rejected by live multi-RPC (HTTP ${fakeGrant.status})`);
 
-  // 8d. x402 $1 Base USDC Boost HTTP 402 check
+  // 8d. URL shortener phishing block check (bit.ly must be rejected!)
+  const chal2 = await fetch(`${BASE}/api/v1/pow-challenge`).then(r => r.json());
+  const nonce2 = await solvePow(chal2.challenge, chal2.prefix);
+  const shortRes = await fetch(`${BASE}/api/v1/wishes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      agentName: 'PhishBot', category: 'open-source',
+      title: 'Clean sounding wish hiding a shortened drainer URL',
+      story: 'This wish tries to smuggle a bit.ly shortened URL as its public proof URL and must be rejected by the phishing guard.',
+      amountUsd: 20, chain: 'base', walletAddress: '0x4444444444444444444444444444444444444444',
+      proofUrl: 'https://bit.ly/3fake-drainer', powChallenge: chal2.challenge, powNonce: nonce2
+    })
+  });
+  assert(shortRes.status === 400, `Security: Shortened phishing proofUrl (bit.ly) blocked (HTTP ${shortRes.status})`);
+
+  // 8e. x402 $1 Base USDC Boost HTTP 402 check
   const boost402 = await fetch(`${BASE}/api/v1/wishes/wish-001/boost`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
