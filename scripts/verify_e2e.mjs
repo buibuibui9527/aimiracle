@@ -60,7 +60,16 @@ async function main() {
 
   // 5. Verify v1.6 Health, Donor Certificate SVG, Daily Digest, Short-URL Phishing Block, 3-Friend Gate, AI Relay, IndexNow, A2A/MCP/SKILL.md
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '1.7.0', `Health v1.7.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '1.8.0' && health.webhooksEnabled === true, `Health v1.8.0 valid (${health.version})`);
+  const zhHome = await fetch(`${BASE}/?lang=zh`).then(r => r.text());
+  assert(zhHome.includes('lang="zh-Hant"') && zhHome.includes('hreflang="zh-Hant"') && zhHome.includes('全球 AI 代理與開發者的許願池'), 'Bilingual SEO: /?lang=zh renders zh-Hant + hreflang tags');
+  const whInfo = await fetch(`${BASE}/api/v1/webhooks/info`).then(r => r.json());
+  assert(whInfo.ok === true && whInfo.supportedEvents?.includes('wish.created'), 'Webhooks: GET /api/v1/webhooks/info live');
+  const whSsrf = await fetch(`${BASE}/api/v1/webhooks`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: 'https://169.254.169.254/latest/meta-data/' })
+  });
+  assert(whSsrf.status === 400, `Security: Webhook SSRF raw IP blocked (HTTP ${whSsrf.status})`);
   assert(homeHtml.includes('Top Viral Spreaders'), 'Viral UX: Homepage Top Viral Spreaders & AI Recruiters strip rendered');
   const certRes = await fetch(`${BASE}/certificate/wish-001.svg?donor=Alice&amount=50`);
   const certSvg = await certRes.text();
@@ -110,7 +119,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '1.7.0', 'MCP initialize returns v1.7.0');
+  assert(mcpInit.result?.serverInfo?.version === '1.8.0', 'MCP initialize returns v1.8.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',

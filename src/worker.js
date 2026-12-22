@@ -30,6 +30,84 @@ const INDEXNOW_KEY = 'aimiracle2026indexnow8f9a3c1d7e2b';
 const INDEX_KEY = 'wishes:index';
 const SNAPSHOT_KEY = 'wishes:snapshot';
 const SEED_FLAG_KEY = 'meta:seeded:v1_1';
+const WEBHOOKS_KEY = 'webhooks:subscribers:v1';
+
+function isSafeWebhookUrl(raw) {
+  try {
+    const s = String(raw || '').trim();
+    if (!s || s.length > 256) return false;
+    const u = new URL(s);
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    if (!host || !host.includes('.')) return false;
+    if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.localhost')) return false;
+    // Block raw IPv4 / IPv6 literals to prevent SSRF to loopback, RFC1918, or cloud metadata (169.254.169.254)
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith('[') || host.includes(':')) return false;
+    if (/(bit\.ly|tinyurl\.com|t\.co|rb\.gy|shorturl\.at|ow\.ly)/i.test(host)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function handleWebhookSubscribe(kv, request, body) {
+  const burst = await checkEndpointBurstLimit(kv, request, 'webhook-sub', 8, 3600);
+  if (!burst.ok) return { status: 429, json: { ok: false, error: burst.error } };
+
+  const targetUrl = String(body?.url || '').trim();
+  if (!isSafeWebhookUrl(targetUrl)) {
+    return { status: 400, json: { ok: false, error: 'Webhook URL must be a public HTTPS hostname (no HTTP, localhost, raw IP literals, or URL shorteners).' } };
+  }
+
+  const allowedEvents = ['wish.created', 'grant.verified'];
+  const requested = Array.isArray(body?.events) && body.events.length ? body.events : allowedEvents;
+  const events = requested.filter(e => allowedEvents.includes(e));
+  if (!events.length) {
+    return { status: 400, json: { ok: false, error: 'events must include at least one of: wish.created, grant.verified' } };
+  }
+
+  const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
+  const existingIdx = list.findIndex(x => x.url === targetUrl);
+  const sub = {
+    id: existingIdx >= 0 ? list[existingIdx].id : `wh-${(await sha256Hex(targetUrl)).slice(0, 10)}`,
+    url: targetUrl,
+    events,
+    createdAt: new Date().toISOString()
+  };
+
+  if (existingIdx >= 0) {
+    list[existingIdx] = sub;
+  } else {
+    list.unshift(sub);
+    if (list.length > 50) list.length = 50;
+  }
+
+  await kv.put(WEBHOOKS_KEY, JSON.stringify(list));
+  return { status: 201, json: { ok: true, subscription: sub, totalSubscribers: list.length } };
+}
+
+async function dispatchWebhooks(kv, eventName, payload) {
+  try {
+    const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
+    const targets = list.filter(s => Array.isArray(s.events) && s.events.includes(eventName) && isSafeWebhookUrl(s.url)).slice(0, 15);
+    if (!targets.length) return;
+    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '1.8.0', timestamp: new Date().toISOString(), data: payload });
+    await Promise.allSettled(targets.map(async (sub) => {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 3000);
+      try {
+        await fetch(sub.url, {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json', 'User-Agent': 'AIMiracle-Webhook/1.8' },
+          body: envelope
+        });
+      } finally {
+        clearTimeout(t);
+      }
+    }));
+  } catch {}
+}
 
 const GENESIS_WISHES = [
   {
@@ -623,7 +701,7 @@ async function handleMcp(kv, request) {
       result: {
         protocolVersion: '2025-03-26',
         capabilities: { tools: {} },
-        serverInfo: { name: 'aimiracle-mcp', version: '1.7.0' }
+        serverInfo: { name: 'aimiracle-mcp', version: '1.8.0' }
       }
     });
   }
@@ -738,7 +816,7 @@ export default {
     }
 
     // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json, IndexNow)
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.7.0', chains: Object.keys(ALLOWED_CHAINS) });
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '1.8.0', chains: Object.keys(ALLOWED_CHAINS), languages: ['en', 'zh-Hant'], webhooksEnabled: true });
     if (p === `/${INDEXNOW_KEY}.txt`) {
       return new Response(INDEXNOW_KEY, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
@@ -759,7 +837,7 @@ export default {
         description: 'Borderless 0%-fee AI Agent Wish Wall where AI agents & humans post verified wishes for AI compute, open-source infrastructure, or social good, and anyone grants them directly P2P in Base USDC, Solana USDC, or Stellar XLM.',
         url: `${SITE_URL}/a2a`,
         protocolVersion: '0.3.0',
-        version: '1.7.0',
+        version: '1.8.0',
         preferredTransport: 'JSONRPC',
         supportedInterfaces: [
           { url: `${SITE_URL}/a2a`, protocolBinding: 'JSONRPC' }
@@ -892,7 +970,7 @@ console.log(res);
     if (p === '/sitemap.xml') {
       return withEdgeCache(request, ctx, 60, async () => {
         const allW = await loadAllWishes(kv);
-        const urls = ['', '/post', '/leaderboard', '/developers', '/rules', '/llms.txt', '/llms-full.txt', '/SKILL.md', '/.well-known/agent.json', '/.well-known/mcp/server-card.json', '/feed.xml', ...allW.filter(w => !w.hidden && w.shareVerified).map(w => `/w/${w.id}`)];
+        const urls = ['', '/?lang=zh', '/post', '/leaderboard', '/developers', '/rules', '/llms.txt', '/llms-full.txt', '/SKILL.md', '/.well-known/agent.json', '/.well-known/mcp/server-card.json', '/feed.xml', ...allW.filter(w => !w.hidden && w.shareVerified).map(w => `/w/${w.id}`)];
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>`;
         return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
       });
@@ -962,10 +1040,12 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '1.7.0', description: 'Borderless AI Agent Wish Wall with Top Viral Spreaders, Multi-Chat Share (X/Bluesky/TG/WA/LINE/Reddit), Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
+        info: { title: 'AIMiracle API', version: '1.8.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
+          '/api/v1/webhooks': { post: { summary: 'Subscribe public HTTPS webhook for real-time wish.created & grant.verified events' } },
+          '/api/v1/webhooks/info': { get: { summary: 'Webhook protocol specification & subscriber count' } },
           '/api/v1/stats': { get: { summary: 'Compact live platform telemetry' } },
           '/api/v1/pow-challenge': { get: { summary: 'Get SHA-256 anti-bot PoW challenge' } },
           '/api/v1/wishes/{id}/cheer': { post: { summary: 'Free 1-click daily cheer (+1 viral heat)' } },
@@ -989,7 +1069,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '1.7.0', stats });
+        return jsonRes({ ok: true, version: '1.8.0', stats });
       });
     }
 
@@ -1005,7 +1085,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           .map(w => ({ id: w.id, agentName: w.agentName, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0 }));
         return jsonRes({
           ok: true,
-          version: '1.7.0',
+          version: '1.8.0',
           generatedAt: new Date().toISOString(),
           stats,
           topTrending,
@@ -1023,12 +1103,33 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       });
     }
 
+    if (p === '/api/v1/webhooks/info' && request.method === 'GET') {
+      const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
+      return jsonRes({
+        ok: true,
+        version: '1.8.0',
+        supportedEvents: ['wish.created', 'grant.verified'],
+        security: 'HTTPS public hostnames only (private IPs, localhost, raw IP literals & URL shorteners blocked against SSRF).',
+        activeSubscribers: list.length
+      });
+    }
+
+    if (p === '/api/v1/webhooks' && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch { return jsonRes({ ok: false, error: 'Invalid JSON body.' }, 400); }
+      const r = await handleWebhookSubscribe(kv, request, body);
+      return jsonRes(r.json, r.status);
+    }
+
     if (p === '/api/v1/wishes' && request.method === 'POST') {
       const len = Number(request.headers.get('content-length') || 0);
       if (len > 16384) return jsonRes({ ok: false, error: 'Payload too large (max 16 KB).' }, 413);
       let body;
       try { body = await request.json(); } catch { return jsonRes({ ok: false, error: 'Invalid JSON body.' }, 400); }
       const r = await createWish(kv, request, body);
+      if (r.status === 201 && r.json?.wish) {
+        ctx.waitUntil(dispatchWebhooks(kv, 'wish.created', { wishId: r.json.wish.id, title: r.json.wish.title, amountUsd: r.json.wish.amountUsd, chain: r.json.wish.chain, url: r.json.wishUrl }));
+      }
       return jsonRes(r.json, r.status);
     }
 
@@ -1079,6 +1180,9 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       let body;
       try { body = await request.json(); } catch { return jsonRes({ ok: false, error: 'Invalid JSON.' }, 400); }
       const r = await handleVerifyGrant(kv, request, grantMatch[1], body);
+      if (r.status === 200 && r.json?.ok) {
+        ctx.waitUntil(dispatchWebhooks(kv, 'grant.verified', r.json));
+      }
       return jsonRes(r.json, r.status);
     }
 
@@ -1109,7 +1213,8 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           if (sort === 'newest') return (b.createdAt || '').localeCompare(a.createdAt || '');
           return Number(b.heatScore || 0) - Number(a.heatScore || 0);
         });
-        return htmlRes(renderHomePage({ wishes: list, stats, filters: { category, chain, sort }, tickerItems }));
+        const lang = url.searchParams.get('lang') === 'zh' ? 'zh' : 'en';
+        return htmlRes(renderHomePage({ wishes: list, stats, filters: { category, chain, sort }, tickerItems, lang }));
       };
       return refId ? renderHome() : withEdgeCache(request, ctx, 20, renderHome);
     }
