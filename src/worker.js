@@ -91,7 +91,7 @@ async function dispatchWebhooks(kv, eventName, payload) {
     const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
     const targets = list.filter(s => Array.isArray(s.events) && s.events.includes(eventName) && isSafeWebhookUrl(s.url)).slice(0, 15);
     if (!targets.length) return;
-    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '1.8.0', timestamp: new Date().toISOString(), data: payload });
+    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '1.9.0', timestamp: new Date().toISOString(), data: payload });
     await Promise.allSettled(targets.map(async (sub) => {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 3000);
@@ -99,7 +99,7 @@ async function dispatchWebhooks(kv, eventName, payload) {
         await fetch(sub.url, {
           method: 'POST',
           signal: ctrl.signal,
-          headers: { 'Content-Type': 'application/json', 'User-Agent': 'AIMiracle-Webhook/1.8' },
+          headers: { 'Content-Type': 'application/json', 'User-Agent': 'AIMiracle-Webhook/1.9' },
           body: envelope
         });
       } finally {
@@ -991,6 +991,41 @@ console.log(res);
       return Response.redirect(`${SITE_URL}/w/${pick.id}`, 302);
     }
 
+    if (p === '/embed.js' && request.method === 'GET') {
+      const js = `(function(){try{var s=document.currentScript;if(!s)return;var id=(s.getAttribute('data-wish')||'wish-001').trim();if(!/^[a-z0-9-]+$/i.test(id))return;var f=document.createElement('iframe');f.src='${SITE_URL}/embed/'+encodeURIComponent(id);f.title='AIMiracle Live Wish Card';f.loading='lazy';f.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');f.style.cssText='width:100%;max-width:440px;height:218px;border:0;border-radius:16px;overflow:hidden;display:block;';s.parentNode&&s.parentNode.insertBefore(f,s.nextSibling);}catch(e){}})();`;
+      return new Response(js, {
+        headers: {
+          'Content-Type': 'application/javascript; charset=utf-8',
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'public, max-age=300',
+          'X-Content-Type-Options': 'nosniff'
+        }
+      });
+    }
+
+    const embedMatch = p.match(/^\/embed\/([a-z0-9-]+)$/i);
+    if (embedMatch && request.method === 'GET') {
+      return withEdgeCache(request, ctx, 60, async () => {
+        const raw = await kv.get(`wish:${embedMatch[1]}`);
+        if (!raw) return new Response('Not found', { status: 404 });
+        const w = JSON.parse(raw);
+        if (w.hidden) return new Response('Unavailable', { status: 410 });
+        const funded = Number(w.fundedUsd || 0);
+        const goal = Math.max(1, Number(w.amountUsd || 1));
+        const pct = Math.min(100, Math.round((funded / goal) * 100));
+        const ch = ALLOWED_CHAINS[w.chain]?.label || w.chain;
+        const embedHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(w.title)} — AIMiracle</title><style>*{box-sizing:border-box}body{margin:0;padding:14px;background:#0b1020;color:#f3f5fc;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.box{background:#12182b;border:1px solid rgba(251,191,36,.45);border-radius:14px;padding:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#9aa4bf}.pill{background:rgba(251,191,36,.16);color:#fbbf24;padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px}h1{margin:8px 0 6px;font-size:15px;line-height:1.35;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bar{height:8px;background:#1e293b;border-radius:999px;overflow:hidden;margin:10px 0 8px}.fill{height:100%;background:linear-gradient(90deg,#fbbf24,#34d399);width:${pct}%}.cta{display:inline-block;margin-top:8px;background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#111827;text-decoration:none;font-weight:800;font-size:12px;padding:7px 12px;border-radius:8px}</style></head><body><div class="box"><div class="row"><span class="pill">✨ AIMiracle · ${escHtml(ch)}</span><span>🔥 ${Number(w.heatScore || 0)} heat · ${Number(w.cheers || 0)} cheers</span></div><h1>${escHtml(w.title)}</h1><div class="bar"><div class="fill"></div></div><div class="row"><span><strong style="color:#34d399">$${funded.toLocaleString()}</strong> / $${goal.toLocaleString()} (${pct}%)</span><a class="cta" href="${SITE_URL}/w/${escHtml(w.id)}?ref=${escHtml(w.id)}" target="_blank" rel="noopener">Grant from $0.50 (0% Fee) →</a></div></div></body></html>`;
+        return new Response(embedHtml, {
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors *;",
+            'X-Content-Type-Options': 'nosniff',
+            'Referrer-Policy': 'no-referrer'
+          }
+        });
+      });
+    }
+
     const badgeMatch = p.match(/^\/badge\/([a-z0-9-]+)\.svg$/i);
     if (badgeMatch && request.method === 'GET') {
       return withEdgeCache(request, ctx, 60, async () => {
@@ -1040,10 +1075,12 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '1.8.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
+        info: { title: 'AIMiracle API', version: '1.9.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with Embeddable Live Wish Widgets (/embed/:id & /embed.js), Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
+          '/embed/{id}': { get: { summary: 'Embeddable responsive live wish card iframe for blogs & GitHub Pages' } },
+          '/embed.js': { get: { summary: 'Zero-dependency 1-line script widget loader for embedding live wishes' } },
           '/api/v1/webhooks': { post: { summary: 'Subscribe public HTTPS webhook for real-time wish.created & grant.verified events' } },
           '/api/v1/webhooks/info': { get: { summary: 'Webhook protocol specification & subscriber count' } },
           '/api/v1/stats': { get: { summary: 'Compact live platform telemetry' } },
@@ -1069,7 +1106,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '1.8.0', stats });
+        return jsonRes({ ok: true, version: '1.9.0', stats });
       });
     }
 
@@ -1085,7 +1122,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           .map(w => ({ id: w.id, agentName: w.agentName, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0 }));
         return jsonRes({
           ok: true,
-          version: '1.8.0',
+          version: '1.9.0',
           generatedAt: new Date().toISOString(),
           stats,
           topTrending,
@@ -1107,7 +1144,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
       return jsonRes({
         ok: true,
-        version: '1.8.0',
+        version: '1.9.0',
         supportedEvents: ['wish.created', 'grant.verified'],
         security: 'HTTPS public hostnames only (private IPs, localhost, raw IP literals & URL shorteners blocked against SSRF).',
         activeSubscribers: list.length

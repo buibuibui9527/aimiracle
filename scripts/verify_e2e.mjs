@@ -212,6 +212,17 @@ async function main() {
   const boostJson = await boost402.json();
   assert(boost402.status === 402 && boostJson.accepts?.[0]?.payTo === '0xc1Ced5060D3E427AAb6ECBfF4723D3AD32560F8D', 'Monetization: x402 $1 Boost returns HTTP 402');
 
+  // 8f. v1.9.0 Embeddable Live Wish Widget checks (/embed/wish-001 & /embed.js)
+  const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
+  assert(stV.version === '1.9.0', `v1.9.0 version active (got ${stV.version})`);
+  const embJs = await fetch(`${BASE}/embed.js`);
+  const embJsTxt = await embJs.text();
+  assert(embJs.status === 200 && embJsTxt.includes('/embed/') && embJsTxt.includes('allow-popups'), 'v1.9.0: GET /embed.js 200 sandboxed loader');
+  const embCard = await fetch(`${BASE}/embed/wish-001`);
+  const embCardTxt = await embCard.text();
+  const embCsp = embCard.headers.get('content-security-policy') || '';
+  assert(embCard.status === 200 && embCardTxt.includes('AIMiracle') && embCsp.includes('frame-ancestors *') && !embCard.headers.get('x-frame-options'), 'v1.9.0: GET /embed/wish-001 200 embeddable card');
+
   console.log(`\n=== SUMMARY: ${pass} PASSED, ${fail} FAILED ===`);
   if (fail > 0) process.exit(1);
 }

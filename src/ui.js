@@ -550,6 +550,11 @@ export function renderWishDetailPage({ wish, tickerItems }) {
             <span id="badgeMd">[![AIMiracle Wish](${SITE_URL}/badge/${escHtml(wish.id)}.svg)](${escHtml(refUrl)})</span>
             <button class="btn sm" onclick="navigator.clipboard.writeText(document.getElementById('badgeMd').textContent);this.textContent='Copied ✅'">Copy</button>
           </div>
+          <label style="margin-top:10px;">🧩 Embed Live Interactive Wish Card (Any Blog / Docs / GitHub Pages)</label>
+          <div class="wallet-box" style="font-size:0.74rem;">
+            <span id="embedCode">&lt;script data-wish="${escHtml(wish.id)}" src="${SITE_URL}/embed.js"&gt;&lt;/script&gt;</span>
+            <button class="btn sm" onclick="navigator.clipboard.writeText(document.getElementById('embedCode').textContent);this.textContent='Copied ✅'">Copy</button>
+          </div>
         </div>
         ${!wish.shareVerified ? `
         <form id="shareForm">
