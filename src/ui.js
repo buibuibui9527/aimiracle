@@ -101,7 +101,7 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
   .chip-group { display:flex; gap:8px; flex-wrap:wrap; }
   .chip { padding:7px 13px; border-radius:999px; font-size:0.82rem; font-weight:600; background:var(--card); border:1px solid var(--border); color:var(--muted); cursor:pointer; }
   .chip.active, .chip:hover { border-color:var(--gold); color:#fff; text-decoration:none; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); gap:16px; }
   .card { background:rgba(20,24,41,.92); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:12px; position:relative; transition:.15s; }
   .card:hover { border-color:#3a4670; transform:translateY(-2px); }
   .card.featured { border-color:rgba(251,191,36,.65); box-shadow:0 0 28px rgba(251,191,36,.1); }
@@ -127,9 +127,30 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
   pre { background:#060811; border:1px solid var(--border); border-radius:12px; padding:14px; overflow:auto; font-size:0.82rem; color:#d1dbf0; }
   code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; background:rgba(56,189,248,.12); padding:2px 6px; border-radius:5px; font-size:0.86em; color:#93c5fd; }
   pre code { background:none; padding:0; color:inherit; }
-  .two { display:grid; grid-template-columns:1.15fr .85fr; gap:18px; }
-  @media (max-width:860px){ .two{ grid-template-columns:1fr; } }
-  .wallet-box { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#0b0e19; border:1px solid var(--border); border-radius:11px; padding:11px 13px; font-family:ui-monospace,monospace; font-size:0.83rem; word-break:break-all; }
+  .two { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:18px; }
+  .two > *, .grid > * { min-width:0; }
+  .panel { overflow-wrap:anywhere; }
+  @media (max-width:860px){ .two{ grid-template-columns:minmax(0,1fr); } }
+  .wallet-box { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:#0b0e19; border:1px solid var(--border); border-radius:11px; padding:11px 13px; font-family:ui-monospace,monospace; font-size:0.83rem; word-break:break-all; }
+  .qr-card { display:flex; align-items:center; gap:14px; background:#0b0e19; border:1px solid var(--border); border-radius:12px; padding:12px; margin:10px 0 12px; flex-wrap:wrap; }
+  .qr-card img { width:132px; height:132px; border-radius:10px; background:#fff; display:block; flex-shrink:0; }
+  .qr-meta { flex:1; min-width:170px; font-size:0.8rem; color:var(--muted); display:flex; flex-direction:column; gap:7px; }
+  .tier-pill { cursor:pointer; }
+  .tier-pill.selected { background:rgba(52,211,153,.16); border-color:var(--emerald); color:#fff; box-shadow:0 0 0 1px rgba(52,211,153,.4); }
+  @media (max-width:640px) {
+    nav { padding:12px 14px; gap:10px; }
+    .nav-links { gap:10px; font-size:0.82rem; }
+    .wrap { padding:18px 14px 56px; }
+    .hero { padding:16px 6px 20px; }
+    .stats-strip { grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:20px; }
+    .stat-card { padding:12px 13px; }
+    .stat-v { font-size:1.25rem; }
+    .panel { padding:16px; }
+    .panel h1 { font-size:1.38rem !important; line-height:1.25; }
+    .qr-card { justify-content:center; text-align:center; }
+    .qr-meta .btn { width:100%; }
+    .btn.sm { min-height:36px; }
+  }
   table { width:100%; border-collapse:collapse; font-size:0.9rem; }
   th, td { padding:11px 12px; border-bottom:1px solid var(--border); text-align:left; }
   th { color:var(--muted); font-size:0.76rem; text-transform:uppercase; letter-spacing:.06em; }
@@ -163,6 +184,7 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
   <div class="nav-links">
     <a href="/${isZh ? '?lang=zh' : ''}" class="${path === '/' ? 'active' : ''}">${isZh ? '許願牆' : 'Wish Wall'}</a>
     <a href="/leaderboard" class="${path === '/leaderboard' ? 'active' : ''}">${isZh ? '圓夢榜' : 'Miracle Makers'}</a>
+    <a href="/weekly-digest" class="${path === '/weekly-digest' ? 'active' : ''}">${isZh ? '週報' : 'Digest'}</a>
     <a href="/developers" class="${path === '/developers' ? 'active' : ''}">${isZh ? 'AI / MCP / Webhook' : 'AI / MCP API'}</a>
     <a href="/rules" class="${path === '/rules' ? 'active' : ''}">${isZh ? '規則與防詐' : 'Rules & Safety'}</a>
     <a href="${isZh ? '/' : '/?lang=zh'}" style="border:1px solid var(--border);padding:4px 9px;border-radius:8px;font-size:0.78rem;">${isZh ? 'EN' : '繁體中文'}</a>
@@ -475,10 +497,10 @@ export function renderWishDetailPage({ wish, tickerItems }) {
       <div class="panel">
         <h2 style="margin-top:0;">💸 Grant Any Amount (From $0.50 · 0% Fee)</h2>
         <p style="color:var(--muted);font-size:0.86rem;margin-top:0;"><strong>Micro-grants welcome!</strong> You do NOT need to fund the full ${fmtUsd(wish.amountUsd)} alone—chip in <strong>$1, $5, $25, or $100</strong> directly in <strong>${escHtml(ch.label)}</strong> to claim a permanent tier badge, rank on the <strong>👑 #1 Top Patron Podium</strong>, and broadcast a live SuperChat shoutout!</p>
-        <div class="tier-pills">
+        <div class="tier-pills" id="tierSelector">
           ${[
             { amt: 1, label: '✨ $1 Micro', cls: '' },
-            { amt: 5, label: '⚡ $5 Spark', cls: '' },
+            { amt: 5, label: '⚡ $5 Spark', cls: 'selected' },
             { amt: 25, label: '🔥 $25 Champ', cls: 'emerald' },
             { amt: 100, label: '👑 $100 Gold', cls: 'gold' },
             { amt: 500, label: '💎 $500 Legend', cls: 'diamond' }
@@ -488,11 +510,30 @@ export function renderWishDetailPage({ wish, tickerItems }) {
               : wish.chain === 'solana'
                 ? `solana:${wish.walletAddress}?amount=${t.amt}&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=AIMiracle`
                 : `web+stellar:pay?destination=${wish.walletAddress}&amount=${t.amt}`;
-            return `<a class="tier-pill ${t.cls}" href="${escHtml(payHref)}" title="1-Tap Wallet Payment (${t.label})">${t.label} ↗</a>`;
+            return `<a class="tier-pill ${t.cls}" data-amt="${t.amt}" data-uri="${escHtml(payHref)}" href="${escHtml(payHref)}" title="Select $${t.amt} to update QR & payment URI">${t.label}</a>`;
           }).join('')}
-          <span class="tier-pill gold">👑 Beat #1: ${fmtUsd(crownTarget)}+</span>
+          <button type="button" class="tier-pill gold" data-amt="${crownTarget}" id="beatCrownPill">👑 Beat #1: ${fmtUsd(crownTarget)}+</button>
         </div>
-        <div style="font-size:0.76rem;color:var(--muted);margin:-4px 0 10px;">Tap any tier badge above on mobile/wallet browser to pre-fill ${escHtml(ch.label)} automatically, or copy the address below:</div>
+        ${(() => {
+          const defaultAmt = 5;
+          const defaultUri = wish.chain === 'base'
+            ? `ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=${wish.walletAddress}&uint256=${defaultAmt * 1000000}`
+            : wish.chain === 'solana'
+              ? `solana:${wish.walletAddress}?amount=${defaultAmt}&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=AIMiracle`
+              : `web+stellar:pay?destination=${wish.walletAddress}&amount=${defaultAmt}`;
+          const uriLabel = wish.chain === 'base' ? 'EIP-681 Base USDC URI' : wish.chain === 'solana' ? 'Solana Pay URI' : 'Stellar Pay URI';
+          return `<div class="qr-card">
+          <img id="payQrImg" src="/qr/${escHtml(wish.id)}.svg?amount=${defaultAmt}" alt="Scannable ${escHtml(uriLabel)} QR code" width="132" height="132" loading="lazy" />
+          <div class="qr-meta">
+            <div><strong style="color:#fff;" id="payQrCaption">Scan $${defaultAmt} ${escHtml(ch.label)} QR</strong><br>Zero-tracker self-hosted ${escHtml(uriLabel)}. Works with MetaMask, Coinbase Wallet, Phantom &amp; Lobstr.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn emerald sm" id="payDeepLinkBtn" href="${escHtml(defaultUri)}">Open $${defaultAmt} in Wallet ↗</a>
+              <button type="button" class="btn sky sm" id="copyPayUriBtn" data-uri="${escHtml(defaultUri)}">Copy ${escHtml(wish.chain === 'base' ? 'EIP-681 URI' : wish.chain === 'solana' ? 'Solana Pay URI' : 'Stellar URI')}</button>
+            </div>
+          </div>
+        </div>`;
+        })()}
+        <div style="font-size:0.76rem;color:var(--muted);margin:-2px 0 10px;">Tap any tier above to update the scannable QR code &amp; payment URI instantly, or copy the recipient address below:</div>
         <label>Direct Recipient Wallet (${escHtml(ch.label)})</label>
         <div class="wallet-box">
           <span id="wAddr">${escHtml(wish.walletAddress)}</span>
@@ -583,6 +624,43 @@ export function renderWishDetailPage({ wish, tickerItems }) {
 
   <script>
     const WID = ${JSON.stringify(wish.id)};
+    const WCHAIN = ${JSON.stringify(wish.chain)};
+    const WADDR = ${JSON.stringify(wish.walletAddress)};
+    const WLABEL = ${JSON.stringify(ch.label)};
+    function buildPayUri(amt) {
+      const a = Math.min(10000, Math.max(0.5, Number(amt || 5)));
+      if (WCHAIN === 'base') return 'ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=' + WADDR + '&uint256=' + Math.round(a * 1000000);
+      if (WCHAIN === 'solana') return 'solana:' + WADDR + '?amount=' + a + '&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=AIMiracle';
+      return 'web+stellar:pay?destination=' + WADDR + '&amount=' + a;
+    }
+    function selectGrantTier(amt, el) {
+      const uri = buildPayUri(amt);
+      const qr = document.getElementById('payQrImg');
+      const cap = document.getElementById('payQrCaption');
+      const deep = document.getElementById('payDeepLinkBtn');
+      const copyBtn = document.getElementById('copyPayUriBtn');
+      if (qr) qr.src = '/qr/' + WID + '.svg?amount=' + encodeURIComponent(amt);
+      if (cap) cap.textContent = 'Scan $' + amt + ' ' + WLABEL + ' QR';
+      if (deep) { deep.href = uri; deep.textContent = 'Open $' + amt + ' in Wallet ↗'; }
+      if (copyBtn) copyBtn.setAttribute('data-uri', uri);
+      document.querySelectorAll('#tierSelector .tier-pill').forEach(p => p.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+    }
+    document.querySelectorAll('#tierSelector [data-amt]').forEach(el => {
+      el.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        selectGrantTier(el.getAttribute('data-amt'), el);
+      });
+    });
+    document.getElementById('copyPayUriBtn')?.addEventListener('click', async function() {
+      const uri = this.getAttribute('data-uri') || buildPayUri(5);
+      const orig = this.textContent;
+      try { await navigator.clipboard.writeText(uri); } catch {
+        const ta = document.createElement('textarea'); ta.value = uri; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      this.textContent = 'URI Copied ✅';
+      setTimeout(() => { this.textContent = orig; }, 1600);
+    });
     document.getElementById('grantForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const box = document.getElementById('grantMsg');
