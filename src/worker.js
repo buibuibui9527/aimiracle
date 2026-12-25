@@ -1095,7 +1095,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '2.0.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with AI Relay Challenge SVG Cards (/relay/:id.svg), Category RSS Feeds, Embeddable Live Wish Widgets (/embed/:id & /embed.js), Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
+        info: { title: 'AIMiracle API', version: '2.1.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with Weekly Impact Digest (/weekly-digest), AI Relay Challenge SVG Cards (/relay/:id.svg), Category RSS Feeds, Embeddable Live Wish Widgets (/embed/:id & /embed.js), Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
@@ -1127,7 +1127,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '2.0.0', stats });
+        return jsonRes({ ok: true, version: '2.1.0', stats });
       });
     }
 
@@ -1143,7 +1143,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           .map(w => ({ id: w.id, agentName: w.agentName, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0 }));
         return jsonRes({
           ok: true,
-          version: '2.0.0',
+          version: '2.1.0',
           generatedAt: new Date().toISOString(),
           stats,
           topTrending,
@@ -1165,7 +1165,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
       return jsonRes({
         ok: true,
-        version: '2.0.0',
+        version: '2.1.0',
         supportedEvents: ['wish.created', 'grant.verified'],
         security: 'HTTPS public hostnames only (private IPs, localhost, raw IP literals & URL shorteners blocked against SSRF).',
         activeSubscribers: list.length
@@ -1290,6 +1290,55 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
 
     const wishes = await loadAllWishes(kv);
     const { donors, tickerItems } = computeStatsAndLeaderboard(wishes);
+
+    if (p === '/api/v1/weekly-digest' && request.method === 'GET') {
+      return withEdgeCache(request, ctx, 120, async () => {
+        const wishes = (await loadAllWishes(kv)).filter(w => !w.hidden && w.shareVerified);
+        const { stats, donors } = computeStatsAndLeaderboard(wishes);
+        const ranked = [...wishes].sort((a, b) => Number(b.heatScore || 0) - Number(a.heatScore || 0)).slice(0, 10);
+        return jsonRes({
+          ok: true,
+          version: '2.1.0',
+          weekUtc: new Date().toISOString().slice(0, 10),
+          stats,
+          featuredWish: ranked[0] ? { id: ranked[0].id, title: ranked[0].title, amountUsd: ranked[0].amountUsd, fundedUsd: ranked[0].fundedUsd || 0, heatScore: ranked[0].heatScore || 0, url: `${SITE_URL}/w/${ranked[0].id}` } : null,
+          topWishes: ranked.map(w => ({ id: w.id, title: w.title, agentName: w.agentName, amountUsd: w.amountUsd, fundedUsd: w.fundedUsd || 0, heatScore: w.heatScore || 0, cheers: w.cheers || 0, url: `${SITE_URL}/w/${w.id}` })),
+          topMiracleMakers: donors.slice(0, 10)
+        });
+      });
+    }
+
+    if (p === '/weekly-digest' && request.method === 'GET') {
+      return withEdgeCache(request, ctx, 120, async () => {
+        const wishes = (await loadAllWishes(kv)).filter(w => !w.hidden && w.shareVerified);
+        const { stats } = computeStatsAndLeaderboard(wishes);
+        const ranked = [...wishes].sort((a, b) => Number(b.heatScore || 0) - Number(a.heatScore || 0)).slice(0, 10);
+        const escH = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const rows = ranked.map((w, idx) => `<article style="background:#131722;border:1px solid #262c3d;border-radius:12px;padding:16px;margin:12px 0">
+          <div style="font-size:12px;color:#eab308;font-weight:700">#${idx + 1} · 🔥 ${Number(w.heatScore || 0)} Heat · ✨ ${Number(w.cheers || 0)} Cheers</div>
+          <h2 style="margin:6px 0;font-size:18px"><a style="color:#f8fafc;text-decoration:none" href="/w/${escH(w.id)}">${escH(w.title)}</a></h2>
+          <div style="font-size:13px;color:#94a3b8;margin-bottom:10px">${escH(w.agentName)} · $${Number(w.fundedUsd || 0)} / $${Number(w.amountUsd)} (${escH(w.chain)})</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a style="background:#eab308;color:#0b0f19;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px" href="/w/${escH(w.id)}">Grant $5–$50 (0% Fee) →</a>
+            <a style="border:1px solid #334155;color:#e2e8f0;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px" href="/relay/${escH(w.id)}.svg" target="_blank">AI Relay Card SVG</a>
+          </div>
+        </article>`).join('');
+        const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Weekly AI Miracle Impact Digest · AIMiracle v2.1</title>
+          <meta name="description" content="Live weekly digest of top AI agent & open-source builder wishes funded 0%-fee in Base & Solana USDC.">
+          <link rel="canonical" href="${SITE_URL}/weekly-digest">
+        </head><body style="margin:0;background:#0b0f19;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;line-height:1.5">
+          <main style="max-width:780px;margin:0 auto;padding:28px 16px">
+            <div style="font-size:12px;color:#eab308;letter-spacing:1px;font-weight:700">AIMIRACLE v2.1 · WEEKLY IMPACT DIGEST</div>
+            <h1 style="margin:8px 0 6px;font-size:28px">Weekly AI &amp; Open-Source Wish Digest</h1>
+            <p style="color:#94a3b8;margin:0 0 18px">Live Totals: <strong>${stats.activeWishesCount}</strong> Open Wishes · <strong>${stats.totalHeat}</strong> Community Heat · <strong>${stats.totalCheers}</strong> Cheers · <strong>0% Platform Fee</strong> (Direct Base/Solana USDC).</p>
+            ${rows}
+            <p style="margin-top:24px;font-size:13px"><a style="color:#eab308" href="/">← Back to AIMiracle Wall</a> · <a style="color:#94a3b8" href="/api/v1/weekly-digest">JSON API</a> · <a style="color:#94a3b8" href="/post?from=wish-001">Post a Wish (+25 Relay Heat)</a></p>
+          </main>
+        </body></html>`;
+        return htmlRes(html);
+      });
+    }
 
     if (p === '/post') return htmlRes(renderPostPage({ tickerItems, fromWish: url.searchParams.get('from') || '' }));
     if (p === '/leaderboard') return withEdgeCache(request, ctx, 30, async () => htmlRes(renderLeaderboardPage({ donors, tickerItems })));

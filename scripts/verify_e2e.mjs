@@ -212,9 +212,9 @@ async function main() {
   const boostJson = await boost402.json();
   assert(boost402.status === 402 && boostJson.accepts?.[0]?.payTo === '0xc1Ced5060D3E427AAb6ECBfF4723D3AD32560F8D', 'Monetization: x402 $1 Boost returns HTTP 402');
 
-  // 8f. v2.0.0 Embeddable Live Wish Widget, AI Relay Card & Category RSS checks
+  // 8f. v2.1.0 Weekly Digest, Embeddable Live Wish Widget, AI Relay Card & Category RSS checks
   const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
-  assert(stV.version === '2.0.0', `v2.0.0 version active (got ${stV.version})`);
+  assert(stV.version === '2.1.0', `v2.1.0 version active (got ${stV.version})`);
   const embJs = await fetch(`${BASE}/embed.js`);
   const embJsTxt = await embJs.text();
   assert(embJs.status === 200 && embJsTxt.includes('/embed/') && embJsTxt.includes('allow-popups'), 'v1.9.0+: GET /embed.js 200 sandboxed loader');
@@ -228,6 +228,11 @@ async function main() {
   const catRss = await fetch(`${BASE}/feed.xml?category=ai-compute`);
   const catRssTxt = await catRss.text();
   assert(catRss.status === 200 && catRssTxt.includes('<rss') && catRssTxt.includes('wish-001'), 'v2.0.0: GET /feed.xml?category=ai-compute 200 filtered RSS');
+  const wkHtml = await fetch(`${BASE}/weekly-digest`);
+  const wkHtmlTxt = await wkHtml.text();
+  assert(wkHtml.status === 200 && wkHtmlTxt.includes('WEEKLY IMPACT DIGEST') && wkHtmlTxt.includes('wish-001'), 'v2.1.0: GET /weekly-digest 200 HTML digest');
+  const wkJson = await fetch(`${BASE}/api/v1/weekly-digest`).then(r => r.json());
+  assert(wkJson.ok === true && wkJson.version === '2.1.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v2.1.0: GET /api/v1/weekly-digest 200 JSON digest');
 
   console.log(`\n=== SUMMARY: ${pass} PASSED, ${fail} FAILED ===`);
   if (fail > 0) process.exit(1);
