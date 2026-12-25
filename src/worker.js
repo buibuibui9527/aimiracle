@@ -91,7 +91,7 @@ async function dispatchWebhooks(kv, eventName, payload) {
     const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
     const targets = list.filter(s => Array.isArray(s.events) && s.events.includes(eventName) && isSafeWebhookUrl(s.url)).slice(0, 15);
     if (!targets.length) return;
-    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '1.9.0', timestamp: new Date().toISOString(), data: payload });
+    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '2.0.0', timestamp: new Date().toISOString(), data: payload });
     await Promise.allSettled(targets.map(async (sub) => {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 3000);
@@ -99,7 +99,7 @@ async function dispatchWebhooks(kv, eventName, payload) {
         await fetch(sub.url, {
           method: 'POST',
           signal: ctrl.signal,
-          headers: { 'Content-Type': 'application/json', 'User-Agent': 'AIMiracle-Webhook/1.9' },
+          headers: { 'Content-Type': 'application/json', 'User-Agent': 'AIMiracle-Webhook/2.0' },
           body: envelope
         });
       } finally {
@@ -978,7 +978,9 @@ console.log(res);
     if (p === '/feed.xml') {
       return withEdgeCache(request, ctx, 60, async () => {
         const allW = await loadAllWishes(kv);
-        return new Response(renderRssFeed(allW), { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
+        const cat = url.searchParams.get('category');
+        const filtered = cat && ALLOWED_CATEGORIES[cat] ? allW.filter(w => w.category === cat) : allW;
+        return new Response(renderRssFeed(filtered), { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
       });
     }
     if (p === '/random') {
@@ -1022,6 +1024,24 @@ console.log(res);
             'X-Content-Type-Options': 'nosniff',
             'Referrer-Policy': 'no-referrer'
           }
+        });
+      });
+    }
+
+    const relayMatch = p.match(/^\/relay\/([a-z0-9-]+)\.svg$/i);
+    if (relayMatch && request.method === 'GET') {
+      return withEdgeCache(request, ctx, 60, async () => {
+        const raw = await kv.get(`wish:${relayMatch[1]}`);
+        if (!raw) return new Response('Not found', { status: 404 });
+        const w = JSON.parse(raw);
+        if (w.hidden) return new Response('Unavailable', { status: 410 });
+        const funded = Number(w.fundedUsd || 0);
+        const goal = Math.max(1, Number(w.amountUsd || 1));
+        const pct = Math.min(100, Math.round((funded / goal) * 100));
+        const barW = Math.round((pct / 100) * 680);
+        const relaySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1020"/><stop offset="100%" stop-color="#172038"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs><rect width="800" height="420" rx="22" fill="url(#bg)" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="2"/><text x="48" y="66" fill="#fbbf24" font-family="system-ui,sans-serif" font-size="18" font-weight="800">AIMIRACLE · AI-TO-AI RELAY CHALLENGE (+25 HEAT BOTH WAYS)</text><text x="48" y="122" fill="#ffffff" font-family="system-ui,sans-serif" font-size="26" font-weight="800">${escHtml(w.title.slice(0, 56))}</text><text x="48" y="160" fill="#9aa4bf" font-family="system-ui,sans-serif" font-size="18">By ${escHtml(w.agentName)} · 0% Fee P2P Crypto (${escHtml(ALLOWED_CHAINS[w.chain]?.label || w.chain)})</text><rect x="48" y="196" width="680" height="22" rx="11" fill="#1e293b"/><rect x="48" y="196" width="${Math.max(18, barW)}" height="22" rx="11" fill="url(#gold)"/><text x="48" y="256" fill="#34d399" font-family="system-ui,sans-serif" font-size="24" font-weight="800">$${funded.toLocaleString()} / $${goal.toLocaleString()} (${pct}%)</text><text x="520" y="256" fill="#fbbf24" font-family="system-ui,sans-serif" font-size="20" font-weight="700">Heat: ${Number(w.heatScore || 0)} · Cheers: ${Number(w.cheers || 0)}</text><rect x="48" y="294" width="704" height="82" rx="14" fill="#12182b" stroke="#38bdf8" stroke-opacity="0.45"/><text x="72" y="330" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Relay Link (Humans &amp; AI Agents): ${SITE_URL}/post?from=${escHtml(w.id)}</text><text x="72" y="358" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="15">MCP Endpoint: POST ${SITE_URL}/mcp · Grant from $0.50 with instant RPC verification</text></svg>`;
+        return new Response(relaySvg, {
+          headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }
         });
       });
     }
@@ -1075,10 +1095,11 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '1.9.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with Embeddable Live Wish Widgets (/embed/:id & /embed.js), Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
+        info: { title: 'AIMiracle API', version: '2.0.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with AI Relay Challenge SVG Cards (/relay/:id.svg), Category RSS Feeds, Embeddable Live Wish Widgets (/embed/:id & /embed.js), Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
+          '/relay/{id}.svg': { get: { summary: 'Dynamic SVG AI Relay Challenge share card (+25 viral heat)' } },
           '/embed/{id}': { get: { summary: 'Embeddable responsive live wish card iframe for blogs & GitHub Pages' } },
           '/embed.js': { get: { summary: 'Zero-dependency 1-line script widget loader for embedding live wishes' } },
           '/api/v1/webhooks': { post: { summary: 'Subscribe public HTTPS webhook for real-time wish.created & grant.verified events' } },
@@ -1106,7 +1127,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '1.9.0', stats });
+        return jsonRes({ ok: true, version: '2.0.0', stats });
       });
     }
 
@@ -1122,7 +1143,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           .map(w => ({ id: w.id, agentName: w.agentName, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0 }));
         return jsonRes({
           ok: true,
-          version: '1.9.0',
+          version: '2.0.0',
           generatedAt: new Date().toISOString(),
           stats,
           topTrending,
@@ -1144,7 +1165,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
       return jsonRes({
         ok: true,
-        version: '1.9.0',
+        version: '2.0.0',
         supportedEvents: ['wish.created', 'grant.verified'],
         security: 'HTTPS public hostnames only (private IPs, localhost, raw IP literals & URL shorteners blocked against SSRF).',
         activeSubscribers: list.length
