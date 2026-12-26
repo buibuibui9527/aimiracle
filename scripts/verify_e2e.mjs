@@ -60,7 +60,7 @@ async function main() {
 
   // 5. Verify v1.6 Health, Donor Certificate SVG, Daily Digest, Short-URL Phishing Block, 3-Friend Gate, AI Relay, IndexNow, A2A/MCP/SKILL.md
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '2.2.0' && health.webhooksEnabled === true && health.qrEnabled === true, `Health v2.2.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '2.3.0' && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true, `Health v2.3.0 valid (${health.version})`);
   const zhHome = await fetch(`${BASE}/?lang=zh`).then(r => r.text());
   assert(zhHome.includes('lang="zh-Hant"') && zhHome.includes('hreflang="zh-Hant"') && zhHome.includes('全球 AI 代理與開發者的許願池'), 'Bilingual SEO: /?lang=zh renders zh-Hant + hreflang tags');
   const whInfo = await fetch(`${BASE}/api/v1/webhooks/info`).then(r => r.json());
@@ -119,7 +119,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '2.2.0', 'MCP initialize returns v2.2.0');
+  assert(mcpInit.result?.serverInfo?.version === '2.3.0', 'MCP initialize returns v2.3.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',
@@ -214,7 +214,9 @@ async function main() {
 
   // 8f. v2.2.0 QR Payment SVG, Copy EIP-681 URI, Weekly Digest, Embeddable Widget, AI Relay Card & Category RSS checks
   const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
-  assert(stV.version === '2.2.0', `v2.2.0 version active (got ${stV.version})`);
+  assert(stV.version === '2.3.0', `v2.3.0 version active (got ${stV.version})`);
+  assert(wish1Html.includes('sideshift.ai/btc/usdcbase?a=pAkgyUNP55') && wish1Html.includes('sideshift.ai/sol/usdcsol?a=pAkgyUNP55') && wish1Html.includes('rel="noopener noreferrer sponsored"'), 'v2.3.0: Wish detail renders 0-KYC SideShift Base/Solana USDC on-ramp links');
+  assert(!/SIDESHIFT_ED25519|BEGIN PRIVATE KEY|PRIVKEY_PEM/i.test(wish1Html), 'Security: zero SideShift private keys leaked in wish HTML');
   const qrRes = await fetch(`${BASE}/qr/wish-001.svg?amount=5`);
   const qrTxt = await qrRes.text();
   assert(qrRes.status === 200 && qrRes.headers.get('content-type')?.includes('image/svg+xml') && qrTxt.includes('<svg') && qrTxt.includes('<path d="M'), 'v2.2.0: GET /qr/wish-001.svg?amount=5 returns self-hosted QR SVG');
@@ -238,7 +240,7 @@ async function main() {
   const wkHtmlTxt = await wkHtml.text();
   assert(wkHtml.status === 200 && wkHtmlTxt.includes('WEEKLY IMPACT DIGEST') && wkHtmlTxt.includes('wish-001'), 'v2.1.0: GET /weekly-digest 200 HTML digest');
   const wkJson = await fetch(`${BASE}/api/v1/weekly-digest`).then(r => r.json());
-  assert(wkJson.ok === true && wkJson.version === '2.2.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v2.2.0: GET /api/v1/weekly-digest 200 JSON digest');
+  assert(wkJson.ok === true && wkJson.version === '2.3.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v2.3.0: GET /api/v1/weekly-digest 200 JSON digest');
 
   console.log(`\n=== SUMMARY: ${pass} PASSED, ${fail} FAILED ===`);
   if (fail > 0) process.exit(1);

@@ -540,6 +540,14 @@ export function renderWishDetailPage({ wish, tickerItems }) {
           <button class="btn sm" onclick="navigator.clipboard.writeText(document.getElementById('wAddr').textContent);this.textContent='Copied ✅'">Copy</button>
         </div>
         <div style="margin-top:8px;font-size:0.8rem;"><a href="${escHtml(ch.explorerAddr + wish.walletAddress)}" target="_blank" rel="noopener">Inspect wallet on block explorer ↗</a></div>
+        <div style="margin-top:10px;padding:9px 11px;border-radius:10px;background:rgba(16,185,129,.08);border:1px solid rgba(52,211,153,.32);font-size:0.78rem;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>🔄 Need Base/Solana USDC? 0-KYC Swap:</span>
+          <span style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a style="color:#4ade80;font-weight:700;" href="https://sideshift.ai/btc/usdcbase?a=pAkgyUNP55" target="_blank" rel="noopener noreferrer sponsored">BTC→Base USDC ↗</a>
+            <a style="color:#4ade80;font-weight:700;" href="https://sideshift.ai/eth/usdcbase?a=pAkgyUNP55" target="_blank" rel="noopener noreferrer sponsored">ETH→Base USDC ↗</a>
+            <a style="color:#4ade80;font-weight:700;" href="https://sideshift.ai/sol/usdcsol?a=pAkgyUNP55" target="_blank" rel="noopener noreferrer sponsored">SOL→Solana USDC ↗</a>
+          </span>
+        </div>
 
         <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
         <h3 style="margin:0 0 8px;">✅ Verify Your On-Chain Grant &amp; Shoutout</h3>

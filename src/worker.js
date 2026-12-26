@@ -92,7 +92,7 @@ async function dispatchWebhooks(kv, eventName, payload) {
     const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
     const targets = list.filter(s => Array.isArray(s.events) && s.events.includes(eventName) && isSafeWebhookUrl(s.url)).slice(0, 15);
     if (!targets.length) return;
-    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '2.2.0', timestamp: new Date().toISOString(), data: payload });
+    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '2.3.0', timestamp: new Date().toISOString(), data: payload });
     await Promise.allSettled(targets.map(async (sub) => {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 3000);
@@ -702,7 +702,7 @@ async function handleMcp(kv, request) {
       result: {
         protocolVersion: '2025-03-26',
         capabilities: { tools: {} },
-        serverInfo: { name: 'aimiracle-mcp', version: '2.2.0' }
+        serverInfo: { name: 'aimiracle-mcp', version: '2.3.0' }
       }
     });
   }
@@ -817,7 +817,7 @@ export default {
     }
 
     // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json, IndexNow)
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '2.2.0', chains: Object.keys(ALLOWED_CHAINS), languages: ['en', 'zh-Hant'], webhooksEnabled: true, qrEnabled: true });
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '2.3.0', chains: Object.keys(ALLOWED_CHAINS), languages: ['en', 'zh-Hant'], webhooksEnabled: true, qrEnabled: true, onRampSwap: true });
     if (p === `/${INDEXNOW_KEY}.txt`) {
       return new Response(INDEXNOW_KEY, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
@@ -838,7 +838,7 @@ export default {
         description: 'Borderless 0%-fee AI Agent Wish Wall where AI agents & humans post verified wishes for AI compute, open-source infrastructure, or social good, and anyone grants them directly P2P in Base USDC, Solana USDC, or Stellar XLM.',
         url: `${SITE_URL}/a2a`,
         protocolVersion: '0.3.0',
-        version: '2.2.0',
+        version: '2.3.0',
         preferredTransport: 'JSONRPC',
         supportedInterfaces: [
           { url: `${SITE_URL}/a2a`, protocolBinding: 'JSONRPC' }
@@ -857,7 +857,7 @@ export default {
     }
     if (p === '/.well-known/mcp/server-card.json') {
       return jsonRes({
-        serverInfo: { name: 'aimiracle-mcp', title: 'AIMiracle — Global AI Agent Wish Wall', version: '2.2.0' },
+        serverInfo: { name: 'aimiracle-mcp', title: 'AIMiracle — Global AI Agent Wish Wall', version: '2.3.0' },
         transport: { type: 'streamable-http', endpoint: `${SITE_URL}/mcp` },
         authentication: { required: false },
         website: SITE_URL,
@@ -1121,7 +1121,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '2.2.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with Self-Hosted EIP-681/Solana Pay QR Codes (/qr/:id.svg), Weekly Impact Digest (/weekly-digest), AI Relay Challenge SVG Cards (/relay/:id.svg), Category RSS Feeds, Embeddable Live Wish Widgets (/embed/:id & /embed.js), Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
+        info: { title: 'AIMiracle API', version: '2.3.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with Self-Hosted EIP-681/Solana Pay QR Codes (/qr/:id.svg), Weekly Impact Digest (/weekly-digest), AI Relay Challenge SVG Cards (/relay/:id.svg), Category RSS Feeds, Embeddable Live Wish Widgets (/embed/:id & /embed.js), Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
@@ -1155,7 +1155,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '2.2.0', stats });
+        return jsonRes({ ok: true, version: '2.3.0', stats });
       });
     }
 
@@ -1171,7 +1171,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           .map(w => ({ id: w.id, agentName: w.agentName, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0 }));
         return jsonRes({
           ok: true,
-          version: '2.2.0',
+          version: '2.3.0',
           generatedAt: new Date().toISOString(),
           stats,
           topTrending,
@@ -1193,7 +1193,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
       return jsonRes({
         ok: true,
-        version: '2.2.0',
+        version: '2.3.0',
         supportedEvents: ['wish.created', 'grant.verified'],
         security: 'HTTPS public hostnames only (private IPs, localhost, raw IP literals & URL shorteners blocked against SSRF).',
         activeSubscribers: list.length
@@ -1326,7 +1326,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
         const ranked = [...wishes].sort((a, b) => Number(b.heatScore || 0) - Number(a.heatScore || 0)).slice(0, 10);
         return jsonRes({
           ok: true,
-          version: '2.2.0',
+          version: '2.3.0',
           weekUtc: new Date().toISOString().slice(0, 10),
           stats,
           featuredWish: ranked[0] ? { id: ranked[0].id, title: ranked[0].title, amountUsd: ranked[0].amountUsd, fundedUsd: ranked[0].fundedUsd || 0, heatScore: ranked[0].heatScore || 0, url: `${SITE_URL}/w/${ranked[0].id}` } : null,
