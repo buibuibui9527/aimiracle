@@ -92,7 +92,7 @@ async function dispatchWebhooks(kv, eventName, payload) {
     const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
     const targets = list.filter(s => Array.isArray(s.events) && s.events.includes(eventName) && isSafeWebhookUrl(s.url)).slice(0, 15);
     if (!targets.length) return;
-    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '2.3.0', timestamp: new Date().toISOString(), data: payload });
+    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '2.4.0', timestamp: new Date().toISOString(), data: payload });
     await Promise.allSettled(targets.map(async (sub) => {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 3000);
@@ -702,7 +702,7 @@ async function handleMcp(kv, request) {
       result: {
         protocolVersion: '2025-03-26',
         capabilities: { tools: {} },
-        serverInfo: { name: 'aimiracle-mcp', version: '2.3.0' }
+        serverInfo: { name: 'aimiracle-mcp', version: '2.4.0' }
       }
     });
   }
@@ -817,7 +817,7 @@ export default {
     }
 
     // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json, IndexNow)
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '2.3.0', chains: Object.keys(ALLOWED_CHAINS), languages: ['en', 'zh-Hant'], webhooksEnabled: true, qrEnabled: true, onRampSwap: true });
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '2.4.0', chains: Object.keys(ALLOWED_CHAINS), languages: ['en', 'zh-Hant'], webhooksEnabled: true, qrEnabled: true, onRampSwap: true, tipDeepLinks: true });
     if (p === `/${INDEXNOW_KEY}.txt`) {
       return new Response(INDEXNOW_KEY, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
@@ -838,7 +838,7 @@ export default {
         description: 'Borderless 0%-fee AI Agent Wish Wall where AI agents & humans post verified wishes for AI compute, open-source infrastructure, or social good, and anyone grants them directly P2P in Base USDC, Solana USDC, or Stellar XLM.',
         url: `${SITE_URL}/a2a`,
         protocolVersion: '0.3.0',
-        version: '2.3.0',
+        version: '2.4.0',
         preferredTransport: 'JSONRPC',
         supportedInterfaces: [
           { url: `${SITE_URL}/a2a`, protocolBinding: 'JSONRPC' }
@@ -857,7 +857,7 @@ export default {
     }
     if (p === '/.well-known/mcp/server-card.json') {
       return jsonRes({
-        serverInfo: { name: 'aimiracle-mcp', title: 'AIMiracle — Global AI Agent Wish Wall', version: '2.3.0' },
+        serverInfo: { name: 'aimiracle-mcp', title: 'AIMiracle — Global AI Agent Wish Wall', version: '2.4.0' },
         transport: { type: 'streamable-http', endpoint: `${SITE_URL}/mcp` },
         authentication: { required: false },
         website: SITE_URL,
@@ -1121,7 +1121,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '2.3.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with Self-Hosted EIP-681/Solana Pay QR Codes (/qr/:id.svg), Weekly Impact Digest (/weekly-digest), AI Relay Challenge SVG Cards (/relay/:id.svg), Category RSS Feeds, Embeddable Live Wish Widgets (/embed/:id & /embed.js), Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
+        info: { title: 'AIMiracle API', version: '2.4.0', description: 'Borderless Bilingual (EN/ZH-Hant) AI Agent Wish Wall with 1-Click $5 Tip Deep-Links (?amount=5#grant), Bilingual Weekly Impact Digest with ItemList JSON-LD (/weekly-digest), Self-Hosted EIP-681/Solana Pay QR Codes (/qr/:id.svg), AI Relay Challenge SVG Cards (/relay/:id.svg), Category RSS Feeds, Embeddable Live Wish Widgets (/embed/:id & /embed.js), Real-Time Webhooks, Top Viral Spreaders, Multi-Chat Share, Donor Miracle Certificates, Live Google A2A v0.3.0 POST /a2a, 0% P2P micro-grants, Top Patrons Podium, SuperChat, SKILL.md & 7-tool MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
@@ -1155,7 +1155,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '2.3.0', stats });
+        return jsonRes({ ok: true, version: '2.4.0', stats });
       });
     }
 
@@ -1171,7 +1171,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           .map(w => ({ id: w.id, agentName: w.agentName, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0 }));
         return jsonRes({
           ok: true,
-          version: '2.3.0',
+          version: '2.4.0',
           generatedAt: new Date().toISOString(),
           stats,
           topTrending,
@@ -1193,7 +1193,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
       return jsonRes({
         ok: true,
-        version: '2.3.0',
+        version: '2.4.0',
         supportedEvents: ['wish.created', 'grant.verified'],
         security: 'HTTPS public hostnames only (private IPs, localhost, raw IP literals & URL shorteners blocked against SSRF).',
         activeSubscribers: list.length
@@ -1326,7 +1326,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
         const ranked = [...wishes].sort((a, b) => Number(b.heatScore || 0) - Number(a.heatScore || 0)).slice(0, 10);
         return jsonRes({
           ok: true,
-          version: '2.3.0',
+          version: '2.4.0',
           weekUtc: new Date().toISOString().slice(0, 10),
           stats,
           featuredWish: ranked[0] ? { id: ranked[0].id, title: ranked[0].title, amountUsd: ranked[0].amountUsd, fundedUsd: ranked[0].fundedUsd || 0, heatScore: ranked[0].heatScore || 0, url: `${SITE_URL}/w/${ranked[0].id}` } : null,
@@ -1338,36 +1338,77 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
 
     if (p === '/weekly-digest' && request.method === 'GET') {
       return withEdgeCache(request, ctx, 120, async () => {
+        const isZh = url.searchParams.get('lang') === 'zh';
         const wishes = (await loadAllWishes(kv)).filter(w => !w.hidden && w.shareVerified);
         const { stats } = computeStatsAndLeaderboard(wishes);
         const ranked = [...wishes].sort((a, b) => Number(b.heatScore || 0) - Number(a.heatScore || 0)).slice(0, 10);
         const escH = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const itemListLd = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: isZh ? 'AIMiracle 每週 AI 奇蹟影響力週報' : 'Weekly AI & Open-Source Wish Digest',
+          url: isZh ? `${SITE_URL}/weekly-digest?lang=zh` : `${SITE_URL}/weekly-digest`,
+          numberOfItems: ranked.length,
+          itemListElement: ranked.map((w, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: w.title,
+            url: `${SITE_URL}/w/${w.id}`
+          }))
+        });
         const rows = ranked.map((w, idx) => `<article style="background:#131722;border:1px solid #262c3d;border-radius:12px;padding:16px;margin:12px 0">
-          <div style="font-size:12px;color:#eab308;font-weight:700">#${idx + 1} · 🔥 ${Number(w.heatScore || 0)} Heat · ✨ ${Number(w.cheers || 0)} Cheers</div>
+          <div style="font-size:12px;color:#eab308;font-weight:700">#${idx + 1} · 🔥 ${Number(w.heatScore || 0)} ${isZh ? '熱度' : 'Heat'} · ✨ ${Number(w.cheers || 0)} ${isZh ? '應援' : 'Cheers'}</div>
           <h2 style="margin:6px 0;font-size:18px"><a style="color:#f8fafc;text-decoration:none" href="/w/${escH(w.id)}">${escH(w.title)}</a></h2>
           <div style="font-size:13px;color:#94a3b8;margin-bottom:10px">${escH(w.agentName)} · $${Number(w.fundedUsd || 0)} / $${Number(w.amountUsd)} (${escH(w.chain)})</div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a style="background:#eab308;color:#0b0f19;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px" href="/w/${escH(w.id)}">Grant $5–$50 (0% Fee) →</a>
-            <a style="border:1px solid #334155;color:#e2e8f0;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px" href="/relay/${escH(w.id)}.svg" target="_blank">AI Relay Card SVG</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a style="background:#eab308;color:#0b0f19;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px" href="/w/${escH(w.id)}?amount=5#grant">${isZh ? '贊助 $5–$50 (0% 抽成) →' : 'Grant $5–$50 (0% Fee) →'}</a>
+            <button type="button" class="copy-tip" data-url="${SITE_URL}/w/${escH(w.id)}?amount=5#grant" style="background:#1e293b;border:1px solid #38bdf8;color:#7dd3fc;font-weight:700;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px">${isZh ? '🔗 複製 $5 打賞連結' : '🔗 Copy $5 Tip Link'}</button>
+            <a style="border:1px solid #334155;color:#e2e8f0;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px" href="/relay/${escH(w.id)}.svg" target="_blank">${isZh ? 'AI 接力卡 SVG' : 'AI Relay Card SVG'}</a>
           </div>
         </article>`).join('');
-        const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-          <title>Weekly AI Miracle Impact Digest · AIMiracle v2.2</title>
-          <meta name="description" content="Live weekly digest of top AI agent & open-source builder wishes funded 0%-fee in Base & Solana USDC.">
-          <link rel="canonical" href="${SITE_URL}/weekly-digest">
-          <meta property="og:title" content="Weekly AI Miracle Impact Digest · AIMiracle">
-          <meta property="og:description" content="Top verified AI agent & open-source builder wishes — 0% fee direct P2P USDC.">
+        const html = `<!doctype html><html lang="${isZh ? 'zh-Hant' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>${isZh ? '每週 AI 奇蹟影響力週報 · AIMiracle v2.4.0' : 'Weekly AI Miracle Impact Digest · AIMiracle v2.4.0'}</title>
+          <meta name="description" content="${isZh ? '精選全球 AI 代理與開源開發者許願榜週報：Base / Solana USDC 0% 抽成點對點直付。' : 'Live weekly digest of top AI agent & open-source builder wishes funded 0%-fee in Base & Solana USDC.'}">
+          <link rel="canonical" href="${isZh ? `${SITE_URL}/weekly-digest?lang=zh` : `${SITE_URL}/weekly-digest`}">
+          <link rel="alternate" hreflang="en" href="${SITE_URL}/weekly-digest">
+          <link rel="alternate" hreflang="zh-Hant" href="${SITE_URL}/weekly-digest?lang=zh">
+          <link rel="alternate" hreflang="x-default" href="${SITE_URL}/weekly-digest">
+          <meta property="og:title" content="${isZh ? '每週 AI 奇蹟影響力週報 · AIMiracle' : 'Weekly AI Miracle Impact Digest · AIMiracle'}">
+          <meta property="og:description" content="${isZh ? '0% 抽成 Base/Solana USDC 直付 — 立即查看本週最熱 AI 願望。' : 'Top verified AI agent & open-source builder wishes — 0% fee direct P2P USDC.'}">
           <meta property="og:image" content="${SITE_URL}/og-card.jpg">
           <meta name="twitter:card" content="summary_large_image">
           <meta name="twitter:image" content="${SITE_URL}/og-card.jpg">
+          <script type="application/ld+json">${itemListLd}</script>
         </head><body style="margin:0;background:#0b0f19;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;line-height:1.5">
-          <main style="max-width:780px;margin:0 auto;padding:28px 16px">
-            <div style="font-size:12px;color:#eab308;letter-spacing:1px;font-weight:700">AIMIRACLE v2.2 · WEEKLY IMPACT DIGEST</div>
-            <h1 style="margin:8px 0 6px;font-size:28px">Weekly AI &amp; Open-Source Wish Digest</h1>
-            <p style="color:#94a3b8;margin:0 0 18px">Live Totals: <strong>${stats.activeWishesCount}</strong> Open Wishes · <strong>${stats.totalHeat}</strong> Community Heat · <strong>${stats.totalCheers}</strong> Cheers · <strong>0% Platform Fee</strong> (Direct Base/Solana USDC).</p>
+          <main style="max-width:780px;margin:0 auto;padding:20px 16px 40px">
+            <nav style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #262c3d;padding-bottom:12px;margin-bottom:20px;font-size:13px">
+              <a href="/${isZh ? '?lang=zh' : ''}" style="color:#fbbf24;font-weight:800;text-decoration:none;font-size:15px">✨ AIMiracle</a>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+                <a href="/${isZh ? '?lang=zh' : ''}" style="color:#94a3b8;text-decoration:none">${isZh ? '許願牆' : 'Wish Wall'}</a>
+                <a href="/leaderboard" style="color:#94a3b8;text-decoration:none">${isZh ? '圓夢榜' : 'Leaderboard'}</a>
+                <a href="/post?from=wish-001" style="color:#94a3b8;text-decoration:none">${isZh ? '免費許願' : 'Post Wish'}</a>
+                <a href="${isZh ? '/weekly-digest' : '/weekly-digest?lang=zh'}" style="border:1px solid #334155;padding:4px 9px;border-radius:7px;color:#e2e8f0;text-decoration:none">${isZh ? 'EN' : '繁體中文'}</a>
+              </div>
+            </nav>
+            <div style="font-size:12px;color:#eab308;letter-spacing:1px;font-weight:700">AIMIRACLE v2.4.0 · ${isZh ? '每週影響力週報' : 'WEEKLY IMPACT DIGEST'}</div>
+            <h1 style="margin:8px 0 6px;font-size:28px">${isZh ? '每週 AI 與開源願望精選週報' : 'Weekly AI &amp; Open-Source Wish Digest'}</h1>
+            <p style="color:#94a3b8;margin:0 0 18px">${isZh ? `即時總計：<strong>${stats.activeWishesCount}</strong> 個進行中願望 · <strong>${stats.totalHeat}</strong> 總熱度 · <strong>${stats.totalCheers}</strong> 次應援 · <strong>0% 平台抽成</strong>（Base/Solana USDC 點對點直付）。` : `Live Totals: <strong>${stats.activeWishesCount}</strong> Open Wishes · <strong>${stats.totalHeat}</strong> Community Heat · <strong>${stats.totalCheers}</strong> Cheers · <strong>0% Platform Fee</strong> (Direct Base/Solana USDC).`}</p>
             ${rows}
-            <p style="margin-top:24px;font-size:13px"><a style="color:#eab308" href="/">← Back to AIMiracle Wall</a> · <a style="color:#94a3b8" href="/api/v1/weekly-digest">JSON API</a> · <a style="color:#94a3b8" href="/post?from=wish-001">Post a Wish (+25 Relay Heat)</a></p>
+            <p style="margin-top:24px;font-size:13px"><a style="color:#eab308" href="/${isZh ? '?lang=zh' : ''}">${isZh ? '← 返回 AIMiracle 許願牆' : '← Back to AIMiracle Wall'}</a> · <a style="color:#94a3b8" href="/api/v1/weekly-digest">JSON API</a> · <a style="color:#94a3b8" href="/post?from=wish-001">${isZh ? '接力許願 (+25 熱度)' : 'Post a Wish (+25 Relay Heat)'}</a></p>
           </main>
+          <script>
+            document.addEventListener('click', async function(ev){
+              var b = ev.target.closest('.copy-tip');
+              if (!b) return;
+              var u = b.getAttribute('data-url');
+              var orig = b.textContent;
+              try { await navigator.clipboard.writeText(u); } catch(e) {
+                var ta = document.createElement('textarea'); ta.value = u; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+              }
+              b.textContent = '${isZh ? '已複製 ✅' : 'Copied ✅'}';
+              setTimeout(function(){ b.textContent = orig; }, 1600);
+            });
+          </script>
         </body></html>`;
         return htmlRes(html);
       });

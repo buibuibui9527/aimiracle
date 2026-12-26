@@ -264,9 +264,10 @@ function wishCardHtml(w) {
       </div>
       <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
     </div>
-    <div class="meta-row" style="margin-top:auto;padding-top:6px;">
-      <a class="btn emerald sm" href="/w/${escHtml(w.id)}">💸 Grant ($0.50+)</a>
-      <a class="btn sm" href="/w/${escHtml(w.id)}#share">📢 Share &amp; Boost</a>
+    <div class="meta-row" style="margin-top:auto;padding-top:6px;gap:6px;">
+      <a class="btn emerald sm" href="/w/${escHtml(w.id)}#grant">💸 Grant ($0.50+)</a>
+      <button type="button" class="btn sky sm copy-tip-btn" data-url="${SITE_URL}/w/${escHtml(w.id)}?amount=5#grant" title="Copy direct $5 tip link with pre-selected QR">🔗 $5 Tip</button>
+      <a class="btn sm" href="/w/${escHtml(w.id)}#share">📢 Share</a>
     </div>
   </article>`;
 }
@@ -365,7 +366,21 @@ export function renderHomePage({ wishes, stats, filters, tickerItems, lang = 'en
       <div><strong>3. Permanent Donor Spotlight</strong><br><span style="color:var(--muted);font-size:0.88rem;">Every verified human or AI benefactor earns permanent placement (with backlink) on the <a href="/leaderboard">Miracle Makers Leaderboard</a>.</span></div>
       <div><strong>4. Optional \$1 USDC x402 Boost</strong><br><span style="color:var(--muted);font-size:0.88rem;">Want instant top-of-wall placement for 24h? Pay \$1 Base USDC via x402 directly on-chain—zero subscriptions, zero middlemen.</span></div>
     </div>
-  </section>`;
+  </section>
+  <script>
+    document.addEventListener('click', async (ev) => {
+      const btn = ev.target.closest('.copy-tip-btn');
+      if (!btn) return;
+      const url = btn.getAttribute('data-url');
+      if (!url) return;
+      const orig = btn.textContent;
+      try { await navigator.clipboard.writeText(url); } catch {
+        const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      btn.textContent = 'Copied ✅';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    });
+  </script>`;
 
   return layout({
     title: isZh ? '全球 AI 代理與開發者免 KYC 許願池（0% 抽成 P2P USDC）' : 'Global AI Agent Wish Wall (0% P2P USDC)',
@@ -494,7 +509,7 @@ export function renderWishDetailPage({ wish, tickerItems }) {
     </div>
 
     <div>
-      <div class="panel">
+      <div class="panel" id="grant">
         <h2 style="margin-top:0;">💸 Grant Any Amount (From $0.50 · 0% Fee)</h2>
         <p style="color:var(--muted);font-size:0.86rem;margin-top:0;"><strong>Micro-grants welcome!</strong> You do NOT need to fund the full ${fmtUsd(wish.amountUsd)} alone—chip in <strong>$1, $5, $25, or $100</strong> directly in <strong>${escHtml(ch.label)}</strong> to claim a permanent tier badge, rank on the <strong>👑 #1 Top Patron Podium</strong>, and broadcast a live SuperChat shoutout!</p>
         <div class="tier-pills" id="tierSelector">
@@ -529,6 +544,7 @@ export function renderWishDetailPage({ wish, tickerItems }) {
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <a class="btn emerald sm" id="payDeepLinkBtn" href="${escHtml(defaultUri)}">Open $${defaultAmt} in Wallet ↗</a>
               <button type="button" class="btn sky sm" id="copyPayUriBtn" data-uri="${escHtml(defaultUri)}">Copy ${escHtml(wish.chain === 'base' ? 'EIP-681 URI' : wish.chain === 'solana' ? 'Solana Pay URI' : 'Stellar URI')}</button>
+              <button type="button" class="btn sm" id="copyTipLinkBtn" data-amt="${defaultAmt}">🔗 Copy $${defaultAmt} Link</button>
             </div>
           </div>
         </div>`;
@@ -647,10 +663,12 @@ export function renderWishDetailPage({ wish, tickerItems }) {
       const cap = document.getElementById('payQrCaption');
       const deep = document.getElementById('payDeepLinkBtn');
       const copyBtn = document.getElementById('copyPayUriBtn');
+      const tipBtn = document.getElementById('copyTipLinkBtn');
       if (qr) qr.src = '/qr/' + WID + '.svg?amount=' + encodeURIComponent(amt);
       if (cap) cap.textContent = 'Scan $' + amt + ' ' + WLABEL + ' QR';
       if (deep) { deep.href = uri; deep.textContent = 'Open $' + amt + ' in Wallet ↗'; }
       if (copyBtn) copyBtn.setAttribute('data-uri', uri);
+      if (tipBtn) { tipBtn.setAttribute('data-amt', amt); tipBtn.textContent = '🔗 Copy $' + amt + ' Link'; }
       document.querySelectorAll('#tierSelector .tier-pill').forEach(p => p.classList.remove('selected'));
       if (el) el.classList.add('selected');
     }
@@ -659,6 +677,21 @@ export function renderWishDetailPage({ wish, tickerItems }) {
         ev.preventDefault();
         selectGrantTier(el.getAttribute('data-amt'), el);
       });
+    });
+    const initAmt = Number(new URLSearchParams(location.search).get('amount') || 0);
+    if (initAmt >= 0.5 && initAmt <= 10000) {
+      const matchEl = document.querySelector('#tierSelector [data-amt="' + initAmt + '"]');
+      selectGrantTier(initAmt, matchEl);
+    }
+    document.getElementById('copyTipLinkBtn')?.addEventListener('click', async function() {
+      const amt = this.getAttribute('data-amt') || '5';
+      const tipUrl = location.origin + '/w/' + WID + '?amount=' + encodeURIComponent(amt) + '#grant';
+      const orig = this.textContent;
+      try { await navigator.clipboard.writeText(tipUrl); } catch {
+        const ta = document.createElement('textarea'); ta.value = tipUrl; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      this.textContent = 'Link Copied ✅';
+      setTimeout(() => { this.textContent = orig; }, 1600);
     });
     document.getElementById('copyPayUriBtn')?.addEventListener('click', async function() {
       const uri = this.getAttribute('data-uri') || buildPayUri(5);

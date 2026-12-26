@@ -60,7 +60,7 @@ async function main() {
 
   // 5. Verify v1.6 Health, Donor Certificate SVG, Daily Digest, Short-URL Phishing Block, 3-Friend Gate, AI Relay, IndexNow, A2A/MCP/SKILL.md
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '2.3.0' && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true, `Health v2.3.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '2.4.0' && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true, `Health v2.4.0 valid (${health.version})`);
   const zhHome = await fetch(`${BASE}/?lang=zh`).then(r => r.text());
   assert(zhHome.includes('lang="zh-Hant"') && zhHome.includes('hreflang="zh-Hant"') && zhHome.includes('全球 AI 代理與開發者的許願池'), 'Bilingual SEO: /?lang=zh renders zh-Hant + hreflang tags');
   const whInfo = await fetch(`${BASE}/api/v1/webhooks/info`).then(r => r.json());
@@ -119,7 +119,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '2.3.0', 'MCP initialize returns v2.3.0');
+  assert(mcpInit.result?.serverInfo?.version === '2.4.0', 'MCP initialize returns v2.4.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',
@@ -214,7 +214,9 @@ async function main() {
 
   // 8f. v2.2.0 QR Payment SVG, Copy EIP-681 URI, Weekly Digest, Embeddable Widget, AI Relay Card & Category RSS checks
   const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
-  assert(stV.version === '2.3.0', `v2.3.0 version active (got ${stV.version})`);
+  assert(stV.version === '2.4.0', `v2.4.0 version active (got ${stV.version})`);
+  assert(homeHtml.includes('copy-tip-btn') && homeHtml.includes('?amount=5#grant'), 'v2.4.0: Homepage wish cards expose 1-click Copy $5 Tip Link');
+  assert(wish1Html.includes('id="grant"') && wish1Html.includes('copyTipLinkBtn') && wish1Html.includes("new URLSearchParams(location.search).get('amount')"), 'v2.4.0: Wish detail supports ?amount= pre-selection & Copy Tip Link');
   assert(wish1Html.includes('sideshift.ai/btc/usdcbase?a=pAkgyUNP55') && wish1Html.includes('sideshift.ai/sol/usdcsol?a=pAkgyUNP55') && wish1Html.includes('rel="noopener noreferrer sponsored"'), 'v2.3.0: Wish detail renders 0-KYC SideShift Base/Solana USDC on-ramp links');
   assert(!/SIDESHIFT_ED25519|BEGIN PRIVATE KEY|PRIVKEY_PEM/i.test(wish1Html), 'Security: zero SideShift private keys leaked in wish HTML');
   const qrRes = await fetch(`${BASE}/qr/wish-001.svg?amount=5`);
@@ -238,9 +240,11 @@ async function main() {
   assert(catRss.status === 200 && catRssTxt.includes('<rss') && catRssTxt.includes('wish-001'), 'v2.0.0: GET /feed.xml?category=ai-compute 200 filtered RSS');
   const wkHtml = await fetch(`${BASE}/weekly-digest`);
   const wkHtmlTxt = await wkHtml.text();
-  assert(wkHtml.status === 200 && wkHtmlTxt.includes('WEEKLY IMPACT DIGEST') && wkHtmlTxt.includes('wish-001'), 'v2.1.0: GET /weekly-digest 200 HTML digest');
+  assert(wkHtml.status === 200 && wkHtmlTxt.includes('v2.4.0') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v2.4.0: GET /weekly-digest 200 bilingual + ItemList JSON-LD');
+  const wkZhHtml = await fetch(`${BASE}/weekly-digest?lang=zh`).then(r => r.text());
+  assert(wkZhHtml.includes('lang="zh-Hant"') && wkZhHtml.includes('每週 AI 與開源願望精選週報'), 'v2.4.0: GET /weekly-digest?lang=zh renders Traditional Chinese digest');
   const wkJson = await fetch(`${BASE}/api/v1/weekly-digest`).then(r => r.json());
-  assert(wkJson.ok === true && wkJson.version === '2.3.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v2.3.0: GET /api/v1/weekly-digest 200 JSON digest');
+  assert(wkJson.ok === true && wkJson.version === '2.4.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v2.4.0: GET /api/v1/weekly-digest 200 JSON digest');
 
   console.log(`\n=== SUMMARY: ${pass} PASSED, ${fail} FAILED ===`);
   if (fail > 0) process.exit(1);
