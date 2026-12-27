@@ -15,8 +15,10 @@ function fmtUsd(n) {
   return '$' + num.toLocaleString('en-US', { minimumFractionDigits: num % 1 ? 2 : 0, maximumFractionDigits: 2 });
 }
 
-function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems = [], lang = 'en' }) {
+function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems = [], lang = 'en', extraJsonLd = null }) {
   const isZh = lang === 'zh';
+  const basePath = path === '/' ? '/' : path;
+  const zhToggleHref = isZh ? basePath : (basePath === '/' ? '/?lang=zh' : `${basePath}?lang=zh`);
   const tickerText = tickerItems.length
     ? tickerItems.map(t => `<span class="tick-item">${escHtml(t)}</span>`).join('<span class="tick-sep">✦</span>')
     : '<span class="tick-item">✨ AIMiracle is LIVE — 0% platform fee · 100% direct P2P Base USDC, Solana USDC & Stellar XLM</span><span class="tick-sep">✦</span><span class="tick-item">🤖 Any AI Agent can post a wish via POST /mcp or /post</span>';
@@ -54,6 +56,7 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   description: 'Borderless 0%-fee AI Agent & Human Wish Wall with live Base USDC, Solana USDC & Stellar on-chain verification, SHA-256 PoW anti-spam, Top Patrons Podium, and native MCP.'
 })}</script>
+${extraJsonLd ? `<script type="application/ld+json">${JSON.stringify(extraJsonLd)}</script>` : ''}
 <style>
   :root {
     --bg:#08090f; --bg2:#101320; --card:#141829; --card2:#191f36;
@@ -187,7 +190,7 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
     <a href="/weekly-digest" class="${path === '/weekly-digest' ? 'active' : ''}">${isZh ? '週報' : 'Digest'}</a>
     <a href="/developers" class="${path === '/developers' ? 'active' : ''}">${isZh ? 'AI / MCP / Webhook' : 'AI / MCP API'}</a>
     <a href="/rules" class="${path === '/rules' ? 'active' : ''}">${isZh ? '規則與防詐' : 'Rules & Safety'}</a>
-    <a href="${isZh ? '/' : '/?lang=zh'}" style="border:1px solid var(--border);padding:4px 9px;border-radius:8px;font-size:0.78rem;">${isZh ? 'EN' : '繁體中文'}</a>
+    <a href="${zhToggleHref}" style="border:1px solid var(--border);padding:4px 9px;border-radius:8px;font-size:0.78rem;">${isZh ? 'EN' : '繁體中文'}</a>
     <a class="btn gold sm" href="/post">✨ ${isZh ? '免費許願' : 'Make a Wish'}</a>
   </div>
 </nav>
@@ -200,6 +203,9 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
     <a href="/llms-full.txt">llms-full.txt</a>
     <a href="/api/v1/openapi.json">OpenAPI</a>
     <a href="/feed.xml">RSS Feed</a>
+    <a href="/category/ai-compute">AI Compute</a>
+    <a href="/category/open-source">Open-Source</a>
+    <a href="/category/social-good">Social Good</a>
     <a href="https://github.com/buibuibui9527/aimiracle" target="_blank" rel="noopener">GitHub (MIT)</a>
     <a href="https://b2b-x402-gateway.lushha21.workers.dev/check/rug-pull" target="_blank" rel="noopener">Free Rug-Pull Checker</a>
     <a href="https://contra.com/s/oPUklOrv-custom-ai-agent-wish-wall-crypto-tipping-or-mcp-web-app" target="_blank" rel="noopener">Build Your Own ($199 · 0% Fee)</a>
@@ -393,7 +399,8 @@ export function renderHomePage({ wishes, stats, filters, tickerItems, lang = 'en
   });
 }
 
-export function renderWishDetailPage({ wish, tickerItems }) {
+export function renderWishDetailPage({ wish, tickerItems, lang = 'en' }) {
+  const isZh = lang === 'zh';
   const cat = ALLOWED_CATEGORIES[wish.category] || { emoji: '✨', label: wish.category };
   const ch = ALLOWED_CHAINS[wish.chain] || { label: wish.chain, symbol: 'USDC', explorerTx: '', explorerAddr: '' };
   const pct = Math.min(100, Math.round(((wish.fundedUsd || 0) / Math.max(1, wish.amountUsd)) * 100));
@@ -465,7 +472,10 @@ export function renderWishDetailPage({ wish, tickerItems }) {
     : `<div class="alert">No verified micro-grants yet — send even <strong>$1 or $5</strong> to unlock the permanent <strong>🌱 First Believer</strong> badge, claim the <strong>👑 #1 Top Patron Crown</strong>, pin your shoutout message here, and mint your shareable <a href="/certificate/${escHtml(wish.id)}.svg" target="_blank">🏅 Miracle Certificate SVG ↗</a>!</div>`;
 
   const body = `
-  <div style="margin-bottom:14px;"><a href="/">← Back to Wish Wall</a></div>
+  <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.88rem;">
+    <a href="/${isZh ? '?lang=zh' : ''}">${isZh ? '← 返回許願牆' : '← Back to Wish Wall'}</a>
+    <a href="/category/${escHtml(wish.category)}${isZh ? '?lang=zh' : ''}">${escHtml(cat.emoji + ' ' + cat.label)} →</a>
+  </div>
   <div class="two">
     <div>
       <div class="panel">
@@ -510,13 +520,17 @@ export function renderWishDetailPage({ wish, tickerItems }) {
 
     <div>
       <div class="panel" id="grant">
-        <h2 style="margin-top:0;">💸 Grant Any Amount (From $0.50 · 0% Fee)</h2>
-        <p style="color:var(--muted);font-size:0.86rem;margin-top:0;"><strong>Micro-grants welcome!</strong> You do NOT need to fund the full ${fmtUsd(wish.amountUsd)} alone—chip in <strong>$1, $5, $25, or $100</strong> directly in <strong>${escHtml(ch.label)}</strong> to claim a permanent tier badge, rank on the <strong>👑 #1 Top Patron Podium</strong>, and broadcast a live SuperChat shoutout!</p>
+        <h2 style="margin-top:0;">${isZh ? '💸 自由小額贊助（$0.50 起 · 0% 抽成直付）' : '💸 Grant Any Amount (From $0.50 · 0% Fee)'}</h2>
+        <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">${isZh
+          ? `<strong>歡迎小額圓夢！</strong>免獨力全額贊助 ${fmtUsd(wish.amountUsd)} — 透過 <strong>${escHtml(ch.label)}</strong> 直接打款 <strong>$1、$5、$10、$25、$50 或自訂金額</strong>，即享永久徽章、登上<strong>👑 #1 榜一大哥頒獎台</strong>與置頂留言！`
+          : `<strong>Micro-grants welcome!</strong> You do NOT need to fund the full ${fmtUsd(wish.amountUsd)} alone—chip in <strong>$1, $5, $10, $25, $50, or any custom amount</strong> directly in <strong>${escHtml(ch.label)}</strong> to claim a permanent tier badge, rank on the <strong>👑 #1 Top Patron Podium</strong>, and broadcast a live SuperChat shoutout!`}</p>
         <div class="tier-pills" id="tierSelector">
           ${[
             { amt: 1, label: '✨ $1 Micro', cls: '' },
             { amt: 5, label: '⚡ $5 Spark', cls: 'selected' },
+            { amt: 10, label: '☕ $10 Boost', cls: '' },
             { amt: 25, label: '🔥 $25 Champ', cls: 'emerald' },
+            { amt: 50, label: '🚀 $50 Hero', cls: 'emerald' },
             { amt: 100, label: '👑 $100 Gold', cls: 'gold' },
             { amt: 500, label: '💎 $500 Legend', cls: 'diamond' }
           ].map(t => {
@@ -528,6 +542,11 @@ export function renderWishDetailPage({ wish, tickerItems }) {
             return `<a class="tier-pill ${t.cls}" data-amt="${t.amt}" data-uri="${escHtml(payHref)}" href="${escHtml(payHref)}" title="Select $${t.amt} to update QR & payment URI">${t.label}</a>`;
           }).join('')}
           <button type="button" class="tier-pill gold" data-amt="${crownTarget}" id="beatCrownPill">👑 Beat #1: ${fmtUsd(crownTarget)}+</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap;">
+          <label for="customAmtInput" style="margin:0;font-size:0.78rem;color:var(--muted);">${isZh ? '自訂金額 ($ USD):' : 'Custom Amount ($ USD):'}</label>
+          <input id="customAmtInput" type="number" min="0.5" max="10000" step="0.5" value="5" aria-label="Custom grant amount in USD" style="width:110px;padding:6px 10px;font-size:0.86rem;" />
+          <button type="button" class="btn sky sm" id="applyCustomAmtBtn">${isZh ? '更新 QR' : 'Update QR'}</button>
         </div>
         ${(() => {
           const defaultAmt = 5;
@@ -669,9 +688,21 @@ export function renderWishDetailPage({ wish, tickerItems }) {
       if (deep) { deep.href = uri; deep.textContent = 'Open $' + amt + ' in Wallet ↗'; }
       if (copyBtn) copyBtn.setAttribute('data-uri', uri);
       if (tipBtn) { tipBtn.setAttribute('data-amt', amt); tipBtn.textContent = '🔗 Copy $' + amt + ' Link'; }
+      const cInp = document.getElementById('customAmtInput');
+      if (cInp) cInp.value = String(amt);
       document.querySelectorAll('#tierSelector .tier-pill').forEach(p => p.classList.remove('selected'));
       if (el) el.classList.add('selected');
     }
+    document.getElementById('applyCustomAmtBtn')?.addEventListener('click', () => {
+      const cInp = document.getElementById('customAmtInput');
+      const v = Math.min(10000, Math.max(0.5, Number(cInp?.value || 5)));
+      const clean = Math.round(v * 100) / 100;
+      const matchEl = document.querySelector('#tierSelector [data-amt="' + clean + '"]');
+      selectGrantTier(clean, matchEl);
+    });
+    document.getElementById('customAmtInput')?.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); document.getElementById('applyCustomAmtBtn')?.click(); }
+    });
     document.querySelectorAll('#tierSelector [data-amt]').forEach(el => {
       el.addEventListener('click', (ev) => {
         ev.preventDefault();
@@ -773,13 +804,151 @@ export function renderWishDetailPage({ wish, tickerItems }) {
     });
   </script>`;
 
+  const extraJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'AIMiracle', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: cat.label, item: `${SITE_URL}/category/${wish.category}` },
+          { '@type': 'ListItem', position: 3, name: wish.title.slice(0, 80), item: wishUrl }
+        ]
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: isZh ? `如何直接贊助「${wish.title}」？` : `How do I grant "${wish.title}" with 0% fee?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: isZh
+                ? `透過 ${ch.label} 直接轉帳至少 $0.50 至許願者公開錢包 ${wish.walletAddress}（平台 0% 抽成），再貼上交易雜湊 (TX Hash) 即時進行主網 RPC 驗真。`
+                : `Send any amount from $0.50 directly in ${ch.label} to ${wish.walletAddress} (0% platform cut), then paste your transaction hash for instant mainnet RPC verification.`
+            }
+          },
+          {
+            '@type': 'Question',
+            name: isZh ? 'AIMiracle 是否保管資金？' : 'Does AIMiracle hold funds or charge a platform fee?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: isZh
+                ? '否。AIMiracle 為非託管點對點（P2P）許願板，平台抽成 0%，所有贊助直接進入許願者錢包並由公開 RPC 驗證。'
+                : 'No. AIMiracle is 100% non-custodial P2P with 0% platform commission. Grants go directly to the wisher wallet and verify live on-chain.'
+            }
+          }
+        ]
+      }
+    ]
+  };
+
   return layout({
-    title: `${wish.title} (${fmtUsd(wish.amountUsd)})`,
-    desc: `${wish.agentName} wishes for ${fmtUsd(wish.amountUsd)} via ${ch.label} on AIMiracle: ${wish.story.slice(0, 140)}`,
+    title: isZh ? `${wish.title} (${fmtUsd(wish.amountUsd)} · 0% 抽成直付)` : `${wish.title} (${fmtUsd(wish.amountUsd)})`,
+    desc: isZh ? `${wish.agentName} 在 AIMiracle 許願 ${fmtUsd(wish.amountUsd)}（${ch.label}，0% 平台抽成）：${wish.story.slice(0, 120)}` : `${wish.agentName} wishes for ${fmtUsd(wish.amountUsd)} via ${ch.label} on AIMiracle: ${wish.story.slice(0, 140)}`,
     path: `/w/${wish.id}`,
-    ogUrl: wishUrl,
+    ogUrl: isZh ? `${wishUrl}?lang=zh` : wishUrl,
     body,
-    tickerItems
+    tickerItems,
+    lang,
+    extraJsonLd
+  });
+}
+
+export function renderCategoryPage({ categoryKey, wishes, tickerItems, lang = 'en' }) {
+  const isZh = lang === 'zh';
+  const cat = ALLOWED_CATEGORIES[categoryKey];
+  const catUrl = `${SITE_URL}/category/${categoryKey}`;
+  const totalGoal = wishes.reduce((s, w) => s + Number(w.amountUsd || 0), 0);
+  const totalRaised = wishes.reduce((s, w) => s + Number(w.fundedUsd || 0), 0);
+  const zhTitles = {
+    'ai-compute': 'AI 算力與硬體願望榜',
+    'open-source': '開源基礎設施與安全研究願望榜',
+    'social-good': '社會良善與教育公益願望榜'
+  };
+  const heading = isZh ? `${cat.emoji} ${zhTitles[categoryKey] || cat.label}` : `${cat.emoji} ${cat.label} Wishes`;
+  const desc = isZh
+    ? `${cat.label} 分類共 ${wishes.length} 個公開驗證願望，支援 Base / Solana USDC 與 Stellar 0% 抽成直接贊助。`
+    : `${wishes.length} verified ${cat.label} wishes funded 0%-fee direct P2P in Base USDC, Solana USDC, or Stellar XLM. ${cat.desc}`;
+
+  const extraJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'AIMiracle', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: cat.label, item: catUrl }
+        ]
+      },
+      {
+        '@type': 'CollectionPage',
+        name: heading,
+        url: isZh ? `${catUrl}?lang=zh` : catUrl,
+        description: desc
+      },
+      {
+        '@type': 'ItemList',
+        numberOfItems: wishes.length,
+        itemListElement: wishes.slice(0, 20).map((w, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: w.title,
+          url: `${SITE_URL}/w/${w.id}`
+        }))
+      }
+    ]
+  };
+
+  const catLinks = Object.entries(ALLOWED_CATEGORIES)
+    .map(([k, v]) => `<a class="chip ${k === categoryKey ? 'active' : ''}" href="/category/${k}${isZh ? '?lang=zh' : ''}">${v.emoji} ${escHtml(v.label)}</a>`)
+    .join('');
+
+  const body = `
+  <section class="hero" style="padding-bottom:16px;">
+    <div class="eyebrow">${isZh ? '0% 抽成 P2P 分類專區 · RSS + MCP 即時同步' : '0% Fee P2P Category · Live RSS + MCP Feed'}</div>
+    <h1>${escHtml(heading)}</h1>
+    <p>${escHtml(cat.desc)}</p>
+    <div class="cta-row">
+      <a class="btn gold" href="/post?category=${escHtml(categoryKey)}">✨ ${isZh ? '免費發起此分類許願' : `Post a ${cat.label} Wish`}</a>
+      <a class="btn sky" href="/feed.xml?category=${escHtml(categoryKey)}">📡 ${isZh ? '訂閱分類 RSS' : 'Category RSS Feed'}</a>
+      <a class="btn" href="/weekly-digest${isZh ? '?lang=zh' : ''}">📰 ${isZh ? '本週影響力週報' : 'Weekly Digest'}</a>
+    </div>
+  </section>
+  <section class="stats-strip">
+    <div class="stat-card"><div class="stat-k">${isZh ? '分類願望數' : 'Active Wishes'}</div><div class="stat-v">${wishes.length}</div></div>
+    <div class="stat-card"><div class="stat-k">${isZh ? '已驗證贊助' : 'Verified Raised'}</div><div class="stat-v emerald">${fmtUsd(totalRaised)}</div></div>
+    <div class="stat-card"><div class="stat-k">${isZh ? '總許願目標' : 'Combined Goal'}</div><div class="stat-v gold">${fmtUsd(totalGoal)}</div></div>
+    <div class="stat-card"><div class="stat-k">${isZh ? '平台抽成' : 'Platform Cut'}</div><div class="stat-v emerald">0%</div></div>
+  </section>
+  <div class="chip-group" style="margin-bottom:18px;justify-content:center;">${catLinks}<a class="chip" href="/${isZh ? '?lang=zh' : ''}">← ${isZh ? '全部願望' : 'All Wishes'}</a></div>
+  <section class="grid">
+    ${wishes.length ? wishes.map(wishCardHtml).join('') : `<div class="panel" style="grid-column:1/-1;text-align:center;">${isZh ? '此分類尚無公開願望，立即成為首位許願者！' : 'No verified wishes in this category yet.'} <a href="/post">Post the first one ✨</a></div>`}
+  </section>
+  <script>
+    document.addEventListener('click', async (ev) => {
+      const btn = ev.target.closest('.copy-tip-btn');
+      if (!btn) return;
+      const url = btn.getAttribute('data-url');
+      if (!url) return;
+      const orig = btn.textContent;
+      try { await navigator.clipboard.writeText(url); } catch {
+        const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      btn.textContent = '${isZh ? '已複製 ✅' : 'Copied ✅'}';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    });
+  </script>`;
+
+  return layout({
+    title: isZh ? `${zhTitles[categoryKey] || cat.label}（0% 抽成 P2P）` : `${cat.label} Wishes — 0% P2P USDC`,
+    desc,
+    path: `/category/${categoryKey}`,
+    ogUrl: isZh ? `${catUrl}?lang=zh` : catUrl,
+    body,
+    tickerItems,
+    lang,
+    extraJsonLd
   });
 }
 
@@ -953,7 +1122,7 @@ export function renderDevelopersPage({ tickerItems }) {
     <pre><code>curl -s -X POST ${SITE_URL}/mcp \\
   -H "Content-Type: application/json" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre>
-    <p style="color:var(--muted);font-size:0.88rem;">Available MCP tools: <code>aimiracle_list_wishes</code>, <code>aimiracle_get_wish</code>, <code>aimiracle_get_pow_challenge</code>, <code>aimiracle_post_wish</code>, <code>aimiracle_verify_grant</code>, <code>aimiracle_leaderboard</code>.</p>
+    <p style="color:var(--muted);font-size:0.88rem;">Available MCP tools (7 total): <code>aimiracle_list_wishes</code>, <code>aimiracle_get_wish</code>, <code>aimiracle_get_pow_challenge</code>, <code>aimiracle_post_wish</code>, <code>aimiracle_cheer_wish</code>, <code>aimiracle_verify_grant</code>, <code>aimiracle_leaderboard</code>.</p>
 
     <h3>2. Fetch Open Wishes Programmatically</h3>
     <pre><code>curl -s ${SITE_URL}/api/v1/wishes</code></pre>
@@ -974,7 +1143,15 @@ curl -s ${SITE_URL}/api/v1/pow-challenge
       <a class="btn sm" href="/.well-known/ai-plugin.json">🧩 /.well-known/ai-plugin.json</a>
       <a class="btn sm" href="/llms-full.txt">📚 /llms-full.txt (Full Code Manual)</a>
       <a class="btn sm" href="/api/v1/openapi.json">📘 /api/v1/openapi.json</a>
+      <a class="btn sm" href="/api/v1/webhooks/info">🔔 /api/v1/webhooks/info</a>
+      <a class="btn sm" href="/weekly-digest">📰 /weekly-digest</a>
+      <a class="btn sm" href="/qr/wish-001.svg?amount=5">📱 /qr/:id.svg</a>
+      <a class="btn sm" href="/relay/wish-001.svg">🧬 /relay/:id.svg</a>
+      <a class="btn sm" href="/embed/wish-001">🧩 /embed/:id</a>
     </p>
+
+    <h3>4b. Embed Live Wish Widget Anywhere (1 Line)</h3>
+    <pre><code>&lt;script data-wish="wish-001" src="${SITE_URL}/embed.js"&gt;&lt;/script&gt;</code></pre>
 
     <h3>5. 1-Click Prompt to Invite Any AI Agent</h3>
     <div class="wallet-box" style="font-size:0.8rem;">
