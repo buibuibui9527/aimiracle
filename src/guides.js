@@ -5,42 +5,71 @@ export const SIDESHIFT_AFFILIATE_URL = 'https://sideshift.ai/a/pAkgyUNP55';
 
 export function renderSitewideAdSlot(lang = 'en') {
   const isZh = lang === 'zh';
+  const isEs = lang === 'es';
+  const isPt = lang === 'pt';
+  const ariaLabel = isZh ? '贊助與合作夥伴專屬廣告位' : isEs ? 'Espacio Dedicado de Socios y Patrocinadores' : isPt ? 'Espaço Dedicado de Parceiros e Patrocinadores' : 'Dedicated Partner & Sponsor Slot';
+  const kicker = isZh ? '合作夥伴與工具推薦 · 專屬廣告格' : isEs ? 'SOCIO DESTACADO · ESPACIO DEDICADO' : isPt ? 'PARCEIRO EM DESTAQUE · ESPAÇO DEDICADO' : 'PARTNER SPOTLIGHT · DEDICATED AD SLOT';
+  const headline = isZh
+    ? '跨境數位商品／接案收加密貨幣：NOWPayments（300+ 幣種 · 適用非受限地區）'
+    : isEs
+      ? 'Cobra 300+ Criptos en Latinoamérica (USDT, BTC, ETH): NOWPayments'
+      : isPt
+        ? 'Receba 300+ Criptos no Brasil e Exterior (USDT, BTC, ETH): NOWPayments'
+        : 'Accept 300+ Cryptos for APAC, Canada, Australia & LATAM Creators: NOWPayments';
+  const bodyCopy = isZh
+    ? '免費註冊，免寫程式建立付款連結、發票、訂閱與 API，提領至個人錢包；官方標準費率單幣 1%、多幣轉換 1.5% 起（另計網路費）。依 2026/12/08 條款 v1.7 §15.1 不向美／英／歐／阿聯酋／俄羅斯居民或公民提供服務，不承諾免實名。'
+    : isEs
+      ? 'Registro gratis, enlaces de pago sin código, facturas, suscripciones y API con retiro a tu propia wallet. Tarifas estándar: 1% misma moneda / 1.5%+ conversión (+ comisiones de red). Según TdS v1.7 §15.1 (08/12/2026), no disponible para residentes o ciudadanos de EE. UU., Reino Unido, UE, EAU ni Rusia.'
+      : isPt
+        ? 'Cadastro gratuito, links de pagamento sem código, faturas, assinaturas e API com saque para sua própria carteira. Taxas padrão: 1% mesma moeda / 1,5%+ conversão (+ taxas de rede). Conforme TdS v1.7 §15.1 (08/12/2026), indisponível para residentes ou cidadãos de EUA, Reino Unido, UE, EAU ou Rússia.'
+        : 'Free signup for eligible APAC, Canada, Australia & LATAM builders: no-code payment links, invoices, subscriptions & REST API withdrawing to your own wallet. Standard fees: 1% single-coin / 1.5%+ multi-coin (+ network fees). Per Dec 8, 2026 ToS v1.7 §15.1, not available to US, UK, EU, UAE, or Russia residents/citizens.';
+  const ctaText = isZh ? '了解 NOWPayments（聯盟連結）↗' : isEs ? 'Explorar NOWPayments (Enlace de Afiliado) ↗' : isPt ? 'Conhecer NOWPayments (Link de Afiliado) ↗' : 'Explore NOWPayments (Affiliate) ↗';
+  const guideHref = isEs ? '/es/accept-crypto' : isPt ? '/pt/accept-crypto' : `/guides/accept-crypto-cross-border-creators${isZh ? '?lang=zh' : ''}`;
+  const guideText = isZh ? '完整費用與收款指南 →' : isEs ? 'Guía Completa para LATAM →' : isPt ? 'Guia Completo para o Brasil →' : 'Read Full Comparison Guide →';
+  const disclosure = isZh
+    ? '揭露：此為聯盟連結，透過此連結註冊並產生實際商家手續費時，我可能從平台利潤獲得佣金，不影響你的費用。'
+    : isEs
+      ? 'Divulgación: Enlace de afiliado — si te registras y procesas cobros reales como comercio, puedo recibir una comisión de las ganancias de tarifa de la plataforma sin costo adicional para ti.'
+      : isPt
+        ? 'Divulgação: Link de afiliado — se você se cadastrar e processar pagamentos reais como comerciante, posso receber uma comissão sobre o lucro de taxas da plataforma sem custo extra para você.'
+        : 'Disclosure: Affiliate link — if you register and process real merchant volume, I may earn a commission from NOWPayments fee profit at no extra cost to you.';
+  const spKicker = isZh ? '專屬全站贊助與廣告格（獨立招商中）' : isEs ? 'ESPACIO PATROCINADO EXCLUSIVO DEL SITIO' : isPt ? 'ESPAÇO PATROCINADO EXCLUSIVO DO SITE' : 'DEDICATED SITEWIDE SPONSOR & AD SLOT';
+  const spTitle = isZh ? '想讓全球 AI 開發者與加密用戶在每一頁看到你的產品？' : isEs ? 'Muestra tu herramienta Web3 / IA en cada página de AIMiracle' : isPt ? 'Exiba sua ferramenta Web3 / IA em todas as páginas da AIMiracle' : 'Put your Web3 / AI tool on every AIMiracle page & guide';
+  const spDesc = isZh ? '獨立專屬版位（不與其他網站混用廣告碼），支援 Base USDC 直接贊助或加密聯盟合作。' : isEs ? 'Espacio exclusivo por dominio (sin códigos compartidos entre sitios). Patrocinio directo en Base USDC o alianzas cripto.' : isPt ? 'Espaço exclusivo por domínio (sem códigos compartilhados entre sites). Patrocínio direto em Base USDC ou parcerias cripto.' : 'Dedicated per-site sponsor slot (never cross-domain shared). Direct Base USDC sponsorship or verified crypto affiliate partnerships.';
+  const spBtn = isZh ? '預約贊助版位 ($19 Base USDC) ↗' : isEs ? 'Reservar Espacio ($19 Base USDC) ↗' : isPt ? 'Reservar Espaço ($19 Base USDC) ↗' : 'Book Sponsor Slot ($19 Base USDC) ↗';
+  const ssBtn = isZh ? 'SideShift 跨鏈兌換（聯盟）↗' : isEs ? 'Intercambio SideShift (Afiliado) ↗' : isPt ? 'Troca SideShift (Afiliado) ↗' : 'SideShift Swap (Affiliate) ↗';
   return `
-  <section class="sitewide-ad-slot" aria-label="${isZh ? '贊助與合作夥伴專屬廣告位' : 'Dedicated Partner & Sponsor Slot'}" style="max-width:1160px;margin:24px auto 0;padding:0 20px;">
+  <section class="sitewide-ad-slot" aria-label="${ariaLabel}" style="max-width:1160px;margin:24px auto 0;padding:0 20px;">
     <div style="background:linear-gradient(135deg,#0f1526,#121a2f);border:1px solid rgba(56,189,248,.28);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:center;">
       <div>
         <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:#38bdf8;font-weight:700;margin-bottom:5px;">
-          ${isZh ? '合作夥伴與工具推薦 · 專屬廣告格' : 'PARTNER SPOTLIGHT · DEDICATED AD SLOT'}
+          ${kicker}
         </div>
         <div style="font-weight:700;font-size:0.98rem;color:#f8fafc;margin-bottom:4px;">
-          ${isZh ? '跨境數位商品／接案收加密貨幣：NOWPayments（300+ 幣種）' : 'Accept 300+ Cryptos for Eligible Cross-Border Creators: NOWPayments'}
+          ${headline}
         </div>
         <p style="margin:0 0 8px;font-size:0.82rem;color:#94a3b8;line-height:1.5;">
-          ${isZh
-            ? '免費註冊，免寫程式建立付款連結、發票、訂閱與 API，提領至個人錢包；官方標準費率單幣 1%、多幣轉換 1.5% 起（另計網路費）。依 2026/12/08 條款 §15 不向美／英／歐／阿聯酋／俄羅斯居民或公民提供服務，不承諾免實名。'
-            : 'Free signup with no-code payment links, invoices, subscriptions & REST API, withdrawing to your own wallet. Standard fees: 1% single-coin / 1.5%+ multi-coin (+ network fees). Per Dec 8, 2026 ToS §15, not available to US, UK, EU, UAE, or Russia residents/citizens.'}
+          ${bodyCopy}
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <a href="${NOWPAYMENTS_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:9px;background:#0284c7;color:#fff;font-size:0.8rem;font-weight:700;text-decoration:none;">
-            ${isZh ? '了解 NOWPayments（聯盟連結）↗' : 'Explore NOWPayments (Affiliate) ↗'}
+            ${ctaText}
           </a>
-          <a href="/guides/accept-crypto-cross-border-creators${isZh ? '?lang=zh' : ''}" style="font-size:0.8rem;color:#38bdf8;font-weight:600;">
-            ${isZh ? '完整費用與收款指南 →' : 'Read Full Comparison Guide →'}
+          <a href="${guideHref}" style="font-size:0.8rem;color:#38bdf8;font-weight:600;">
+            ${guideText}
           </a>
         </div>
         <div style="margin-top:6px;font-size:0.72rem;color:#64748b;">
-          ${isZh
-            ? '揭露：此為聯盟連結，透過此連結註冊，我可能獲得佣金，不影響你的費用。'
-            : 'Disclosure: Affiliate link — if you sign up through it, I may earn a commission at no extra cost to you.'}
+          ${disclosure}
         </div>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;background:#0a0e1a;border:1px solid rgba(251,191,36,.32);border-radius:12px;padding:14px 16px;min-height:110px;">
-        <div style="font-size:0.7rem;color:#fbbf24;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">${isZh ? '專屬全站贊助與廣告格（獨立招商中）' : 'DEDICATED SITEWIDE SPONSOR & AD SLOT'}</div>
-        <div style="font-size:0.86rem;font-weight:700;color:#f8fafc;">${isZh ? '想讓全球 AI 開發者與加密用戶在每一頁看到你的產品？' : 'Put your Web3 / AI tool on every AIMiracle page & guide'}</div>
-        <div style="font-size:0.78rem;color:#94a3b8;line-height:1.45;">${isZh ? '獨立專屬版位（不與其他網站混用廣告碼），支援 Base USDC 直接贊助或加密聯盟合作。' : 'Dedicated per-site sponsor slot (never cross-domain shared). Direct Base USDC sponsorship or verified crypto affiliate partnerships.'}</div>
+        <div style="font-size:0.7rem;color:#fbbf24;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">${spKicker}</div>
+        <div style="font-size:0.86rem;font-weight:700;color:#f8fafc;">${spTitle}</div>
+        <div style="font-size:0.78rem;color:#94a3b8;line-height:1.45;">${spDesc}</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <a href="https://coinetnet.lushha21.workers.dev/?sponsor=1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:8px;background:#ca8a04;color:#0b0f19;font-size:0.78rem;font-weight:700;text-decoration:none;">${isZh ? '預約贊助版位 ($19 Base USDC) ↗' : 'Book Sponsor Slot ($19 Base USDC) ↗'}</a>
-          <a href="${SIDESHIFT_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="font-size:0.78rem;color:#38bdf8;font-weight:600;">${isZh ? 'SideShift 跨鏈兌換（聯盟）↗' : 'SideShift Swap (Affiliate) ↗'}</a>
+          <a href="https://coinetnet.lushha21.workers.dev/?sponsor=1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:8px;background:#ca8a04;color:#0b0f19;font-size:0.78rem;font-weight:700;text-decoration:none;">${spBtn}</a>
+          <a href="${SIDESHIFT_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="font-size:0.78rem;color:#38bdf8;font-weight:600;">${ssBtn}</a>
         </div>
       </div>
     </div>
@@ -53,16 +82,16 @@ export const GUIDES = [
     updatedAt: '2026-12-28',
     category: 'payments',
     en: {
-      title: 'How Eligible Cross-Border Creators Accept Crypto (USDT, BTC, ETH) Without a Card Merchant Account',
-      desc: 'Honest 2027 guide comparing 0%-fee P2P Base/Solana USDC micro-grants on AIMiracle vs NOWPayments (300+ coins, 1% single-coin / 1.5%+ multi-coin + network fees; excludes US/UK/EU/UAE/RU per ToS §15).',
-      badge: 'CROSS-BORDER PAYMENTS · 2027 GUIDE',
-      summary: 'Choosing between a 0%-fee direct P2P wallet (like AIMiracle) and a 300+ coin crypto payment gateway (NOWPayments) for digital products, indie tools, freelancing, and subscriptions.',
+      title: 'How APAC, Canada, Australia & LATAM Creators Accept Crypto (USDT, BTC, ETH) Without a Card Merchant Account',
+      desc: 'Honest 2027 guide for eligible non-US/UK/EU/UAE/RU creators comparing 0%-fee P2P Base/Solana USDC micro-grants on AIMiracle vs NOWPayments (300+ coins, 1% single-coin / 1.5%+ multi-coin + network fees per Dec 8, 2026 ToS v1.7 §15.1).',
+      badge: 'APAC · CA · AU · LATAM PAYMENTS GUIDE · 2027',
+      summary: 'Choosing between a 0%-fee direct P2P wallet (like AIMiracle) and a 300+ coin crypto payment gateway (NOWPayments) for eligible creators outside US/UK/EU/UAE/RU.',
       sections: [
         {
           heading: '1. Direct P2P USDC vs. Multi-Coin Payment Gateway',
           paragraphs: [
             'If you run a transparent open-source wish or micro-grant campaign where donors already hold Base USDC, Solana USDC, or Stellar XLM, direct P2P checkouts like AIMiracle charge 0% platform cut and verify receipts straight against mainnet RPC.',
-            'However, once you sell digital downloads, game assets, SaaS tools, freelance invoices, or recurring subscriptions to global buyers paying in USDT (multi-chain), BTC, ETH, or altcoins, reconciling raw wallet addresses by hand quickly breaks down.'
+            'However, once you sell digital downloads, game assets, SaaS tools, freelance invoices, or recurring subscriptions across Asia-Pacific (Taiwan, Singapore, Malaysia, Philippines, India), Canada, Australia, or Latin America to buyers paying in multi-chain USDT, BTC, or ETH, reconciling raw wallet addresses by hand quickly breaks down.'
           ]
         },
         {
@@ -70,17 +99,17 @@ export const GUIDES = [
           paragraphs: [
             'NOWPayments is a crypto payment gateway offering free registration, no-code Payment Links, shareable Invoices, recurring Subscriptions, and a full REST API supporting 300+ cryptocurrencies with payouts to your own wallet.',
             'Official Standard Pricing: 1% for single-currency (same-coin) payments and 1.5%+ for multi-currency conversion, plus applicable blockchain network fees. No credit-card merchant account is required.',
-            'Regional Eligibility (Dec 8, 2026 ToS v1.7 §15): NOWPayments does NOT provide services to residents or citizens of the United States, United Kingdom, European Union, United Arab Emirates, or Russia (or other restricted jurisdictions). Always verify eligibility and verification requirements directly in NOWPayments official Terms before registering — we never promise "no-KYC" onboarding or guaranteed income.'
+            'Regional Eligibility (Dec 8, 2026 ToS v1.7 §15.1): NOWPayments does NOT provide services to residents or citizens of the United States, United Kingdom, European Union, United Arab Emirates, or Russia (or other restricted jurisdictions). Always verify eligibility and compliance requirements directly in NOWPayments official Terms before registering — we never promise "no-KYC" onboarding or guaranteed income.'
           ],
           ctaUrl: NOWPAYMENTS_AFFILIATE_URL,
           ctaLabel: 'Create Free NOWPayments Account (Affiliate Link) ↗',
-          disclosure: 'Disclosure: This is an affiliate link. If you sign up through it, I may earn a commission at no extra cost to you. AIMiracle is an independent platform, not an official NOWPayments site.'
+          disclosure: 'Disclosure: This is an affiliate link. If you sign up and process actual merchant transactions through it, I may earn a commission from NOWPayments fee profit (signups alone do not generate commissions) at no extra cost to you. AIMiracle is independent and not an official NOWPayments site.'
         },
         {
-          heading: '3. Practical Architecture Checklist for Indie Creators',
+          heading: '3. Practical Architecture Checklist for Eligible Indie Creators',
           paragraphs: [
             'Use AIMiracle (0% cut) when raising transparent community micro-grants for open-source work, GPUs, or social good in Base/Solana USDC or Stellar XLM.',
-            'Use a multi-coin gateway like NOWPayments (if you operate in an eligible non-US/UK/EU/UAE/RU jurisdiction) when selling commercial digital products, recurring memberships, or multi-currency client invoices.'
+            'Use a multi-coin gateway like NOWPayments (if you operate in an eligible APAC, Canada, Australia, or LATAM jurisdiction outside US/UK/EU/UAE/RU) when selling commercial digital products, recurring memberships, or multi-currency client invoices.'
           ]
         }
       ],
@@ -90,15 +119,101 @@ export const GUIDES = [
           a: 'Per NOWPayments official pricing, standard fees start at 1% for same-coin payments and 1.5%+ for multi-currency conversions, plus blockchain network fees.'
         },
         {
-          q: 'Which countries are restricted under NOWPayments Terms of Service §15?',
-          a: 'Under the Dec 8, 2026 Terms of Service v1.7 §15, NOWPayments does not provide services to residents or citizens of the US, UK, EU, UAE, or Russia. Always check official Terms for your jurisdiction.'
+          q: 'Which countries are restricted under NOWPayments Terms of Service v1.7 §15.1?',
+          a: 'Under the Dec 8, 2026 Terms of Service v1.7 §15.1, NOWPayments does not provide services to residents or citizens of the US, UK, EU, UAE, or Russia. Always verify eligibility in official Terms before onboarding.'
+        }
+      ]
+    },
+    es: {
+      title: 'Cómo Cobrar en Criptomonedas (USDT, BTC, ETH) desde Latinoamérica sin Pasarela de Tarjeta (2027)',
+      desc: 'Guía práctica para freelancers, creadores y desarrolladores en Latinoamérica (México, Argentina, Colombia, Chile, Perú) comparando cobros P2P con 0% comisión en AIMiracle vs NOWPayments (300+ criptos, 1% / 1.5%+ más red; TdS v1.7 §15.1).',
+      badge: 'GUÍA LATAM · COBROS CRIPTO SIN FRONTERAS · 2027',
+      summary: 'Cuándo usar cobros directos P2P sin comisión (AIMiracle) y cuándo elegir una pasarela multicripto como NOWPayments para vender productos digitales, SaaS o servicios freelance desde Latinoamérica.',
+      sections: [
+        {
+          heading: '1. Wallet Directa P2P (0% Comisión) vs. Pasarela Multicripto',
+          paragraphs: [
+            'Para micro-subvenciones de código abierto, hardware de IA o proyectos comunitarios donde tus patrocinadores ya usan Base USDC, Solana USDC o Stellar XLM, AIMiracle ofrece verificación directa on-chain con 0% de comisión y sin custodia.',
+            'Pero cuando vendes plantillas digitales, licencias de software, assets de videojuegos, suscripciones o servicios freelance internacionales a clientes que prefieren pagar en USDT (varias redes), BTC o ETH, conciliar pagos a mano se vuelve lento y propenso a errores.'
+          ]
+        },
+        {
+          heading: '2. NOWPayments: Tarifas Oficiales y Elegibilidad Regional (Verificado)',
+          paragraphs: [
+            'NOWPayments ofrece registro gratuito, enlaces de pago (Payment Links) sin programar, facturas para clientes (Invoices), suscripciones recurrentes y API REST con soporte para más de 300 criptomonedas y retiros hacia tu propia wallet.',
+            'Tarifas estándar oficiales: 1% en pagos de la misma moneda (single-currency) y desde 1.5% en pagos con conversión entre monedas (multi-currency), más las comisiones de red blockchain correspondientes. No exige cuenta mercantil de tarjeta.',
+            'Restricciones regionales (Términos de Servicio v1.7 §15.1 del 8 de dic. de 2026): NOWPayments NO presta servicios a residentes ni ciudadanos de Estados Unidos, Reino Unido, Unión Europea, Emiratos Árabes Unidos ni Rusia (ni otras jurisdicciones restringidas). Verifica siempre los términos vigentes aplicables a tu país antes de registrarte; nunca prometemos "sin KYC" ni ingresos garantizados.'
+          ],
+          ctaUrl: NOWPAYMENTS_AFFILIATE_URL,
+          ctaLabel: 'Crear Cuenta Gratis en NOWPayments (Enlace de Afiliado) ↗',
+          disclosure: 'Divulgación: Este es un enlace de afiliado. Si te registras y realizas cobros reales como comercio, puedo ganar una comisión sobre la ganancia de tarifa de NOWPayments (el simple registro no genera comisión), sin ningún costo extra para ti. AIMiracle es independiente y no es un sitio oficial de NOWPayments.'
+        },
+        {
+          heading: '3. Estrategia Práctica para Creadores e Indie Devs en LATAM',
+          paragraphs: [
+            'Usa AIMiracle (0% comisión) para recibir apoyo transparente de la comunidad en USDC/XLM con insignias en vivo para tu repositorio de GitHub.',
+            'Usa NOWPayments (si operas desde una jurisdicción elegible de Latinoamérica) para automatizar ventas comerciales, facturas en múltiples criptomonedas y cobros recurrentes.'
+          ]
+        }
+      ],
+      faqs: [
+        {
+          q: '¿Cuáles son las tarifas estándar de NOWPayments?',
+          a: 'Según la tabla oficial vigente, la tarifa estándar es del 1% para pagos en la misma criptomoneda y desde 1.5% cuando hay conversión entre monedas, más las comisiones de red blockchain.'
+        },
+        {
+          q: '¿Qué países están restringidos en NOWPayments según TdS v1.7 §15.1?',
+          a: 'Conforme a los Términos de Servicio v1.7 §15.1 (08/12/2026), no se prestan servicios a residentes o ciudadanos de EE. UU., Reino Unido, Unión Europea, Emiratos Árabes Unidos ni Rusia. Consulta siempre la elegibilidad de tu país en los términos oficiales.'
+        }
+      ]
+    },
+    pt: {
+      title: 'Como Receber Pagamentos em Criptomoedas (USDT, BTC, ETH) no Brasil e Exterior sem Maquininha (2027)',
+      desc: 'Guia transparente para criadores, freelancers e devs no Brasil comparando micro-patrocínios P2P com taxa 0% na AIMiracle vs NOWPayments (300+ moedas, 1% / 1,5%+ mais rede; TdS v1.7 §15.1).',
+      badge: 'GUIA BRASIL · PAGAMENTOS CRIPTO SEM FRONTEIRAS · 2027',
+      summary: 'Quando usar recebimento direto P2P sem taxa (AIMiracle) e quando adotar um gateway multi-moeda (NOWPayments) para vender produtos digitais, ferramentas indie, assinaturas e freelas internacionais.',
+      sections: [
+        {
+          heading: '1. Carteira Direta P2P (Taxa 0%) vs. Gateway Multi-Cripto',
+          paragraphs: [
+            'Para campanhas transparentes de código aberto, GPU/IA ou apoio comunitário em Base USDC, Solana USDC ou Stellar XLM, a AIMiracle verifica transações direto na blockchain com 0% de comissão e sem custódia.',
+            'Já para quem vende infoprodutos, plugins, jogos indie, assinaturas ou freelas internacionais para clientes que pagam em USDT (múltiplas redes), BTC ou ETH, conferir hashes manualmente não escala.'
+          ]
+        },
+        {
+          heading: '2. NOWPayments: Taxas Oficiais e Elegibilidade Regional (Verificado)',
+          paragraphs: [
+            'A NOWPayments oferece cadastro gratuito, links de pagamento sem código, faturas (Invoices), assinaturas recorrentes e API REST com suporte a mais de 300 criptomoedas e saque para sua própria carteira.',
+            'Taxas padrão oficiais: 1% para pagamentos na mesma moeda e a partir de 1,5% para conversão entre moedas diferentes, além das taxas de rede blockchain. Não exige conta bancária internacional de cartão.',
+            'Restrições regionais (Termos de Serviço v1.7 §15.1 de 08/12/2026): a NOWPayments NÃO atende residentes nem cidadãos dos Estados Unidos, Reino Unido, União Europeia, Emirados Árabes Unidos ou Rússia (e outras jurisdições restritas). Confirme sempre os termos oficiais aplicáveis ao seu país antes de cadastrar — não prometemos isenção de KYC nem ganhos garantidos.'
+          ],
+          ctaUrl: NOWPAYMENTS_AFFILIATE_URL,
+          ctaLabel: 'Criar Conta Grátis na NOWPayments (Link de Afiliado) ↗',
+          disclosure: 'Divulgação: Este é um link de afiliado. Se você se cadastrar e processar pagamentos reais como comerciante, posso receber uma comissão proveniente do lucro das taxas da NOWPayments (apenas se cadastrar não gera comissão), sem custo extra para você. A AIMiracle é independente e não é o site oficial da NOWPayments.'
+        },
+        {
+          heading: '3. Combinação Prática para Criadores e Devs no Brasil',
+          paragraphs: [
+            'Use a AIMiracle (0% de taxa) para arrecadar micro-apoios transparentes para projetos open-source com selo ao vivo no GitHub.',
+            'Use a NOWPayments (confirmando elegibilidade nos Termos oficiais) para automatizar vendas digitais, faturas em 300+ criptomoedas e planos recorrentes.'
+          ]
+        }
+      ],
+      faqs: [
+        {
+          q: 'Quais são as taxas padrão da NOWPayments?',
+          a: 'Pela tabela oficial vigente, as taxas padrão começam em 1% na mesma moeda e 1,5%+ quando há conversão entre moedas, mais as taxas de rede blockchain.'
+        },
+        {
+          q: 'Quais regiões são restritas segundo os Termos de Serviço v1.7 §15.1?',
+          a: 'Conforme os Termos v1.7 §15.1 (08/12/2026), residentes e cidadãos de EUA, Reino Unido, União Europeia, Emirados Árabes Unidos e Rússia não são elegíveis. Verifique sempre as regras vigentes para sua jurisdição.'
         }
       ]
     },
     zh: {
       title: '符合資格的跨境創作者如何收加密貨幣（USDT / BTC / ETH）完整指南（2027）',
-      desc: '實事求是比較 AIMiracle 0% 平台費鏈上 P2P 收款與 NOWPayments（300+ 幣種、單幣 1% / 多幣轉換 1.5% 起另計網路費；依 2026/12/08 條款 §15 不服務美英歐阿聯酋俄）。',
-      badge: '跨境收款與創作者實戰指南 · 2027',
+      desc: '實事求是比較 AIMiracle 0% 平台費鏈上 P2P 收款與 NOWPayments（300+ 幣種、單幣 1% / 多幣轉換 1.5% 起另計網路費；依 2026/12/08 條款 v1.7 §15.1 不服務美英歐阿聯酋俄）。',
+      badge: '跨境收款與創作者實戰指南 · 台灣／香港／新加坡／馬來西亞 · 2027',
       summary: '賣數位商品、接跨境案子、開發遊戲／工具或做訂閱制內容，何時該用 0% 手續費的直接鏈上 P2P（如 AIMiracle），何時該用多幣加密支付閘道（NOWPayments）？',
       sections: [
         {
@@ -113,17 +228,17 @@ export const GUIDES = [
           paragraphs: [
             'NOWPayments 註冊免費，不需綁傳統信用卡收單，免寫程式即可建立付款連結（Payment Link）、發票（Invoice）、訂閱收款，也提供開發者 API，支援 300+ 種加密貨幣並可提領至個人錢包。',
             '官方標準費率：單幣收款 1% 起、多幣自動轉換 1.5% 起，另計區塊鏈網路費。',
-            '重要地區與條款提醒（2026/12/08 條款 v1.7 §15）：NOWPayments 不向美國、英國、歐盟、阿聯酋與俄羅斯之居民或公民提供服務；實際開通與實名合規門檻請依官方最新條款為準，本站不承諾免實名，亦不保證任何商業收益。'
+            '重要地區與條款提醒（2026/12/08 條款 v1.7 §15.1）：NOWPayments 不向美國、英國、歐盟、阿聯酋與俄羅斯之居民或公民提供服務；實際開通與實名合規門檻請依官方最新條款為準，本站不承諾免實名，亦不保證任何商業收益。'
           ],
           ctaUrl: NOWPAYMENTS_AFFILIATE_URL,
           ctaLabel: '免費註冊 NOWPayments（聯盟連結）↗',
-          disclosure: '揭露：此為聯盟連結，透過此連結註冊，我可能獲得佣金，不影響你的費用。本站並非 NOWPayments 官方。'
+          disclosure: '揭露：此為聯盟連結，透過此連結註冊並產生實際商家收款手續費時，我可能從平台利潤獲得佣金（僅註冊不等於有佣金），不影響你的費用。本站並非 NOWPayments 官方。'
         },
         {
           heading: '三、實務搭配建議',
           paragraphs: [
             '開源計畫、硬體算力募資與社群微額打賞：直接在 AIMiracle 建立免費許願頁，享 0% 平台費與即時鏈上驗帳徽章。',
-            '商業數位商品與多幣發票收款：若您位於非受限地區且具服務資格，可搭配 NOWPayments 承接 300+ 幣種結帳與訂閱。'
+            '商業數位商品與多幣發票收款：若您位於台灣、香港、新加坡、馬來西亞或其他符合官方條款之非受限地區，可搭配 NOWPayments 承接 300+ 幣種結帳與訂閱。'
           ]
         }
       ],
@@ -134,7 +249,7 @@ export const GUIDES = [
         },
         {
           q: '哪些地區無法使用 NOWPayments？',
-          a: '依 2026/12/08 服務條款 v1.7 §15，不向美國、英國、歐盟、阿聯酋與俄羅斯的居民或公民提供服務，請於註冊前自行確認符合當地法規與官方條款。'
+          a: '依 2026/12/08 服務條款 v1.7 §15.1，不向美國、英國、歐盟、阿聯酋與俄羅斯的居民或公民提供服務，請於註冊前自行確認符合當地法規與官方條款。'
         }
       ]
     }

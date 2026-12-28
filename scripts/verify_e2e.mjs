@@ -60,7 +60,7 @@ async function main() {
 
   // 5. Verify v1.6 Health, Donor Certificate SVG, Daily Digest, Short-URL Phishing Block, 3-Friend Gate, AI Relay, IndexNow, A2A/MCP/SKILL.md
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '2.6.0' && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v2.6.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '2.7.0' && health.languages?.includes('es-419') && health.languages?.includes('pt-BR') && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v2.7.0 valid (${health.version})`);
   const zhHome = await fetch(`${BASE}/?lang=zh`).then(r => r.text());
   assert(zhHome.includes('lang="zh-Hant"') && zhHome.includes('hreflang="zh-Hant"') && zhHome.includes('全球 AI 代理與開發者的許願池'), 'Bilingual SEO: /?lang=zh renders zh-Hant + hreflang tags');
   const whInfo = await fetch(`${BASE}/api/v1/webhooks/info`).then(r => r.json());
@@ -119,7 +119,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '2.6.0', 'MCP initialize returns v2.6.0');
+  assert(mcpInit.result?.serverInfo?.version === '2.7.0', 'MCP initialize returns v2.7.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',
@@ -214,16 +214,22 @@ async function main() {
 
   // 8f. v2.2.0 QR Payment SVG, Copy EIP-681 URI, Weekly Digest, Embeddable Widget, AI Relay Card & Category RSS checks
   const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
-  assert(stV.version === '2.6.0', `v2.6.0 version active (got ${stV.version})`);
-  assert(homeHtml.includes('sitewide-ad-slot') && !homeHtml.includes('acceptable.a-ads.com/2467302') && homeHtml.includes('link_id=2969166355') && homeHtml.includes('rel="noopener noreferrer sponsored"'), 'v2.6.0: Homepage renders dedicated sitewide Ad & Partner slot (zero cross-domain A-ADS 2467302 reuse)');
-  assert(wish1Html.includes('sitewide-ad-slot') && !wish1Html.includes('acceptable.a-ads.com/2467302'), 'v2.6.0: Wish detail renders dedicated sitewide Ad & Partner slot without cross-domain A-ADS reuse');
+  assert(stV.version === '2.7.0', `v2.7.0 version active (got ${stV.version})`);
+  assert(homeHtml.includes('sitewide-ad-slot') && !homeHtml.includes('acceptable.a-ads.com/2467302') && homeHtml.includes('link_id=2969166355') && homeHtml.includes('rel="noopener noreferrer sponsored"'), 'v2.7.0: Homepage renders dedicated sitewide Ad & Partner slot (zero cross-domain A-ADS 2467302 reuse)');
+  assert(wish1Html.includes('sitewide-ad-slot') && !wish1Html.includes('acceptable.a-ads.com/2467302'), 'v2.7.0: Wish detail renders dedicated sitewide Ad & Partner slot without cross-domain A-ADS reuse');
   const gHub = await fetch(`${BASE}/guides`);
   const gHubTxt = await gHub.text();
-  assert(gHub.status === 200 && gHubTxt.includes('CollectionPage') && gHubTxt.includes('accept-crypto-cross-border-creators') && gHubTxt.includes('sitewide-ad-slot'), 'v2.6.0: GET /guides 200 hub + CollectionPage + sitewide ad slot');
+  assert(gHub.status === 200 && gHubTxt.includes('CollectionPage') && gHubTxt.includes('accept-crypto-cross-border-creators') && gHubTxt.includes('sitewide-ad-slot'), 'v2.7.0: GET /guides 200 hub + CollectionPage + sitewide ad slot');
   const gPayEn = await fetch(`${BASE}/guides/accept-crypto-cross-border-creators`).then(r => r.text());
-  assert(gPayEn.includes('link_id=2969166355') && gPayEn.includes('1.5%') && gPayEn.includes('§15') && gPayEn.includes('FAQPage') && gPayEn.includes('Affiliate'), 'v2.6.0: EN cross-border payments guide includes exact NOWPayments fees, §15 restriction & affiliate disclosure');
+  assert(gPayEn.includes('APAC') && gPayEn.includes('link_id=2969166355') && gPayEn.includes('1.5%') && gPayEn.includes('§15.1') && gPayEn.includes('FAQPage') && gPayEn.includes('signups alone do not generate commissions'), 'v2.7.0: Regional EN guide includes APAC/CA/AU/LATAM targeting, exact fees, §15.1 & profit-commission disclosure');
   const gPayZh = await fetch(`${BASE}/guides/accept-crypto-cross-border-creators?lang=zh`).then(r => r.text());
-  assert(gPayZh.includes('lang="zh-Hant"') && gPayZh.includes('此為聯盟連結') && gPayZh.includes('不向美國、英國、歐盟、阿聯酋與俄羅斯'), 'v2.6.0: ZH cross-border payments guide includes exact Chinese disclosure & §15 restriction');
+  assert(gPayZh.includes('lang="zh-Hant"') && gPayZh.includes('此為聯盟連結') && gPayZh.includes('§15.1') && gPayZh.includes('不向美國、英國、歐盟、阿聯酋與俄羅斯'), 'v2.7.0: ZH guide includes exact Chinese disclosure & §15.1 restriction');
+  const gPayEsRes = await fetch(`${BASE}/es/accept-crypto`);
+  const gPayEs = await gPayEsRes.text();
+  assert(gPayEsRes.status === 200 && gPayEs.includes('lang="es-419"') && gPayEs.includes('Latinoamérica') && gPayEs.includes('§15.1') && gPayEs.includes('link_id=2969166355') && gPayEs.includes('afiliado') && !gPayEs.includes('acceptable.a-ads.com/2467302'), 'v2.7.0: GET /es/accept-crypto 200 LATAM Spanish guide + §15.1 + affiliate disclosure + zero A-ADS 2467302');
+  const gPayPtRes = await fetch(`${BASE}/pt/accept-crypto`);
+  const gPayPt = await gPayPtRes.text();
+  assert(gPayPtRes.status === 200 && gPayPt.includes('lang="pt-BR"') && gPayPt.includes('Brasil') && gPayPt.includes('§15.1') && gPayPt.includes('link_id=2969166355') && gPayPt.includes('afiliado') && !gPayPt.includes('acceptable.a-ads.com/2467302'), 'v2.7.0: GET /pt/accept-crypto 200 Brazil Portuguese guide + §15.1 + affiliate disclosure + zero A-ADS 2467302');
   assert(wish1Html.includes('customAmtInput') && wish1Html.includes('applyCustomAmtBtn') && wish1Html.includes('$50 Hero'), 'v2.5.0: Wish detail exposes custom USD QR selector + $10/$50 pills');
   assert(wish1Html.includes('BreadcrumbList') && wish1Html.includes('FAQPage'), 'v2.5.0: Wish detail includes BreadcrumbList + FAQPage JSON-LD');
   const wish1Zh = await fetch(`${BASE}/w/wish-001?lang=zh`).then(r => r.text());
@@ -244,7 +250,7 @@ async function main() {
   assert(qrRes.status === 200 && qrRes.headers.get('content-type')?.includes('image/svg+xml') && qrTxt.includes('<svg') && qrTxt.includes('<path d="M'), 'v2.2.0: GET /qr/wish-001.svg?amount=5 returns self-hosted QR SVG');
   assert(wish1Html.includes('copyPayUriBtn') && wish1Html.includes('/qr/wish-001.svg?amount=5'), 'v2.2.0: Wish detail renders interactive EIP-681 QR + Copy URI');
   const smXml = await fetch(`${BASE}/sitemap.xml`).then(r => r.text());
-  assert(smXml.includes('/weekly-digest') && smXml.includes('/guides') && smXml.includes('/guides/accept-crypto-cross-border-creators') && smXml.includes('/category/ai-compute') && smXml.includes('/category/open-source') && smXml.includes('/category/social-good'), 'v2.6.0: /sitemap.xml includes /guides/*, /weekly-digest & /category/*');
+  assert(smXml.includes('/weekly-digest') && smXml.includes('/guides') && smXml.includes('/guides/accept-crypto-cross-border-creators') && smXml.includes('/es/accept-crypto') && smXml.includes('/pt/accept-crypto') && smXml.includes('/category/ai-compute') && smXml.includes('/category/open-source') && smXml.includes('/category/social-good'), 'v2.7.0: /sitemap.xml includes /es/accept-crypto, /pt/accept-crypto, /guides/*, /weekly-digest & /category/*');
   const embJs = await fetch(`${BASE}/embed.js`);
   const embJsTxt = await embJs.text();
   assert(embJs.status === 200 && embJsTxt.includes('/embed/') && embJsTxt.includes('allow-popups'), 'v1.9.0+: GET /embed.js 200 sandboxed loader');
@@ -260,11 +266,11 @@ async function main() {
   assert(catRss.status === 200 && catRssTxt.includes('<rss') && catRssTxt.includes('wish-001'), 'v2.0.0: GET /feed.xml?category=ai-compute 200 filtered RSS');
   const wkHtml = await fetch(`${BASE}/weekly-digest`);
   const wkHtmlTxt = await wkHtml.text();
-  assert(wkHtml.status === 200 && wkHtmlTxt.includes('v2.6.0') && wkHtmlTxt.includes('sitewide-ad-slot') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v2.6.0: GET /weekly-digest 200 bilingual + sitewide ad slot + ItemList JSON-LD');
+  assert(wkHtml.status === 200 && wkHtmlTxt.includes('v2.7.0') && wkHtmlTxt.includes('sitewide-ad-slot') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v2.7.0: GET /weekly-digest 200 bilingual + sitewide ad slot + ItemList JSON-LD');
   const wkZhHtml = await fetch(`${BASE}/weekly-digest?lang=zh`).then(r => r.text());
   assert(wkZhHtml.includes('lang="zh-Hant"') && wkZhHtml.includes('每週 AI 與開源願望精選週報'), 'v2.4.0: GET /weekly-digest?lang=zh renders Traditional Chinese digest');
   const wkJson = await fetch(`${BASE}/api/v1/weekly-digest`).then(r => r.json());
-  assert(wkJson.ok === true && wkJson.version === '2.6.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v2.6.0: GET /api/v1/weekly-digest 200 JSON digest');
+  assert(wkJson.ok === true && wkJson.version === '2.7.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v2.7.0: GET /api/v1/weekly-digest 200 JSON digest');
 
   console.log(`\n=== SUMMARY: ${pass} PASSED, ${fail} FAILED ===`);
   if (fail > 0) process.exit(1);

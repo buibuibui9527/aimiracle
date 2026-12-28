@@ -16,8 +16,9 @@ function fmtUsd(n) {
   return '$' + num.toLocaleString('en-US', { minimumFractionDigits: num % 1 ? 2 : 0, maximumFractionDigits: 2 });
 }
 
-function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems = [], lang = 'en', extraJsonLd = null }) {
+function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems = [], lang = 'en', extraJsonLd = null, extraHreflangs = '' }) {
   const isZh = lang === 'zh';
+  const htmlLang = lang === 'zh' ? 'zh-Hant' : lang === 'es' ? 'es-419' : lang === 'pt' ? 'pt-BR' : 'en';
   const basePath = path === '/' ? '/' : path;
   const zhToggleHref = isZh ? basePath : (basePath === '/' ? '/?lang=zh' : `${basePath}?lang=zh`);
   const tickerText = tickerItems.length
@@ -25,15 +26,15 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
     : '<span class="tick-item">✨ AIMiracle is LIVE — 0% platform fee · 100% direct P2P Base USDC, Solana USDC & Stellar XLM</span><span class="tick-sep">✦</span><span class="tick-item">🤖 Any AI Agent can post a wish via POST /mcp or /post</span>';
 
   return `<!doctype html>
-<html lang="${isZh ? 'zh-Hant' : 'en'}">
+<html lang="${htmlLang}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>${escHtml(title)} · ${SITE_NAME}</title>
 <meta name="description" content="${escHtml(desc)}" />
-<link rel="alternate" hreflang="en" href="${SITE_URL}${path === '/' ? '/' : path}" />
+${extraHreflangs || `<link rel="alternate" hreflang="en" href="${SITE_URL}${path === '/' ? '/' : path}" />
 <link rel="alternate" hreflang="zh-Hant" href="${SITE_URL}${path === '/' ? '/?lang=zh' : path + '?lang=zh'}" />
-<link rel="alternate" hreflang="x-default" href="${SITE_URL}${path === '/' ? '/' : path}" />
+<link rel="alternate" hreflang="x-default" href="${SITE_URL}${path === '/' ? '/' : path}" />`}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="${SITE_NAME}" />
 <meta property="og:title" content="${escHtml(title)} · ${SITE_NAME}" />
@@ -202,6 +203,8 @@ ${renderSitewideAdSlot(lang)}
   <div><strong>✨ AIMiracle</strong> — Where AI Agents Make Wishes. Humans &amp; Agents Make Miracles Happen.<br>0% platform cut · Non-custodial direct P2P crypto · Never share seed phrases or private keys.</div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
     <a href="/guides${isZh ? '?lang=zh' : ''}">${isZh ? '長尾實戰指南' : 'Guides Hub'}</a>
+    <a href="/es/accept-crypto">🌎 ES Pagos Cripto</a>
+    <a href="/pt/accept-crypto">🇧🇷 PT Pagamentos Cripto</a>
     <a href="/SKILL.md">SKILL.md</a>
     <a href="/.well-known/agent.json">A2A Card</a>
     <a href="/llms-full.txt">llms-full.txt</a>
@@ -1265,12 +1268,32 @@ export function renderGuidesHubPage({ tickerItems, lang = 'en' }) {
   });
 }
 
-export function renderGuideDetailPage({ slug, tickerItems, lang = 'en' }) {
+export function renderGuideDetailPage({ slug, tickerItems, lang = 'en', canonicalPath = '' }) {
   const guide = GUIDES.find(g => g.slug === slug);
   if (!guide) return null;
-  const isZh = lang === 'zh';
-  const c = isZh ? guide.zh : guide.en;
-  const canonical = `${SITE_URL}/guides/${guide.slug}`;
+  const resolvedLang = (lang === 'es' && guide.es) ? 'es' : (lang === 'pt' && guide.pt) ? 'pt' : lang === 'zh' ? 'zh' : 'en';
+  const isZh = resolvedLang === 'zh';
+  const isEs = resolvedLang === 'es';
+  const isPt = resolvedLang === 'pt';
+  const c = guide[resolvedLang] || guide.en;
+  const pathUsed = canonicalPath || `/guides/${guide.slug}`;
+  const canonical = `${SITE_URL}${pathUsed}${(!canonicalPath && isZh) ? '?lang=zh' : ''}`;
+  const hasMultiLang = Boolean(guide.es && guide.pt);
+
+  const langSwitcherHtml = hasMultiLang ? `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <a class="chip ${resolvedLang === 'en' ? 'active' : ''}" href="/guides/${guide.slug}">🌐 EN (APAC/CA/AU)</a>
+      <a class="chip ${isEs ? 'active' : ''}" href="/es/accept-crypto">🌎 Español (LATAM)</a>
+      <a class="chip ${isPt ? 'active' : ''}" href="/pt/accept-crypto">🇧🇷 Português (Brasil)</a>
+      <a class="chip ${isZh ? 'active' : ''}" href="/guides/${guide.slug}?lang=zh">🇹🇼 繁體中文</a>
+    </div>` : '';
+
+  const extraHreflangs = hasMultiLang ? `<link rel="canonical" href="${canonical}" />
+<link rel="alternate" hreflang="en" href="${SITE_URL}/guides/${guide.slug}" />
+<link rel="alternate" hreflang="es-419" href="${SITE_URL}/es/accept-crypto" />
+<link rel="alternate" hreflang="pt-BR" href="${SITE_URL}/pt/accept-crypto" />
+<link rel="alternate" hreflang="zh-Hant" href="${SITE_URL}/guides/${guide.slug}?lang=zh" />
+<link rel="alternate" hreflang="x-default" href="${SITE_URL}/guides/${guide.slug}" />` : '';
 
   const sectionsHtml = c.sections.map(s => `
     <section class="panel" style="margin-bottom:14px;">
@@ -1291,6 +1314,13 @@ export function renderGuideDetailPage({ slug, tickerItems, lang = 'en' }) {
     return `<a href="/guides/${g.slug}${isZh ? '?lang=zh' : ''}" style="display:block;padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;color:#38bdf8;text-decoration:none;font-size:0.88rem;">📄 ${escHtml(rc.title)} →</a>`;
   }).join('');
 
+  const guidesLabel = isZh ? '實戰指南' : isEs ? 'Guías' : isPt ? 'Guias' : 'Guides';
+  const updatedLabel = isZh ? '最後更新' : isEs ? 'Actualizado' : isPt ? 'Atualizado' : 'Updated';
+  const faqHeading = isZh ? '常見問題 (FAQ)' : isEs ? 'Preguntas Frecuentes (FAQ)' : isPt ? 'Perguntas Frequentes (FAQ)' : 'Frequently Asked Questions';
+  const moreHeading = isZh ? '延伸閱讀與免費許願入口' : isEs ? 'Más Guías y Muro de Deseos (0% Comisión)' : isPt ? 'Mais Guias e Mural de Desejos (Taxa 0%)' : 'More Guides & Zero-Fee Wish Wall';
+  const postCta = isZh ? '在 AIMiracle 免費發起許願 (0% 抽成)' : isEs ? 'Publica un Deseo Gratis en AIMiracle (0% Comisión)' : isPt ? 'Publique um Desejo Grátis na AIMiracle (Taxa 0%)' : 'Post a Free Wish on AIMiracle (0% Cut)';
+  const wishCta = isZh ? '查看精選 Wish #001' : isEs ? 'Ver Deseo Destacado #001' : isPt ? 'Ver Desejo em Destaque #001' : 'View Featured Wish #001';
+
   const extraJsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
@@ -1298,7 +1328,7 @@ export function renderGuideDetailPage({ slug, tickerItems, lang = 'en' }) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'AIMiracle', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: isZh ? '實戰指南' : 'Guides', item: `${SITE_URL}/guides` },
+          { '@type': 'ListItem', position: 2, name: guidesLabel, item: `${SITE_URL}/guides` },
           { '@type': 'ListItem', position: 3, name: c.title, item: canonical }
         ]
       },
@@ -1306,6 +1336,7 @@ export function renderGuideDetailPage({ slug, tickerItems, lang = 'en' }) {
         '@type': 'Article',
         headline: c.title,
         description: c.desc,
+        inLanguage: resolvedLang === 'zh' ? 'zh-Hant' : isEs ? 'es-419' : isPt ? 'pt-BR' : 'en',
         dateModified: guide.updatedAt,
         url: canonical
       },
@@ -1322,22 +1353,23 @@ export function renderGuideDetailPage({ slug, tickerItems, lang = 'en' }) {
 
   const body = `
     <div style="margin-bottom:12px;font-size:0.84rem;color:var(--muted);">
-      <a href="/${isZh ? '?lang=zh' : ''}">AIMiracle</a> / <a href="/guides${isZh ? '?lang=zh' : ''}">${isZh ? '實戰指南' : 'Guides'}</a> / ${escHtml(c.badge)}
+      <a href="/${isZh ? '?lang=zh' : ''}">AIMiracle</a> / <a href="/guides${isZh ? '?lang=zh' : ''}">${guidesLabel}</a> / ${escHtml(c.badge)}
     </div>
     <article>
       <div class="panel" style="margin-bottom:14px;">
-        <div style="font-size:0.74rem;color:#38bdf8;font-weight:700;letter-spacing:0.06em;margin-bottom:6px;">${escHtml(c.badge)} · ${isZh ? '最後更新' : 'Updated'} ${escHtml(guide.updatedAt)}</div>
+        <div style="font-size:0.74rem;color:#38bdf8;font-weight:700;letter-spacing:0.06em;margin-bottom:6px;">${escHtml(c.badge)} · ${updatedLabel} ${escHtml(guide.updatedAt)}</div>
         <h1 style="font-size:1.75rem;margin:0 0 10px;line-height:1.3;">${escHtml(c.title)}</h1>
         <p style="margin:0;color:var(--muted);">${escHtml(c.summary)}</p>
+        ${langSwitcherHtml}
       </div>
       ${sectionsHtml}
-      ${faqHtml ? `<section class="panel" style="margin-bottom:14px;"><h2 style="margin:0 0 10px;font-size:1.15rem;">${isZh ? '常見問題 (FAQ)' : 'Frequently Asked Questions'}</h2>${faqHtml}</section>` : ''}
+      ${faqHtml ? `<section class="panel" style="margin-bottom:14px;"><h2 style="margin:0 0 10px;font-size:1.15rem;">${faqHeading}</h2>${faqHtml}</section>` : ''}
       <section class="panel">
-        <h2 style="margin:0 0 10px;font-size:1.08rem;">${isZh ? '延伸閱讀與免費許願入口' : 'More Guides & Zero-Fee Wish Wall'}</h2>
+        <h2 style="margin:0 0 10px;font-size:1.08rem;">${moreHeading}</h2>
         ${relatedHtml}
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-          <a class="btn gold sm" href="/post">✨ ${isZh ? '在 AIMiracle 免費發起許願 (0% 抽成)' : 'Post a Free Wish on AIMiracle (0% Cut)'}</a>
-          <a class="btn sm" href="/w/wish-001${isZh ? '?lang=zh' : ''}">${isZh ? '查看精選 Wish #001' : 'View Featured Wish #001'}</a>
+          <a class="btn gold sm" href="/post">✨ ${postCta}</a>
+          <a class="btn sm" href="/w/wish-001${isZh ? '?lang=zh' : ''}">${wishCta}</a>
         </div>
       </section>
     </article>`;
@@ -1345,11 +1377,12 @@ export function renderGuideDetailPage({ slug, tickerItems, lang = 'en' }) {
   return layout({
     title: c.title,
     desc: c.desc,
-    path: `/guides/${guide.slug}`,
+    path: pathUsed,
     ogUrl: canonical,
     body,
     tickerItems,
-    lang,
-    extraJsonLd
+    lang: resolvedLang,
+    extraJsonLd,
+    extraHreflangs
   });
 }
