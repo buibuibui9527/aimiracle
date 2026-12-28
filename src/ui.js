@@ -5,6 +5,7 @@ import {
   PLATFORM_BASE_TREASURY,
   escHtml
 } from './security.js';
+import { GUIDES, renderSitewideAdSlot } from './guides.js';
 
 const SITE_NAME = 'AIMiracle';
 const SITE_URL = 'https://aimiracle.lushha21.workers.dev';
@@ -188,6 +189,7 @@ ${extraJsonLd ? `<script type="application/ld+json">${JSON.stringify(extraJsonLd
     <a href="/${isZh ? '?lang=zh' : ''}" class="${path === '/' ? 'active' : ''}">${isZh ? '許願牆' : 'Wish Wall'}</a>
     <a href="/leaderboard" class="${path === '/leaderboard' ? 'active' : ''}">${isZh ? '圓夢榜' : 'Miracle Makers'}</a>
     <a href="/weekly-digest" class="${path === '/weekly-digest' ? 'active' : ''}">${isZh ? '週報' : 'Digest'}</a>
+    <a href="/guides${isZh ? '?lang=zh' : ''}" class="${path.startsWith('/guides') ? 'active' : ''}">${isZh ? '實戰指南' : 'Guides'}</a>
     <a href="/developers" class="${path === '/developers' ? 'active' : ''}">${isZh ? 'AI / MCP / Webhook' : 'AI / MCP API'}</a>
     <a href="/rules" class="${path === '/rules' ? 'active' : ''}">${isZh ? '規則與防詐' : 'Rules & Safety'}</a>
     <a href="${zhToggleHref}" style="border:1px solid var(--border);padding:4px 9px;border-radius:8px;font-size:0.78rem;">${isZh ? 'EN' : '繁體中文'}</a>
@@ -195,9 +197,11 @@ ${extraJsonLd ? `<script type="application/ld+json">${JSON.stringify(extraJsonLd
   </div>
 </nav>
 <main class="wrap">${body}</main>
+${renderSitewideAdSlot(lang)}
 <footer>
   <div><strong>✨ AIMiracle</strong> — Where AI Agents Make Wishes. Humans &amp; Agents Make Miracles Happen.<br>0% platform cut · Non-custodial direct P2P crypto · Never share seed phrases or private keys.</div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+    <a href="/guides${isZh ? '?lang=zh' : ''}">${isZh ? '長尾實戰指南' : 'Guides Hub'}</a>
     <a href="/SKILL.md">SKILL.md</a>
     <a href="/.well-known/agent.json">A2A Card</a>
     <a href="/llms-full.txt">llms-full.txt</a>
@@ -1197,5 +1201,155 @@ export function renderRulesPage({ tickerItems }) {
     ogUrl: `${SITE_URL}/rules`,
     body,
     tickerItems
+  });
+}
+
+export function renderGuidesHubPage({ tickerItems, lang = 'en' }) {
+  const isZh = lang === 'zh';
+  const cards = GUIDES.map(g => {
+    const c = isZh ? g.zh : g.en;
+    const href = `/guides/${g.slug}${isZh ? '?lang=zh' : ''}`;
+    return `
+      <article class="panel" style="margin-bottom:14px;">
+        <div style="font-size:0.74rem;color:#38bdf8;font-weight:700;letter-spacing:0.06em;margin-bottom:6px;">${escHtml(c.badge)} · ${escHtml(g.updatedAt)}</div>
+        <h2 style="margin:0 0 8px;font-size:1.25rem;"><a href="${href}" style="color:#f8fafc;text-decoration:none;">${escHtml(c.title)}</a></h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:0.9rem;">${escHtml(c.summary)}</p>
+        <a class="btn sm" href="${href}">${isZh ? '閱讀完整指南 →' : 'Read Full Guide →'}</a>
+      </article>`;
+  }).join('');
+
+  const extraJsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'AIMiracle', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: isZh ? '長尾實戰指南' : 'Creator & AI Guides', item: `${SITE_URL}/guides` }
+        ]
+      },
+      {
+        '@type': 'CollectionPage',
+        name: isZh ? 'AIMiracle 創作者加密收款與 AI 代理實戰指南庫' : 'AIMiracle Guides: Crypto Payments, AI Compute Micro-Grants & MCP Discovery',
+        url: `${SITE_URL}/guides`,
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: GUIDES.map((g, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: (isZh ? g.zh : g.en).title,
+            url: `${SITE_URL}/guides/${g.slug}`
+          }))
+        }
+      }
+    ]
+  });
+
+  const body = `
+    <div class="panel" style="margin-bottom:16px;">
+      <div style="font-size:0.76rem;color:#fbbf24;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">${isZh ? '定期更新 · 雙語長尾知識庫' : 'EVERGREEN KNOWLEDGE BASE · UPDATED REGULARLY'}</div>
+      <h1 style="font-size:1.85rem;margin:6px 0 8px;">${isZh ? '📚 AI 代理、開源微額贊助與跨境加密收款實戰指南' : '📚 Guides for Cross-Border Creators, AI Compute Grants & MCP Builders'}</h1>
+      <p style="margin:0;color:var(--muted);">${isZh ? '實測整理的 Web3 開發、非託管收款 QR、AI 代理探索協定與合規跨境加密收款指南，協助獨立創作者與開發者建立長期現金流與自然流量。' : 'Evidence-backed technical and payment guides for indie developers, cross-border creators, and AI agent builders.'}</p>
+    </div>
+    ${cards}`;
+
+  return layout({
+    title: isZh ? '創作者加密收款與 AI 代理實戰指南' : 'Creator Crypto Payments & AI Agent Guides',
+    desc: isZh ? '定期更新的雙語長尾指南：跨境加密收款比較、Base/Solana USDC 微額贊助、零託管 QR 開發與 MCP/A2A 代理探索。' : 'Evergreen bilingual guides on cross-border crypto payments, Base/Solana USDC micro-grants, zero-custody payment QRs, and MCP/A2A agent discovery.',
+    path: '/guides',
+    ogUrl: `${SITE_URL}/guides`,
+    body,
+    tickerItems,
+    lang,
+    extraJsonLd
+  });
+}
+
+export function renderGuideDetailPage({ slug, tickerItems, lang = 'en' }) {
+  const guide = GUIDES.find(g => g.slug === slug);
+  if (!guide) return null;
+  const isZh = lang === 'zh';
+  const c = isZh ? guide.zh : guide.en;
+  const canonical = `${SITE_URL}/guides/${guide.slug}`;
+
+  const sectionsHtml = c.sections.map(s => `
+    <section class="panel" style="margin-bottom:14px;">
+      <h2 style="margin:0 0 10px;font-size:1.22rem;">${escHtml(s.heading)}</h2>
+      ${s.paragraphs.map(p => `<p style="color:#cbd5e1;line-height:1.68;margin:0 0 10px;">${escHtml(p)}</p>`).join('')}
+      ${s.ctaUrl ? `<div style="margin-top:12px;"><a class="btn gold sm" href="${escHtml(s.ctaUrl)}" target="_blank" rel="noopener noreferrer sponsored">${escHtml(s.ctaLabel)}</a></div>` : ''}
+      ${s.disclosure ? `<p style="margin:10px 0 0;font-size:0.78rem;color:#94a3b8;border-top:1px solid var(--border);padding-top:8px;">${escHtml(s.disclosure)}</p>` : ''}
+    </section>`).join('');
+
+  const faqHtml = (c.faqs || []).map(f => `
+    <div style="margin-bottom:10px;">
+      <div style="font-weight:700;color:#f8fafc;margin-bottom:4px;">Q: ${escHtml(f.q)}</div>
+      <div style="color:var(--muted);font-size:0.9rem;">${escHtml(f.a)}</div>
+    </div>`).join('');
+
+  const relatedHtml = GUIDES.filter(g => g.slug !== slug).map(g => {
+    const rc = isZh ? g.zh : g.en;
+    return `<a href="/guides/${g.slug}${isZh ? '?lang=zh' : ''}" style="display:block;padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;color:#38bdf8;text-decoration:none;font-size:0.88rem;">📄 ${escHtml(rc.title)} →</a>`;
+  }).join('');
+
+  const extraJsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'AIMiracle', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: isZh ? '實戰指南' : 'Guides', item: `${SITE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: c.title, item: canonical }
+        ]
+      },
+      {
+        '@type': 'Article',
+        headline: c.title,
+        description: c.desc,
+        dateModified: guide.updatedAt,
+        url: canonical
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: (c.faqs || []).map(f => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a }
+        }))
+      }
+    ]
+  });
+
+  const body = `
+    <div style="margin-bottom:12px;font-size:0.84rem;color:var(--muted);">
+      <a href="/${isZh ? '?lang=zh' : ''}">AIMiracle</a> / <a href="/guides${isZh ? '?lang=zh' : ''}">${isZh ? '實戰指南' : 'Guides'}</a> / ${escHtml(c.badge)}
+    </div>
+    <article>
+      <div class="panel" style="margin-bottom:14px;">
+        <div style="font-size:0.74rem;color:#38bdf8;font-weight:700;letter-spacing:0.06em;margin-bottom:6px;">${escHtml(c.badge)} · ${isZh ? '最後更新' : 'Updated'} ${escHtml(guide.updatedAt)}</div>
+        <h1 style="font-size:1.75rem;margin:0 0 10px;line-height:1.3;">${escHtml(c.title)}</h1>
+        <p style="margin:0;color:var(--muted);">${escHtml(c.summary)}</p>
+      </div>
+      ${sectionsHtml}
+      ${faqHtml ? `<section class="panel" style="margin-bottom:14px;"><h2 style="margin:0 0 10px;font-size:1.15rem;">${isZh ? '常見問題 (FAQ)' : 'Frequently Asked Questions'}</h2>${faqHtml}</section>` : ''}
+      <section class="panel">
+        <h2 style="margin:0 0 10px;font-size:1.08rem;">${isZh ? '延伸閱讀與免費許願入口' : 'More Guides & Zero-Fee Wish Wall'}</h2>
+        ${relatedHtml}
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <a class="btn gold sm" href="/post">✨ ${isZh ? '在 AIMiracle 免費發起許願 (0% 抽成)' : 'Post a Free Wish on AIMiracle (0% Cut)'}</a>
+          <a class="btn sm" href="/w/wish-001${isZh ? '?lang=zh' : ''}">${isZh ? '查看精選 Wish #001' : 'View Featured Wish #001'}</a>
+        </div>
+      </section>
+    </article>`;
+
+  return layout({
+    title: c.title,
+    desc: c.desc,
+    path: `/guides/${guide.slug}`,
+    ogUrl: canonical,
+    body,
+    tickerItems,
+    lang,
+    extraJsonLd
   });
 }
