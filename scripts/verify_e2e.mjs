@@ -215,8 +215,8 @@ async function main() {
   // 8f. v2.2.0 QR Payment SVG, Copy EIP-681 URI, Weekly Digest, Embeddable Widget, AI Relay Card & Category RSS checks
   const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
   assert(stV.version === '2.6.0', `v2.6.0 version active (got ${stV.version})`);
-  assert(homeHtml.includes('sitewide-ad-slot') && homeHtml.includes('acceptable.a-ads.com/2467302') && homeHtml.includes('link_id=2969166355') && homeHtml.includes('rel="noopener noreferrer sponsored"'), 'v2.6.0: Homepage renders dedicated sitewide Ad & Partner slot');
-  assert(wish1Html.includes('sitewide-ad-slot') && wish1Html.includes('acceptable.a-ads.com/2467302'), 'v2.6.0: Wish detail renders dedicated sitewide Ad & Partner slot');
+  assert(homeHtml.includes('sitewide-ad-slot') && !homeHtml.includes('acceptable.a-ads.com/2467302') && homeHtml.includes('link_id=2969166355') && homeHtml.includes('rel="noopener noreferrer sponsored"'), 'v2.6.0: Homepage renders dedicated sitewide Ad & Partner slot (zero cross-domain A-ADS 2467302 reuse)');
+  assert(wish1Html.includes('sitewide-ad-slot') && !wish1Html.includes('acceptable.a-ads.com/2467302'), 'v2.6.0: Wish detail renders dedicated sitewide Ad & Partner slot without cross-domain A-ADS reuse');
   const gHub = await fetch(`${BASE}/guides`);
   const gHubTxt = await gHub.text();
   assert(gHub.status === 200 && gHubTxt.includes('CollectionPage') && gHubTxt.includes('accept-crypto-cross-border-creators') && gHubTxt.includes('sitewide-ad-slot'), 'v2.6.0: GET /guides 200 hub + CollectionPage + sitewide ad slot');

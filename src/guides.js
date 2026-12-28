@@ -1,7 +1,7 @@
 import { escHtml } from './security.js';
 
 export const NOWPAYMENTS_AFFILIATE_URL = 'https://account.nowpayments.io/create-account?link_id=2969166355';
-export const AADS_UNIT_ID = '2467302';
+export const SIDESHIFT_AFFILIATE_URL = 'https://sideshift.ai/a/pAkgyUNP55';
 
 export function renderSitewideAdSlot(lang = 'en') {
   const isZh = lang === 'zh';
@@ -34,11 +34,13 @@ export function renderSitewideAdSlot(lang = 'en') {
             : 'Disclosure: Affiliate link — if you sign up through it, I may earn a commission at no extra cost to you.'}
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#0a0e1a;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:10px;min-height:110px;">
-        <div style="font-size:0.7rem;color:#64748b;letter-spacing:0.06em;text-transform:uppercase;">${isZh ? '加密友善廣告位（可投放／合作）' : 'CRYPTO-NATIVE AD SLOT'}</div>
-        <iframe data-aa="${AADS_UNIT_ID}" src="https://acceptable.a-ads.com/${AADS_UNIT_ID}?size=Adaptive" title="A-ADS Crypto Ad Unit ${AADS_UNIT_ID}" style="border:0;padding:0;width:100%;max-width:468px;min-height:60px;overflow:hidden;background:transparent;" loading="lazy"></iframe>
-        <div style="font-size:0.72rem;color:#94a3b8;">
-          <a href="https://coinetnet.lushha21.workers.dev/?sponsor=1" target="_blank" rel="noopener" style="color:#fbbf24;">${isZh ? '直接投放 $19 Base USDC 贊助位 ↗' : 'Book Direct $19 Base USDC Sponsor Slot ↗'}</a>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;background:#0a0e1a;border:1px solid rgba(251,191,36,.32);border-radius:12px;padding:14px 16px;min-height:110px;">
+        <div style="font-size:0.7rem;color:#fbbf24;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">${isZh ? '專屬全站贊助與廣告格（獨立招商中）' : 'DEDICATED SITEWIDE SPONSOR & AD SLOT'}</div>
+        <div style="font-size:0.86rem;font-weight:700;color:#f8fafc;">${isZh ? '想讓全球 AI 開發者與加密用戶在每一頁看到你的產品？' : 'Put your Web3 / AI tool on every AIMiracle page & guide'}</div>
+        <div style="font-size:0.78rem;color:#94a3b8;line-height:1.45;">${isZh ? '獨立專屬版位（不與其他網站混用廣告碼），支援 Base USDC 直接贊助或加密聯盟合作。' : 'Dedicated per-site sponsor slot (never cross-domain shared). Direct Base USDC sponsorship or verified crypto affiliate partnerships.'}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <a href="https://coinetnet.lushha21.workers.dev/?sponsor=1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:8px;background:#ca8a04;color:#0b0f19;font-size:0.78rem;font-weight:700;text-decoration:none;">${isZh ? '預約贊助版位 ($19 Base USDC) ↗' : 'Book Sponsor Slot ($19 Base USDC) ↗'}</a>
+          <a href="${SIDESHIFT_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="font-size:0.78rem;color:#38bdf8;font-weight:600;">${isZh ? 'SideShift 跨鏈兌換（聯盟）↗' : 'SideShift Swap (Affiliate) ↗'}</a>
         </div>
       </div>
     </div>
