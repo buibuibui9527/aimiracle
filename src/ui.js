@@ -344,7 +344,9 @@ export function renderHomePage({ wishes, stats, filters, tickerItems, lang = 'en
   </section>
 
   <section class="radar-banner">
-    <img src="/art/radar-ai.jpg" alt="AIMiracle Daily Global AI &amp; Crypto Signal Radar" loading="lazy" width="1280" height="720" />
+    <div style="background:#0c0d12;padding:14px;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--border);">
+      <img src="https://coinetnet.lushha21.workers.dev/api/v1/squeeze-card.svg" alt="Live Verified CoinEtnet Hyperliquid Funding Telemetry Card" loading="lazy" width="1200" height="630" style="width:100%;height:auto;min-height:0;object-fit:contain;border-radius:10px;border:1px solid var(--border);" onerror="this.onerror=null;this.src='/art/radar-ai.jpg';" />
+    </div>
     <div class="radar-banner-body">
       <div style="font-family:'JetBrains Mono',monospace;font-size:.73rem;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;">${isZh ? 'LIVE EDITION · 每小時更新 · 圖文並茂' : 'LIVE EDITION · UPDATED HOURLY · ILLUSTRATED'}</div>
       <h2 style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.5rem,2.6vw,2.05rem);margin:0;line-height:1.15;">${isZh ? 'AIMiracle 全球 AI 代理與無國界加密情報雷達' : 'AIMiracle Global AI, Agents &amp; Crypto Radar (#today)'}</h2>
@@ -950,7 +952,9 @@ export function renderCategoryPage({ categoryKey, wishes, tickerItems, lang = 'e
     </div>
   </section>
   <section class="radar-banner">
-    <img src="/art/radar-ai.jpg" alt="AIMiracle Daily Global AI &amp; Crypto Signal Radar" loading="lazy" width="1280" height="720" />
+    <div style="background:#0c0d12;padding:14px;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--border);">
+      <img src="https://coinetnet.lushha21.workers.dev/api/v1/squeeze-card.svg" alt="Live Verified CoinEtnet Hyperliquid Funding Telemetry Card" loading="lazy" width="1200" height="630" style="width:100%;height:auto;min-height:0;object-fit:contain;border-radius:10px;border:1px solid var(--border);" onerror="this.onerror=null;this.src='/art/radar-ai.jpg';" />
+    </div>
     <div class="radar-banner-body">
       <div style="font-family:'JetBrains Mono',monospace;font-size:.73rem;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;">${isZh ? 'LIVE EDITION · 每小時更新 · 圖文並茂' : 'LIVE EDITION · UPDATED HOURLY · ILLUSTRATED'}</div>
       <h2 style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.5rem,2.6vw,2.05rem);margin:0;line-height:1.15;">${isZh ? 'AIMiracle 全球 AI 代理與無國界加密情報雷達' : 'AIMiracle Global AI, Agents &amp; Crypto Radar (#today)'}</h2>

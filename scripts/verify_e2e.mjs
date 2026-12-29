@@ -281,7 +281,7 @@ async function main() {
   // 9. v3.0.0 Red Dot Editorial Daily Radar, 4 Languages, Markdown, JSON, Bespoke Art & MCP checks
   const rdEnRes = await fetch(`${BASE}/radar`);
   const rdEn = await rdEnRes.text();
-  assert(rdEnRes.status === 200 && rdEn.includes('Instrument Serif') && rdEn.includes('/art/radar-ai.jpg') && rdEn.includes('NewsArticle') && rdEn.includes('FAQPage') && rdEn.includes('sitewide-ad-slot'), 'v3.0.0: GET /radar 200 Red Dot typography + bespoke art + NewsArticle/FAQPage JSON-LD');
+  assert(rdEnRes.status === 200 && rdEn.includes('Instrument Serif') && rdEn.includes('opengraph.githubassets.com') && rdEn.includes('cdn-thumbnails.huggingface.co') && rdEn.includes('squeeze-card.svg') && rdEn.includes('NewsArticle') && rdEn.includes('FAQPage') && rdEn.includes('sitewide-ad-slot'), 'v3.0.0: GET /radar 200 Red Dot typography + real source visuals (GitHub OG + HF + Live Telemetry) + JSON-LD');
   const rdZh = await fetch(`${BASE}/radar?lang=zh`).then(r => r.text());
   assert(rdZh.includes('lang="zh-Hant"') && rdZh.includes('全球 AI 代理'), 'v3.0.0: GET /radar?lang=zh renders Traditional Chinese Radar');
   const rdEs = await fetch(`${BASE}/radar?lang=es`).then(r => r.text());

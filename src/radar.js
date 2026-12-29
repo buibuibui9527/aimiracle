@@ -44,6 +44,8 @@ export async function fetchLiveRadarSnapshot(wishes = []) {
   const repos = (ghRes.status === 'fulfilled' && Array.isArray(ghRes.value?.items) ? ghRes.value.items : []).slice(0, 6).map(r => ({
     name: r.full_name,
     url: r.html_url,
+    ogImage: `https://opengraph.githubassets.com/1/${r.full_name}`,
+    avatarUrl: r.owner?.avatar_url || '',
     stars: Number(r.stargazers_count || 0),
     language: r.language || 'Multi',
     description: String(r.description || 'Open-source AI & agent tooling repository.').slice(0, 180),
@@ -53,6 +55,7 @@ export async function fetchLiveRadarSnapshot(wishes = []) {
   const models = (hfRes.status === 'fulfilled' && Array.isArray(hfRes.value) ? hfRes.value : []).slice(0, 6).map(m => ({
     id: m.id,
     url: `https://huggingface.co/${m.id}`,
+    thumbUrl: `https://cdn-thumbnails.huggingface.co/social-thumbnails/models/${m.id}.png`,
     downloads: Number(m.downloads || 0),
     likes: Number(m.likes || 0),
     tag: m.pipeline_tag || 'model'
@@ -100,8 +103,10 @@ export async function fetchLiveRadarSnapshot(wishes = []) {
       index: '01',
       grade: 'S',
       status: 'BREAKOUT',
-      art: '/art/radar-ai.jpg',
-      artAlt: 'Architectural obsidian glass prism refracting champagne gold radar telemetry rays',
+      art: topRepo ? topRepo.ogImage : '/art/radar-ai.jpg',
+      fallbackArt: '/art/radar-ai.jpg',
+      mediaFit: topRepo ? 'contain' : 'cover',
+      artAlt: topRepo ? `Official GitHub repository preview card for ${topRepo.name}` : 'AIMiracle Global AI Signal Radar',
       metricBadge: topRepo ? `${topRepo.name} · ★${fmtCompact(topRepo.stars)}` : 'MCP + A2A Live',
       title: {
         en: topRepo ? `Open-Source AI Agents Surge: ${topRepo.name} Hits ★${fmtCompact(topRepo.stars)} in <14 Days` : 'Autonomous AI Agent & MCP Infrastructure Breaks Out Across GitHub',
@@ -141,8 +146,10 @@ export async function fetchLiveRadarSnapshot(wishes = []) {
       index: '02',
       grade: 'S',
       status: 'RISING',
-      art: '/art/radar-oss.jpg',
-      artAlt: 'Minimalist dark basalt monoliths and translucent quartz layers with warm gold light seams',
+      art: topModel ? topModel.thumbUrl : '/art/radar-oss.jpg',
+      fallbackArt: '/art/radar-oss.jpg',
+      mediaFit: topModel ? 'contain' : 'cover',
+      artAlt: topModel ? `Official Hugging Face model card thumbnail for ${topModel.id}` : 'Open-source AI model weights radar',
       metricBadge: topModel ? `${topModel.id} · ♥${fmtCompact(topModel.likes)}` : 'Hugging Face Live',
       title: {
         en: topModel ? `Open Weights Momentum: ${topModel.id} Leads Hugging Face Trending (${fmtCompact(topModel.likes)} Likes)` : 'Open-Weight Multimodal & Compact Speech Models Dominate Hugging Face',
@@ -182,8 +189,10 @@ export async function fetchLiveRadarSnapshot(wishes = []) {
       index: '03',
       grade: 'A',
       status: 'LIVE',
-      art: '/art/radar-crypto.jpg',
-      artAlt: 'Sculpted matte obsidian sphere encircled by hairline brushed champagne-gold orbital rings',
+      art: 'https://coinetnet.lushha21.workers.dev/api/v1/squeeze-card.svg',
+      fallbackArt: '/art/radar-crypto.jpg',
+      mediaFit: 'contain',
+      artAlt: 'Live CoinEtnet Hyperliquid 233-market perpetual funding squeeze telemetry card',
       metricBadge: cryptoRegime ? `${cryptoRegime.markets} Perps · ${cryptoRegime.regime}` : '0% Fee P2P USDC',
       title: {
         en: cryptoRegime ? `Borderless Crypto & Perp Regime: ${cryptoRegime.markets} Markets (${cryptoRegime.regime}) + 0%-Fee P2P Creator Rails` : 'Borderless 0%-Fee Crypto Rails Replace 5%–7% Cross-Border Wire Friction',
@@ -487,10 +496,10 @@ export function renderRadarPage({ snap, lang = 'en', layoutFn, tickerItems = [] 
       const shareText = encodeURIComponent(`${pick(h.title)} — AIMiracle Radar #${issueStr}`);
       return `
       <article class="rd-feature" id="${escHtml(h.id)}">
-        <div class="rd-media">
-          <img src="${escHtml(h.art)}" alt="${escHtml(h.artAlt)}" loading="lazy" width="1280" height="720" />
+        <div class="rd-media ${h.mediaFit === 'contain' ? 'rd-media-real' : ''}">
+          <img src="${escHtml(h.art)}" alt="${escHtml(h.artAlt)}" loading="lazy" width="1200" height="630" onerror="this.onerror=null;this.src='${escHtml(h.fallbackArt || '/art/radar-ai.jpg')}';" />
           <div class="rd-media-cap">
-            <span class="rd-mono">${escHtml(h.index)} / ${escHtml(h.status)}</span>
+            <span class="rd-mono">${escHtml(h.index)} / ${escHtml(h.status)} · LIVE SOURCE</span>
             <span class="rd-metric-pill">${escHtml(h.metricBadge)}</span>
           </div>
         </div>
@@ -521,14 +530,15 @@ export function renderRadarPage({ snap, lang = 'en', layoutFn, tickerItems = [] 
   const repoCards = snap.repos
     .map(
       (r, i) => `
-      <a class="rd-mini-card" href="${escHtml(r.url)}" target="_blank" rel="noopener">
+      <a class="rd-mini-card rd-repo-card" href="${escHtml(r.url)}" target="_blank" rel="noopener">
+        <div class="rd-thumb-wrap"><img src="${escHtml(r.ogImage)}" alt="${escHtml(r.name)} GitHub repository preview" loading="lazy" width="1200" height="600" onerror="this.parentElement.style.display='none'" /></div>
         <div class="rd-mini-top">
-          <span class="rd-mono">0${i + 1} · ${escHtml(r.language)}</span>
+          <span class="rd-mono" style="display:inline-flex;align-items:center;gap:6px;">${r.avatarUrl ? `<img src="${escHtml(r.avatarUrl)}" alt="" width="16" height="16" style="border-radius:999px;vertical-align:middle;" loading="lazy" />` : ''}0${i + 1} · ${escHtml(r.language)}</span>
           <span class="rd-star">★ ${fmtCompact(r.stars)}</span>
         </div>
         <h4>${escHtml(r.name)}</h4>
         <p>${escHtml(r.description)}</p>
-        <span class="rd-mono rd-dim">Created ${escHtml(r.createdAt)}</span>
+        <span class="rd-mono rd-dim">GitHub Live · Created ${escHtml(r.createdAt)}</span>
       </a>`
     )
     .join('');
@@ -536,11 +546,11 @@ export function renderRadarPage({ snap, lang = 'en', layoutFn, tickerItems = [] 
   const modelCards = snap.models
     .map(
       (m, i) => `
-      <a class="rd-row-card" href="${escHtml(m.url)}" target="_blank" rel="noopener">
-        <span class="rd-mono rd-idx">0${i + 1}</span>
+      <a class="rd-row-card rd-model-card" href="${escHtml(m.url)}" target="_blank" rel="noopener">
+        <img class="rd-model-thumb" src="${escHtml(m.thumbUrl)}" alt="${escHtml(m.id)} Hugging Face card" loading="lazy" width="120" height="63" onerror="this.style.display='none'" />
         <div class="rd-row-main">
-          <strong>${escHtml(m.id)}</strong>
-          <span class="rd-tag">${escHtml(m.tag)}</span>
+          <strong><span class="rd-mono rd-idx" style="margin-right:6px;">0${i + 1}</span>${escHtml(m.id)}</strong>
+          <span class="rd-tag">${escHtml(m.tag)} · Hugging Face Verified</span>
         </div>
         <div class="rd-row-metrics rd-mono">
           <span>♥ ${fmtCompact(m.likes)}</span>
@@ -605,8 +615,13 @@ export function renderRadarPage({ snap, lang = 'en', layoutFn, tickerItems = [] 
     .rd-mono { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.75rem; font-variant-numeric:tabular-nums; }
     .rd-dim { color:var(--muted); }
     .rd-feature { display:grid; grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr); gap:24px; background:var(--card); border:1px solid var(--border); border-radius:18px; overflow:hidden; margin-bottom:20px; }
-    .rd-media { position:relative; min-height:260px; background:#09090b; display:flex; flex-direction:column; }
+    .rd-media { position:relative; min-height:260px; background:#0d0e12; display:flex; flex-direction:column; justify-content:center; }
     .rd-media img { width:100%; height:100%; object-fit:cover; display:block; flex:1; }
+    .rd-media-real { padding:16px 16px 56px; background:linear-gradient(160deg,#121318,#09090b); }
+    .rd-media-real img { object-fit:contain; border-radius:10px; border:1px solid var(--border); background:#0b0c10; max-height:310px; }
+    .rd-thumb-wrap { border-radius:10px; overflow:hidden; border:1px solid var(--border); background:#0b0c10; aspect-ratio:2/1; margin-bottom:4px; }
+    .rd-thumb-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+    .rd-model-thumb { width:92px; height:48px; object-fit:cover; border-radius:8px; border:1px solid var(--border); background:#0b0c10; flex-shrink:0; }
     .rd-media-cap { position:absolute; inset:auto 12px 12px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; border-radius:10px; background:rgba(9,9,11,.82); backdrop-filter:blur(10px); border:1px solid rgba(212,175,106,.24); color:var(--text); }
     .rd-metric-pill { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.73rem; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:65%; }
     .rd-body { padding:24px 26px 22px 4px; display:flex; flex-direction:column; gap:14px; min-width:0; }
