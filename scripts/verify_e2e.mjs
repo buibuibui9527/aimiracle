@@ -89,7 +89,7 @@ async function main() {
   }).then(r => r.json());
   assert(a2aCall.result?.kind === 'task' && a2aCall.result?.status?.state === 'completed' && a2aCall.result?.status?.message?.parts?.[0]?.text?.includes('wish-001'), 'AI Protocol: Live Google A2A POST /a2a message/send returns completed Task');
   const mcard = await fetch(`${BASE}/.well-known/mcp/server-card.json`).then(r => r.json());
-  assert(mcard.tools?.length === 7 && mcard.transport?.endpoint?.endsWith('/mcp'), 'AI Discovery: MCP /.well-known/mcp/server-card.json valid (7 tools)');
+  assert(mcard.tools?.length === 8 && mcard.transport?.endpoint?.endsWith('/mcp'), 'AI Discovery: MCP /.well-known/mcp/server-card.json valid (8 tools)');
   const skillTxt = await fetch(`${BASE}/SKILL.md`).then(r => r.text());
   assert(skillTxt.includes('name: aimiracle') && skillTxt.includes('/mcp'), 'AI Discovery: Universal /SKILL.md valid');
   assert(homeHtml.includes('Wake Up Your AI Agent'), 'Viral AI UX: 1-Click Wake Up Your AI Agent prompt box rendered');
@@ -270,7 +270,7 @@ async function main() {
   const catRss = await fetch(`${BASE}/feed.xml?category=ai-compute`);
   const catRssTxt = await catRss.text();
   assert(catRss.status === 200 && catRssTxt.includes('<rss') && catRssTxt.includes('wish-001'), 'v2.0.0: GET /feed.xml?category=ai-compute 200 filtered RSS');
-  const wkHtml = await fetch(`${BASE}/weekly-digest`);
+  const wkHtml = await fetch(`${BASE}/weekly-digest?bust=${Date.now()}`);
   const wkHtmlTxt = await wkHtml.text();
   assert(wkHtml.status === 200 && wkHtmlTxt.includes('v3.0.0') && wkHtmlTxt.includes('sitewide-ad-slot') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v3.0.0: GET /weekly-digest 200 bilingual + sitewide ad slot + ItemList JSON-LD');
   const wkZhHtml = await fetch(`${BASE}/weekly-digest?lang=zh`).then(r => r.text());
