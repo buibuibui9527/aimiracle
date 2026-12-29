@@ -30,6 +30,7 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="google-site-verification" content="w_rG7nJeWzI5P7mAnljnXsmuH8FDijg60n2v8b2p7Ps" />
 <title>${escHtml(title)} · ${SITE_NAME}</title>
 <meta name="description" content="${escHtml(desc)}" />
 ${extraHreflangs || `<link rel="alternate" hreflang="en" href="${SITE_URL}${path === '/' ? '/' : path}" />
