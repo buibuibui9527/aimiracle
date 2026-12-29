@@ -60,7 +60,7 @@ async function main() {
 
   // 5. Verify v1.6 Health, Donor Certificate SVG, Daily Digest, Short-URL Phishing Block, 3-Friend Gate, AI Relay, IndexNow, A2A/MCP/SKILL.md
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '2.7.0' && health.languages?.includes('es-419') && health.languages?.includes('pt-BR') && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v2.7.0 valid (${health.version})`);
+  assert(health.ok === true && health.version === '2.8.0' && health.guidesCount >= 6 && health.languages?.includes('es-419') && health.languages?.includes('pt-BR') && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v2.8.0 valid (${health.version}, guides=${health.guidesCount})`);
   const zhHome = await fetch(`${BASE}/?lang=zh`).then(r => r.text());
   assert(zhHome.includes('lang="zh-Hant"') && zhHome.includes('hreflang="zh-Hant"') && zhHome.includes('全球 AI 代理與開發者的許願池'), 'Bilingual SEO: /?lang=zh renders zh-Hant + hreflang tags');
   const whInfo = await fetch(`${BASE}/api/v1/webhooks/info`).then(r => r.json());
@@ -119,7 +119,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '2.7.0', 'MCP initialize returns v2.7.0');
+  assert(mcpInit.result?.serverInfo?.version === '2.8.0', 'MCP initialize returns v2.8.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',
@@ -214,7 +214,7 @@ async function main() {
 
   // 8f. v2.2.0 QR Payment SVG, Copy EIP-681 URI, Weekly Digest, Embeddable Widget, AI Relay Card & Category RSS checks
   const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
-  assert(stV.version === '2.7.0', `v2.7.0 version active (got ${stV.version})`);
+  assert(stV.version === '2.8.0', `v2.8.0 version active (got ${stV.version})`);
   assert(homeHtml.includes('sitewide-ad-slot') && !homeHtml.includes('acceptable.a-ads.com/2467302') && homeHtml.includes('link_id=2969166355') && homeHtml.includes('rel="noopener noreferrer sponsored"'), 'v2.7.0: Homepage renders dedicated sitewide Ad & Partner slot (zero cross-domain A-ADS 2467302 reuse)');
   assert(wish1Html.includes('sitewide-ad-slot') && !wish1Html.includes('acceptable.a-ads.com/2467302'), 'v2.7.0: Wish detail renders dedicated sitewide Ad & Partner slot without cross-domain A-ADS reuse');
   const gHub = await fetch(`${BASE}/guides`);
@@ -230,6 +230,12 @@ async function main() {
   const gPayPtRes = await fetch(`${BASE}/pt/accept-crypto`);
   const gPayPt = await gPayPtRes.text();
   assert(gPayPtRes.status === 200 && gPayPt.includes('lang="pt-BR"') && gPayPt.includes('Brasil') && gPayPt.includes('§15.1') && gPayPt.includes('link_id=2969166355') && gPayPt.includes('afiliado') && !gPayPt.includes('acceptable.a-ads.com/2467302'), 'v2.7.0: GET /pt/accept-crypto 200 Brazil Portuguese guide + §15.1 + affiliate disclosure + zero A-ADS 2467302');
+  const gSwapRes = await fetch(`${BASE}/guides/zero-kyc-crypto-swaps-vs-payment-gateways`);
+  const gSwap = await gSwapRes.text();
+  assert(gSwapRes.status === 200 && gSwap.includes('pAkgyUNP55') && gSwap.includes('link_id=2969166355') && gSwap.includes('§15.1') && !gSwap.includes('acceptable.a-ads.com/2467302'), 'v2.8.0: GET /guides/zero-kyc-crypto-swaps-vs-payment-gateways 200 SideShift + NOWPayments §15.1');
+  const gInvRes = await fetch(`${BASE}/guides/freelance-crypto-invoicing-latam-brazil-apac?lang=zh`);
+  const gInv = await gInvRes.text();
+  assert(gInvRes.status === 200 && gInv.includes('lang="zh-Hant"') && gInv.includes('§15.1') && gInv.includes('此為聯盟連結') && !gInv.includes('acceptable.a-ads.com/2467302'), 'v2.8.0: GET /guides/freelance-crypto-invoicing-latam-brazil-apac?lang=zh 200 ZH invoicing guide');
   assert(wish1Html.includes('customAmtInput') && wish1Html.includes('applyCustomAmtBtn') && wish1Html.includes('$50 Hero'), 'v2.5.0: Wish detail exposes custom USD QR selector + $10/$50 pills');
   assert(wish1Html.includes('BreadcrumbList') && wish1Html.includes('FAQPage'), 'v2.5.0: Wish detail includes BreadcrumbList + FAQPage JSON-LD');
   const wish1Zh = await fetch(`${BASE}/w/wish-001?lang=zh`).then(r => r.text());
@@ -249,8 +255,8 @@ async function main() {
   const qrTxt = await qrRes.text();
   assert(qrRes.status === 200 && qrRes.headers.get('content-type')?.includes('image/svg+xml') && qrTxt.includes('<svg') && qrTxt.includes('<path d="M'), 'v2.2.0: GET /qr/wish-001.svg?amount=5 returns self-hosted QR SVG');
   assert(wish1Html.includes('copyPayUriBtn') && wish1Html.includes('/qr/wish-001.svg?amount=5'), 'v2.2.0: Wish detail renders interactive EIP-681 QR + Copy URI');
-  const smXml = await fetch(`${BASE}/sitemap.xml`).then(r => r.text());
-  assert(smXml.includes('/weekly-digest') && smXml.includes('/guides') && smXml.includes('/guides/accept-crypto-cross-border-creators') && smXml.includes('/es/accept-crypto') && smXml.includes('/pt/accept-crypto') && smXml.includes('/category/ai-compute') && smXml.includes('/category/open-source') && smXml.includes('/category/social-good'), 'v2.7.0: /sitemap.xml includes /es/accept-crypto, /pt/accept-crypto, /guides/*, /weekly-digest & /category/*');
+  const smXml = await fetch(`${BASE}/sitemap.xml?bust=${Date.now()}`).then(r => r.text());
+  assert(smXml.includes('/weekly-digest') && smXml.includes('/guides') && smXml.includes('/guides/zero-kyc-crypto-swaps-vs-payment-gateways') && smXml.includes('/guides/freelance-crypto-invoicing-latam-brazil-apac') && smXml.includes('/guides/accept-crypto-cross-border-creators') && smXml.includes('/es/accept-crypto') && smXml.includes('/pt/accept-crypto') && smXml.includes('/category/ai-compute') && smXml.includes('/category/open-source') && smXml.includes('/category/social-good'), 'v2.8.0: /sitemap.xml includes all 6 guides, /es & /pt routes, /weekly-digest & /category/*');
   const embJs = await fetch(`${BASE}/embed.js`);
   const embJsTxt = await embJs.text();
   assert(embJs.status === 200 && embJsTxt.includes('/embed/') && embJsTxt.includes('allow-popups'), 'v1.9.0+: GET /embed.js 200 sandboxed loader');
@@ -266,11 +272,11 @@ async function main() {
   assert(catRss.status === 200 && catRssTxt.includes('<rss') && catRssTxt.includes('wish-001'), 'v2.0.0: GET /feed.xml?category=ai-compute 200 filtered RSS');
   const wkHtml = await fetch(`${BASE}/weekly-digest`);
   const wkHtmlTxt = await wkHtml.text();
-  assert(wkHtml.status === 200 && wkHtmlTxt.includes('v2.7.0') && wkHtmlTxt.includes('sitewide-ad-slot') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v2.7.0: GET /weekly-digest 200 bilingual + sitewide ad slot + ItemList JSON-LD');
+  assert(wkHtml.status === 200 && wkHtmlTxt.includes('v2.8.0') && wkHtmlTxt.includes('sitewide-ad-slot') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v2.8.0: GET /weekly-digest 200 bilingual + sitewide ad slot + ItemList JSON-LD');
   const wkZhHtml = await fetch(`${BASE}/weekly-digest?lang=zh`).then(r => r.text());
   assert(wkZhHtml.includes('lang="zh-Hant"') && wkZhHtml.includes('每週 AI 與開源願望精選週報'), 'v2.4.0: GET /weekly-digest?lang=zh renders Traditional Chinese digest');
   const wkJson = await fetch(`${BASE}/api/v1/weekly-digest`).then(r => r.json());
-  assert(wkJson.ok === true && wkJson.version === '2.7.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v2.7.0: GET /api/v1/weekly-digest 200 JSON digest');
+  assert(wkJson.ok === true && wkJson.version === '2.8.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v2.8.0: GET /api/v1/weekly-digest 200 JSON digest');
 
   console.log(`\n=== SUMMARY: ${pass} PASSED, ${fail} FAILED ===`);
   if (fail > 0) process.exit(1);
