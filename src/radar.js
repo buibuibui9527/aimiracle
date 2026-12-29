@@ -597,7 +597,7 @@ export function renderRadarPage({ snap, lang = 'en', layoutFn, tickerItems = [] 
     .rd-kpi-k { font-size:.78rem; color:var(--muted); margin-top:4px; }
     .rd-util { display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.76rem; color:var(--muted); border-top:1px solid var(--border); padding-top:14px; }
     .rd-util a { color:var(--gold); }
-    .rd-subnav { position:sticky; top:10px; z-index:20; display:flex; gap:8px; overflow-x:auto; padding:10px 14px; border-radius:999px; background:rgba(12,12,15,.88); backdrop-filter:blur(14px); border:1px solid var(--border); scrollbar-width:none; }
+    .rd-subnav { position:sticky; top:10px; z-index:20; display:flex; flex-wrap:nowrap; justify-content:flex-start; gap:8px; overflow-x:auto; padding:9px 14px; border-radius:999px; background:rgba(12,12,15,.92); backdrop-filter:blur(14px); border:1px solid var(--border); scrollbar-width:none; margin:0; max-width:none; }
     .rd-subnav a { white-space:nowrap; font-size:.82rem; font-weight:600; color:var(--muted); padding:5px 12px; border-radius:999px; transition:.15s; }
     .rd-subnav a:hover { color:var(--text); background:rgba(212,175,106,.12); text-decoration:none; }
     .rd-sec-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:18px; }
