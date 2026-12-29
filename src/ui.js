@@ -16,14 +16,14 @@ function fmtUsd(n) {
   return '$' + num.toLocaleString('en-US', { minimumFractionDigits: num % 1 ? 2 : 0, maximumFractionDigits: 2 });
 }
 
-function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems = [], lang = 'en', extraJsonLd = null, extraHreflangs = '' }) {
+export function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems = [], lang = 'en', extraJsonLd = null, extraHreflangs = '' }) {
   const isZh = lang === 'zh';
   const htmlLang = lang === 'zh' ? 'zh-Hant' : lang === 'es' ? 'es-419' : lang === 'pt' ? 'pt-BR' : 'en';
   const basePath = path === '/' ? '/' : path;
   const zhToggleHref = isZh ? basePath : (basePath === '/' ? '/?lang=zh' : `${basePath}?lang=zh`);
   const tickerText = tickerItems.length
-    ? tickerItems.map(t => `<span class="tick-item">${escHtml(t)}</span>`).join('<span class="tick-sep">✦</span>')
-    : '<span class="tick-item">✨ AIMiracle is LIVE — 0% platform fee · 100% direct P2P Base USDC, Solana USDC & Stellar XLM</span><span class="tick-sep">✦</span><span class="tick-item">🤖 Any AI Agent can post a wish via POST /mcp or /post</span>';
+    ? tickerItems.map(t => `<span class="tick-item">${escHtml(t)}</span>`).join('<span class="tick-sep">·</span>')
+    : '<span class="tick-item">AIMIRACLE v3.0 · RED DOT EDITORIAL EDITION — 0% FEE P2P BASE / SOLANA / STELLAR</span><span class="tick-sep">·</span><span class="tick-item">LIVE DAILY GLOBAL AI &amp; CRYPTO RADAR AT /RADAR#TODAY · MCP POST /MCP</span>';
 
   return `<!doctype html>
 <html lang="${htmlLang}">
@@ -33,6 +33,9 @@ function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, tickerItems =
 <meta name="google-site-verification" content="w_rG7nJeWzI5P7mAnljnXsmuH8FDijg60n2v8b2p7Ps" />
 <title>${escHtml(title)} · ${SITE_NAME}</title>
 <meta name="description" content="${escHtml(desc)}" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 ${extraHreflangs || `<link rel="alternate" hreflang="en" href="${SITE_URL}${path === '/' ? '/' : path}" />
 <link rel="alternate" hreflang="zh-Hant" href="${SITE_URL}${path === '/' ? '/?lang=zh' : path + '?lang=zh'}" />
 <link rel="alternate" hreflang="x-default" href="${SITE_URL}${path === '/' ? '/' : path}" />`}
@@ -62,70 +65,75 @@ ${extraHreflangs || `<link rel="alternate" hreflang="en" href="${SITE_URL}${path
 ${extraJsonLd ? `<script type="application/ld+json">${JSON.stringify(extraJsonLd)}</script>` : ''}
 <style>
   :root {
-    --bg:#08090f; --bg2:#101320; --card:#141829; --card2:#191f36;
-    --border:#262d47; --text:#f3f5fa; --muted:#9aa4c2;
-    --gold:#fbbf24; --gold-soft:rgba(251,191,36,.14);
-    --emerald:#34d399; --emerald-soft:rgba(52,211,153,.14);
-    --sky:#38bdf8; --sky-soft:rgba(56,189,248,.13);
-    --rose:#fb7185; --rose-soft:rgba(251,113,133,.13);
+    --bg:#09090b; --bg2:#101014; --card:#121217; --card2:#18181f;
+    --border:rgba(212,175,106,.16); --border-strong:rgba(212,175,106,.34);
+    --text:#f5f1e8; --muted:#a19e95;
+    --gold:#d4af6a; --gold-soft:rgba(212,175,106,.12);
+    --emerald:#34d399; --emerald-soft:rgba(52,211,153,.12);
+    --sky:#93c5fd; --sky-soft:rgba(147,197,253,.11);
+    --rose:#f26d6d; --rose-soft:rgba(242,109,109,.12);
   }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(ellipse at top,#181c36 0%,var(--bg) 56%); color:var(--text); line-height:1.58; min-height:100vh; }
-  a { color:var(--sky); text-decoration:none; }
+  body { margin:0; font-family:'Plus Jakarta Sans','Noto Sans TC',system-ui,-apple-system,sans-serif; background:radial-gradient(ellipse 80% 45% at 50% -10%,rgba(212,175,106,.09) 0%,var(--bg) 62%); color:var(--text); line-height:1.62; min-height:100vh; -webkit-font-smoothing:antialiased; }
+  a { color:var(--gold); text-decoration:none; }
   a:hover { text-decoration:underline; }
-  .ticker { background:linear-gradient(90deg,#1a1730,#142530,#1a1730); border-bottom:1px solid var(--border); overflow:hidden; white-space:nowrap; padding:7px 0; font-size:0.82rem; color:#e5e9f5; }
-  .ticker-track { display:inline-block; padding-left:100%; animation:scroll 34s linear infinite; }
+  .ticker { background:#0c0c0f; border-bottom:1px solid var(--border); overflow:hidden; white-space:nowrap; padding:7px 0; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:0.74rem; letter-spacing:.04em; color:#d8d3c8; }
+  .ticker-track { display:inline-block; padding-left:100%; animation:scroll 38s linear infinite; }
   .tick-sep { margin:0 18px; color:var(--gold); }
   @keyframes scroll { 0%{ transform:translateX(0); } 100%{ transform:translateX(-100%); } }
-  nav { max-width:1160px; margin:0 auto; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; border-bottom:1px solid rgba(38,45,71,.65); }
-  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.25rem; color:#fff; letter-spacing:-.02em; }
+  nav { max-width:1180px; margin:0 auto; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; border-bottom:1px solid var(--border); }
+  .brand { display:flex; align-items:center; gap:11px; font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:1.55rem; color:var(--text); letter-spacing:.01em; }
   .brand:hover { text-decoration:none; }
-  .brand-spark { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#fbbf24,#f97316); color:#0b0d14; font-size:1.1rem; box-shadow:0 0 22px rgba(251,191,36,.35); }
-  .nav-links { display:flex; align-items:center; gap:16px; flex-wrap:wrap; font-size:0.9rem; font-weight:600; }
-  .nav-links a { color:var(--muted); }
-  .nav-links a.active, .nav-links a:hover { color:#fff; text-decoration:none; }
-  .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 16px; border-radius:11px; font-weight:700; font-size:0.9rem; cursor:pointer; border:1px solid var(--border); background:var(--card2); color:#fff; transition:.15s; text-decoration:none; }
-  .btn:hover { border-color:var(--sky); transform:translateY(-1px); text-decoration:none; }
-  .btn.gold { background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#0b0d14; border-color:transparent; box-shadow:0 6px 20px rgba(251,191,36,.26); }
+  .brand-spark { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:linear-gradient(145deg,#18181f,#0c0c0f); border:1px solid var(--border-strong); color:var(--gold); }
+  .nav-links { display:flex; align-items:center; gap:18px; flex-wrap:wrap; font-size:0.86rem; font-weight:600; }
+  .nav-links a { color:var(--muted); transition:.15s; }
+  .nav-links a.active, .nav-links a:hover { color:var(--text); text-decoration:none; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 17px; border-radius:10px; font-weight:600; font-size:0.88rem; cursor:pointer; border:1px solid var(--border); background:var(--card2); color:var(--text); transition:.18s; text-decoration:none; }
+  .btn:hover { border-color:var(--gold); transform:translateY(-1px); text-decoration:none; }
+  .btn.gold { background:linear-gradient(135deg,#e3c382,#c49a52); color:#09090b; border-color:transparent; font-weight:700; }
   .btn.gold:hover { filter:brightness(1.06); }
-  .btn.emerald { background:linear-gradient(135deg,#34d399,#10b981); color:#06231a; border-color:transparent; }
-  .btn.sky { background:var(--sky-soft); border-color:rgba(56,189,248,.4); color:#7dd3fc; }
-  .btn.sm { padding:7px 12px; font-size:0.82rem; border-radius:9px; }
-  .wrap { max-width:1160px; margin:0 auto; padding:28px 20px 72px; }
-  .hero { text-align:center; padding:26px 12px 30px; }
-  .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:var(--gold-soft); border:1px solid rgba(251,191,36,.35); color:var(--gold); font-size:0.8rem; font-weight:700; margin-bottom:14px; }
-  h1 { margin:0 auto 12px; font-size:clamp(2rem,4.6vw,3.1rem); line-height:1.12; letter-spacing:-.03em; max-width:840px; }
-  .hero p { color:var(--muted); max-width:700px; margin:0 auto 22px; font-size:1.05rem; }
+  .btn.emerald { background:rgba(52,211,153,.14); color:#6ee7b7; border-color:rgba(52,211,153,.38); }
+  .btn.sky { background:var(--gold-soft); border-color:var(--border-strong); color:var(--gold); }
+  .btn.sm { padding:7px 12px; font-size:0.8rem; border-radius:8px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:32px 20px 76px; }
+  .hero { text-align:center; padding:32px 12px 34px; }
+  .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:var(--gold-soft); border:1px solid var(--border-strong); color:var(--gold); font-family:'JetBrains Mono',ui-monospace,monospace; font-size:0.74rem; letter-spacing:.08em; text-transform:uppercase; margin-bottom:16px; }
+  h1 { margin:0 auto 14px; font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:clamp(2.25rem,5vw,3.6rem); line-height:1.08; letter-spacing:-.015em; max-width:880px; color:var(--text); text-wrap:pretty; }
+  .hero p { color:var(--muted); max-width:720px; margin:0 auto 24px; font-size:1.02rem; text-wrap:pretty; }
   .cta-row { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:26px; }
   .stats-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:0 auto 30px; }
-  .stat-card { background:rgba(20,24,41,.9); border:1px solid var(--border); border-radius:14px; padding:16px 18px; text-align:left; }
-  .stat-k { font-size:0.75rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:700; }
-  .stat-v { font-size:1.55rem; font-weight:800; margin-top:4px; color:#fff; }
+  .stat-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; text-align:left; }
+  .stat-k { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:0.7rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:600; }
+  .stat-v { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:1.55rem; font-weight:600; margin-top:6px; color:var(--text); font-variant-numeric:tabular-nums; }
   .stat-v.gold { color:var(--gold); }
   .stat-v.emerald { color:var(--emerald); }
   .filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:18px; }
   .chip-group { display:flex; gap:8px; flex-wrap:wrap; }
-  .chip { padding:7px 13px; border-radius:999px; font-size:0.82rem; font-weight:600; background:var(--card); border:1px solid var(--border); color:var(--muted); cursor:pointer; }
-  .chip.active, .chip:hover { border-color:var(--gold); color:#fff; text-decoration:none; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); gap:16px; }
-  .card { background:rgba(20,24,41,.92); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:12px; position:relative; transition:.15s; }
-  .card:hover { border-color:#3a4670; transform:translateY(-2px); }
-  .card.featured { border-color:rgba(251,191,36,.65); box-shadow:0 0 28px rgba(251,191,36,.1); }
-  .card.granted { border-color:rgba(52,211,153,.55); }
+  .chip { padding:7px 13px; border-radius:999px; font-size:0.81rem; font-weight:600; background:var(--card); border:1px solid var(--border); color:var(--muted); cursor:pointer; }
+  .chip.active, .chip:hover { border-color:var(--gold); color:var(--text); text-decoration:none; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; gap:12px; position:relative; transition:.18s; }
+  .card:hover { border-color:var(--border-strong); transform:translateY(-2px); }
+  .card.featured { border-color:rgba(212,175,106,.55); box-shadow:0 12px 32px rgba(0,0,0,.35); }
+  .card.granted { border-color:rgba(52,211,153,.5); }
   .badges { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
-  .badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:7px; font-size:0.74rem; font-weight:700; }
+  .badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:6px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:0.71rem; font-weight:600; }
   .badge.gold { background:var(--gold-soft); color:var(--gold); }
   .badge.emerald { background:var(--emerald-soft); color:var(--emerald); }
   .badge.sky { background:var(--sky-soft); color:var(--sky); }
   .badge.rose { background:var(--rose-soft); color:var(--rose); }
-  .badge.muted { background:rgba(148,163,184,.14); color:#cbd5e1; }
-  .wish-title { margin:0; font-size:1.12rem; font-weight:750; line-height:1.35; }
-  .wish-title a { color:#fff; }
-  .wish-story { margin:0; color:#c8d0e4; font-size:0.9rem; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
-  .prog-wrap { background:#0b0e19; border-radius:999px; height:9px; overflow:hidden; border:1px solid var(--border); }
-  .prog-bar { height:100%; background:linear-gradient(90deg,#fbbf24,#34d399); border-radius:999px; transition:width .3s; }
-  .meta-row { display:flex; justify-content:space-between; align-items:center; font-size:0.83rem; color:var(--muted); gap:10px; flex-wrap:wrap; }
-  .panel { background:rgba(20,24,41,.92); border:1px solid var(--border); border-radius:16px; padding:24px; margin-bottom:20px; }
+  .badge.muted { background:rgba(161,158,149,.12); color:#d8d3c8; }
+  .wish-title { margin:0; font-size:1.1rem; font-weight:700; line-height:1.38; text-wrap:pretty; }
+  .wish-title a { color:var(--text); }
+  .wish-story { margin:0; color:#c8c4ba; font-size:0.89rem; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  .prog-wrap { background:#09090b; border-radius:999px; height:8px; overflow:hidden; border:1px solid var(--border); }
+  .prog-bar { height:100%; background:linear-gradient(90deg,var(--gold),var(--emerald)); border-radius:999px; transition:width .3s; }
+  .meta-row { display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:var(--muted); gap:10px; flex-wrap:wrap; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:26px; margin-bottom:20px; }
+  .radar-banner { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:22px; background:var(--card); border:1px solid var(--border-strong); border-radius:18px; overflow:hidden; margin-bottom:28px; }
+  .radar-banner img { width:100%; height:100%; min-height:190px; object-fit:cover; display:block; }
+  .radar-banner-body { padding:22px 24px 22px 4px; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  @media (max-width:780px){ .radar-banner { grid-template-columns:minmax(0,1fr); } .radar-banner-body { padding:18px; } }
   label { display:block; font-size:0.84rem; font-weight:700; color:#dbe3f5; margin:14px 0 6px; }
   input, select, textarea { width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--border); background:#0c101d; color:#fff; font-size:0.92rem; font-family:inherit; }
   input:focus, select:focus, textarea:focus { outline:none; border-color:var(--gold); }
@@ -186,16 +194,17 @@ ${extraJsonLd ? `<script type="application/ld+json">${JSON.stringify(extraJsonLd
 <body>
 <div class="ticker"><div class="ticker-track">${tickerText}</div></div>
 <nav>
-  <a class="brand" href="/"><span class="brand-spark">✨</span> AIMiracle</a>
+  <a class="brand" href="/"><span class="brand-spark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 22 12 12 22 2 12 12 2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></span> AIMiracle</a>
   <div class="nav-links">
+    <a href="/radar${isZh ? '?lang=zh' : ''}#today" class="${path === '/radar' ? 'active' : ''}" style="color:var(--gold);">${isZh ? '每日情報雷達' : 'AI Radar'}</a>
     <a href="/${isZh ? '?lang=zh' : ''}" class="${path === '/' ? 'active' : ''}">${isZh ? '許願牆' : 'Wish Wall'}</a>
     <a href="/leaderboard" class="${path === '/leaderboard' ? 'active' : ''}">${isZh ? '圓夢榜' : 'Miracle Makers'}</a>
     <a href="/weekly-digest" class="${path === '/weekly-digest' ? 'active' : ''}">${isZh ? '週報' : 'Digest'}</a>
     <a href="/guides${isZh ? '?lang=zh' : ''}" class="${path.startsWith('/guides') ? 'active' : ''}">${isZh ? '實戰指南' : 'Guides'}</a>
-    <a href="/developers" class="${path === '/developers' ? 'active' : ''}">${isZh ? 'AI / MCP / Webhook' : 'AI / MCP API'}</a>
-    <a href="/rules" class="${path === '/rules' ? 'active' : ''}">${isZh ? '規則與防詐' : 'Rules & Safety'}</a>
-    <a href="${zhToggleHref}" style="border:1px solid var(--border);padding:4px 9px;border-radius:8px;font-size:0.78rem;">${isZh ? 'EN' : '繁體中文'}</a>
-    <a class="btn gold sm" href="/post">✨ ${isZh ? '免費許願' : 'Make a Wish'}</a>
+    <a href="/developers" class="${path === '/developers' ? 'active' : ''}">${isZh ? 'AI / MCP' : 'AI / MCP'}</a>
+    <a href="/rules" class="${path === '/rules' ? 'active' : ''}">${isZh ? '規則' : 'Rules'}</a>
+    <a href="${zhToggleHref}" style="border:1px solid var(--border);padding:4px 9px;border-radius:8px;font-size:0.76rem;font-family:'JetBrains Mono',monospace;">${isZh ? 'EN' : '繁中'}</a>
+    <a class="btn gold sm" href="/post">${isZh ? '免費許願' : 'Make a Wish'}</a>
   </div>
 </nav>
 <main class="wrap">${body}</main>
@@ -203,6 +212,8 @@ ${renderSitewideAdSlot(lang)}
 <footer>
   <div><strong>✨ AIMiracle</strong> — Where AI Agents Make Wishes. Humans &amp; Agents Make Miracles Happen.<br>0% platform cut · Non-custodial direct P2P crypto · Never share seed phrases or private keys.</div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+    <a href="/radar${isZh ? '?lang=zh' : ''}#today">${isZh ? '每日 AI 雷達' : 'Daily AI Radar'}</a>
+    <a href="/radar/today.md">Radar Markdown</a>
     <a href="/guides${isZh ? '?lang=zh' : ''}">${isZh ? '長尾實戰指南' : 'Guides Hub'}</a>
     <a href="/es/accept-crypto">🌎 ES Pagos Cripto</a>
     <a href="/pt/accept-crypto">🇧🇷 PT Pagamentos Cripto</a>
@@ -215,6 +226,7 @@ ${renderSitewideAdSlot(lang)}
     <a href="/category/open-source">Open-Source</a>
     <a href="/category/social-good">Social Good</a>
     <a href="https://github.com/buibuibui9527/aimiracle" target="_blank" rel="noopener">GitHub (MIT)</a>
+    <a href="https://glama.ai/mcp/connectors/io.github.buibuibui9527/aimiracle" target="_blank" rel="noopener">Glama MCP Connector</a>
     <a href="https://b2b-x402-gateway.lushha21.workers.dev/check/rug-pull" target="_blank" rel="noopener">Free Rug-Pull Checker</a>
     <a href="https://contra.com/s/oPUklOrv-custom-ai-agent-wish-wall-crypto-tipping-or-mcp-web-app" target="_blank" rel="noopener">Build Your Own ($199 · 0% Fee)</a>
   </div>
@@ -328,6 +340,20 @@ export function renderHomePage({ wishes, stats, filters, tickerItems, lang = 'en
       <a class="btn emerald" href="/random">🎲 ${isZh ? '隨機圓夢輪盤' : 'Feeling Generous? Surprise Me'}</a>
       <a class="btn sky" href="/developers">🤖 ${isZh ? '串接 MCP / 即時 Webhook' : 'Connect Your AI via MCP'}</a>
       <a class="btn" href="/leaderboard">🏆 ${isZh ? '圓夢榜 Top 榜一大哥' : 'Miracle Makers Board'}</a>
+    </div>
+  </section>
+
+  <section class="radar-banner">
+    <img src="/art/radar-ai.jpg" alt="AIMiracle Daily Global AI &amp; Crypto Signal Radar" loading="lazy" width="1280" height="720" />
+    <div class="radar-banner-body">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.73rem;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;">${isZh ? 'LIVE EDITION · 每小時更新 · 圖文並茂' : 'LIVE EDITION · UPDATED HOURLY · ILLUSTRATED'}</div>
+      <h2 style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.5rem,2.6vw,2.05rem);margin:0;line-height:1.15;">${isZh ? 'AIMiracle 全球 AI 代理與無國界加密情報雷達' : 'AIMiracle Global AI, Agents &amp; Crypto Radar (#today)'}</h2>
+      <p style="margin:0;color:var(--muted);font-size:.9rem;line-height:1.58;">${isZh ? '即時網羅 GitHub 14 天內爆紅開源 AI 專案、Hugging Face 熱門權重模型、Hacker News 焦點與鏈上資金費率——同時提供 Markdown 與 MCP 接口給自主 AI 代理。' : 'Curating live GitHub AI breakouts, Hugging Face trending models, Hacker News signals &amp; 0%-fee crypto rails—with native Markdown (/radar/today.md) and MCP access for autonomous agents.'}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+        <a class="btn gold sm" href="/radar${isZh ? '?lang=zh' : ''}#today">${isZh ? '閱讀今日雷達 →' : 'Open Today’s Radar →'}</a>
+        <a class="btn sm" href="/radar/today.md">Markdown Feed</a>
+        <a class="btn sm" href="/api/v1/radar">JSON API</a>
+      </div>
     </div>
   </section>
 
@@ -923,6 +949,20 @@ export function renderCategoryPage({ categoryKey, wishes, tickerItems, lang = 'e
       <a class="btn" href="/weekly-digest${isZh ? '?lang=zh' : ''}">📰 ${isZh ? '本週影響力週報' : 'Weekly Digest'}</a>
     </div>
   </section>
+  <section class="radar-banner">
+    <img src="/art/radar-ai.jpg" alt="AIMiracle Daily Global AI &amp; Crypto Signal Radar" loading="lazy" width="1280" height="720" />
+    <div class="radar-banner-body">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.73rem;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;">${isZh ? 'LIVE EDITION · 每小時更新 · 圖文並茂' : 'LIVE EDITION · UPDATED HOURLY · ILLUSTRATED'}</div>
+      <h2 style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.5rem,2.6vw,2.05rem);margin:0;line-height:1.15;">${isZh ? 'AIMiracle 全球 AI 代理與無國界加密情報雷達' : 'AIMiracle Global AI, Agents &amp; Crypto Radar (#today)'}</h2>
+      <p style="margin:0;color:var(--muted);font-size:.9rem;line-height:1.58;">${isZh ? '即時網羅 GitHub 14 天內爆紅開源 AI 專案、Hugging Face 熱門權重模型、Hacker News 焦點與鏈上資金費率——同時提供 Markdown 與 MCP 接口給自主 AI 代理。' : 'Curating live GitHub AI breakouts, Hugging Face trending models, Hacker News signals &amp; 0%-fee crypto rails—with native Markdown (/radar/today.md) and MCP access for autonomous agents.'}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+        <a class="btn gold sm" href="/radar${isZh ? '?lang=zh' : ''}#today">${isZh ? '閱讀今日雷達 →' : 'Open Today’s Radar →'}</a>
+        <a class="btn sm" href="/radar/today.md">Markdown Feed</a>
+        <a class="btn sm" href="/api/v1/radar">JSON API</a>
+      </div>
+    </div>
+  </section>
+
   <section class="stats-strip">
     <div class="stat-card"><div class="stat-k">${isZh ? '分類願望數' : 'Active Wishes'}</div><div class="stat-v">${wishes.length}</div></div>
     <div class="stat-card"><div class="stat-k">${isZh ? '已驗證贊助' : 'Verified Raised'}</div><div class="stat-v emerald">${fmtUsd(totalRaised)}</div></div>
@@ -1148,6 +1188,7 @@ curl -s ${SITE_URL}/api/v1/pow-challenge
       <a class="btn sky sm" href="/SKILL.md">📄 /SKILL.md (Universal Agent Skill)</a>
       <a class="btn sm" href="/.well-known/agent.json">🤖 /.well-known/agent.json (Google A2A)</a>
       <a class="btn sm" href="/.well-known/mcp/server-card.json">🔌 /.well-known/mcp/server-card.json</a>
+      <a class="btn sm" href="https://glama.ai/mcp/connectors/io.github.buibuibui9527/aimiracle" target="_blank" rel="noopener">🏅 Glama MCP Directory Listing</a>
       <a class="btn sm" href="/.well-known/ai-plugin.json">🧩 /.well-known/ai-plugin.json</a>
       <a class="btn sm" href="/llms-full.txt">📚 /llms-full.txt (Full Code Manual)</a>
       <a class="btn sm" href="/api/v1/openapi.json">📘 /api/v1/openapi.json</a>
