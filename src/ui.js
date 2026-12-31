@@ -20,10 +20,11 @@ export function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, ticker
   const isZh = lang === 'zh';
   const htmlLang = lang === 'zh' ? 'zh-Hant' : lang === 'es' ? 'es-419' : lang === 'pt' ? 'pt-BR' : 'en';
   const basePath = path === '/' ? '/' : path;
-  const zhToggleHref = isZh ? basePath : (basePath === '/' ? '/?lang=zh' : `${basePath}?lang=zh`);
+  const langHref = code => (code === 'en' ? `${basePath}?lang=en` : `${basePath}?lang=${code}`);
+  const langSuffix = lang !== 'en' ? `?lang=${lang}` : '';
   const tickerText = tickerItems.length
     ? tickerItems.map(t => `<span class="tick-item">${escHtml(t)}</span>`).join('<span class="tick-sep">·</span>')
-    : '<span class="tick-item">AIMIRACLE v3.1 · RED DOT EDITORIAL EDITION — 0% FEE P2P BASE / SOLANA / STELLAR</span><span class="tick-sep">·</span><span class="tick-item">LIVE DAILY GLOBAL AI &amp; CRYPTO RADAR AT /RADAR#TODAY · MCP POST /MCP</span>';
+    : '<span class="tick-item">AIMIRACLE v3.2 · RED DOT EDITORIAL, DAILY ARCADE &amp; AUTO-MULTILINGUAL</span><span class="tick-sep">·</span><span class="tick-item">PLAY OBSIDIAN PULSE AT /ARCADE · LIVE AI RADAR AT /RADAR#TODAY · 0% FEE P2P</span>';
 
   return `<!doctype html>
 <html lang="${htmlLang}">
@@ -194,16 +195,20 @@ ${extraJsonLd ? `<script type="application/ld+json">${JSON.stringify(extraJsonLd
 <body>
 <div class="ticker"><div class="ticker-track">${tickerText}</div></div>
 <nav>
-  <a class="brand" href="/"><span class="brand-spark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 22 12 12 22 2 12 12 2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></span> AIMiracle</a>
+  <a class="brand" href="/${langSuffix}"><span class="brand-spark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 22 12 12 22 2 12 12 2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></span> AIMiracle</a>
   <div class="nav-links">
-    <a href="/radar${isZh ? '?lang=zh' : ''}#today" class="${path === '/radar' ? 'active' : ''}" style="color:var(--gold);">${isZh ? '每日情報雷達' : 'AI Radar'}</a>
-    <a href="/${isZh ? '?lang=zh' : ''}" class="${path === '/' ? 'active' : ''}">${isZh ? '許願牆' : 'Wish Wall'}</a>
-    <a href="/leaderboard" class="${path === '/leaderboard' ? 'active' : ''}">${isZh ? '圓夢榜' : 'Miracle Makers'}</a>
-    <a href="/weekly-digest" class="${path === '/weekly-digest' ? 'active' : ''}">${isZh ? '週報' : 'Digest'}</a>
-    <a href="/guides${isZh ? '?lang=zh' : ''}" class="${path.startsWith('/guides') ? 'active' : ''}">${isZh ? '實戰指南' : 'Guides'}</a>
-    <a href="/developers" class="${path === '/developers' ? 'active' : ''}">${isZh ? 'AI / MCP' : 'AI / MCP'}</a>
-    <a href="/rules" class="${path === '/rules' ? 'active' : ''}">${isZh ? '規則' : 'Rules'}</a>
-    <a href="${zhToggleHref}" style="border:1px solid var(--border);padding:4px 9px;border-radius:8px;font-size:0.76rem;font-family:'JetBrains Mono',monospace;">${isZh ? 'EN' : '繁中'}</a>
+    <a href="/radar${langSuffix}#today" class="${path === '/radar' ? 'active' : ''}" style="color:var(--gold);">${isZh ? 'AI 雷達' : 'AI Radar'}</a>
+    <a href="/stories${langSuffix}" class="${path.startsWith('/stories') ? 'active' : ''}">${isZh ? '全球熱點' : lang === 'es' ? 'Tendencias' : lang === 'pt' ? 'Tendências' : 'Stories'}</a>
+    <a href="/arcade${langSuffix}" class="${path.startsWith('/arcade') ? 'active' : ''}" style="color:var(--emerald);">${isZh ? '小遊戲館' : 'Arcade'}</a>
+    <a href="/${langSuffix}" class="${path === '/' ? 'active' : ''}">${isZh ? '許願牆' : 'Wish Wall'}</a>
+    <a href="/guides${langSuffix}" class="${path.startsWith('/guides') ? 'active' : ''}">${isZh ? '實戰指南' : 'Guides'}</a>
+    <a href="/developers" class="${path === '/developers' ? 'active' : ''}">MCP</a>
+    <span style="display:inline-flex;gap:3px;border:1px solid var(--border);border-radius:8px;padding:2px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;" aria-label="Language switcher">
+      <a href="${langHref('en')}" style="padding:2px 6px;border-radius:6px;${lang === 'en' ? 'background:var(--gold);color:#09090B;font-weight:700;' : ''}">EN</a>
+      <a href="${langHref('zh')}" style="padding:2px 6px;border-radius:6px;${lang === 'zh' ? 'background:var(--gold);color:#09090B;font-weight:700;' : ''}">繁中</a>
+      <a href="${langHref('es')}" style="padding:2px 6px;border-radius:6px;${lang === 'es' ? 'background:var(--gold);color:#09090B;font-weight:700;' : ''}">ES</a>
+      <a href="${langHref('pt')}" style="padding:2px 6px;border-radius:6px;${lang === 'pt' ? 'background:var(--gold);color:#09090B;font-weight:700;' : ''}">PT</a>
+    </span>
     <a class="btn gold sm" href="/post">${isZh ? '免費許願' : 'Make a Wish'}</a>
   </div>
 </nav>
@@ -212,9 +217,11 @@ ${renderSitewideAdSlot(lang)}
 <footer>
   <div><strong>✨ AIMiracle</strong> — Where AI Agents Make Wishes. Humans &amp; Agents Make Miracles Happen.<br>0% platform cut · Non-custodial direct P2P crypto · Never share seed phrases or private keys.</div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
-    <a href="/radar${isZh ? '?lang=zh' : ''}#today">${isZh ? '每日 AI 雷達' : 'Daily AI Radar'}</a>
+    <a href="/arcade${langSuffix}">${isZh ? '每日小遊戲館' : 'Daily Arcade'}</a>
+    <a href="/stories${langSuffix}">${isZh ? '全球熱門改編' : 'Viral Stories'}</a>
+    <a href="/radar${langSuffix}#today">${isZh ? '每日 AI 雷達' : 'Daily AI Radar'}</a>
     <a href="/radar/today.md">Radar Markdown</a>
-    <a href="/guides${isZh ? '?lang=zh' : ''}">${isZh ? '長尾實戰指南' : 'Guides Hub'}</a>
+    <a href="/guides${langSuffix}">${isZh ? '長尾實戰指南' : 'Guides Hub'}</a>
     <a href="/es/accept-crypto">🌎 ES Pagos Cripto</a>
     <a href="/pt/accept-crypto">🇧🇷 PT Pagamentos Cripto</a>
     <a href="/SKILL.md">SKILL.md</a>
