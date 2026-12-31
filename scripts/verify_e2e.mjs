@@ -60,7 +60,7 @@ async function main() {
 
   // 5. Verify v1.6 Health, Donor Certificate SVG, Daily Digest, Short-URL Phishing Block, 3-Friend Gate, AI Relay, IndexNow, A2A/MCP/SKILL.md
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '3.2.0' && health.autoLangEnabled === true && health.arcadeEnabled === true && health.arcadeGamesCount >= 1 && health.storiesEnabled === true && health.radarEnabled === true && health.editorialRedDot === true && health.guidesCount >= 7 && health.languages?.includes('es-419') && health.languages?.includes('pt-BR') && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v3.2.0 valid (${health.version}, guides=${health.guidesCount}, arcade=${health.arcadeGamesCount}, autoLang=${health.autoLangEnabled})`);
+  assert(health.ok === true && health.version === '3.3.0' && health.questsEnabled === true && health.questsCount >= 20 && health.newsletterEnabled === true && health.autoLangEnabled === true && health.arcadeEnabled === true && health.arcadeGamesCount >= 1 && health.storiesEnabled === true && health.radarEnabled === true && health.editorialRedDot === true && health.guidesCount >= 7 && health.languages?.includes('es-419') && health.languages?.includes('pt-BR') && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v3.3.0 valid (${health.version}, guides=${health.guidesCount}, arcade=${health.arcadeGamesCount}, quests=${health.questsCount}, nl=${health.newsletterEnabled})`);
   const zhHome = await fetch(`${BASE}/?lang=zh`).then(r => r.text());
   assert(zhHome.includes('lang="zh-Hant"') && zhHome.includes('hreflang="zh-Hant"') && zhHome.includes('全球 AI 代理與開發者的許願池'), 'Bilingual SEO: /?lang=zh renders zh-Hant + hreflang tags');
   const whInfo = await fetch(`${BASE}/api/v1/webhooks/info`).then(r => r.json());
@@ -119,7 +119,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '3.2.0', 'MCP initialize returns v3.2.0');
+  assert(mcpInit.result?.serverInfo?.version === '3.3.0', 'MCP initialize returns v3.3.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',
@@ -214,7 +214,7 @@ async function main() {
 
   // 8f. v2.2.0 QR Payment SVG, Copy EIP-681 URI, Weekly Digest, Embeddable Widget, AI Relay Card & Category RSS checks
   const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
-  assert(stV.version === '3.2.0', `v3.2.0 version active (got ${stV.version})`);
+  assert(stV.version === '3.3.0', `v3.3.0 version active (got ${stV.version})`);
   assert(homeHtml.includes('sitewide-ad-slot') && homeHtml.includes('#D4AF6A') && !homeHtml.includes('acceptable.a-ads.com/2467302') && homeHtml.includes('link_id=2969166355') && homeHtml.includes('rel="noopener noreferrer sponsored"'), 'v3.1.0: Homepage renders Obsidian/Gold dedicated sitewide Ad & Partner slot (zero cross-domain A-ADS 2467302 reuse)');
   assert(wish1Html.includes('sitewide-ad-slot') && !wish1Html.includes('acceptable.a-ads.com/2467302'), 'v2.7.0: Wish detail renders dedicated sitewide Ad & Partner slot without cross-domain A-ADS reuse');
   const gHub = await fetch(`${BASE}/guides`);
@@ -261,7 +261,7 @@ async function main() {
   assert(qrRes.status === 200 && qrRes.headers.get('content-type')?.includes('image/svg+xml') && qrTxt.includes('<svg') && qrTxt.includes('<path d="M'), 'v2.2.0: GET /qr/wish-001.svg?amount=5 returns self-hosted QR SVG');
   assert(wish1Html.includes('copyPayUriBtn') && wish1Html.includes('/qr/wish-001.svg?amount=5'), 'v2.2.0: Wish detail renders interactive EIP-681 QR + Copy URI');
   const smXml = await fetch(`${BASE}/sitemap.xml?bust=${Date.now()}`).then(r => r.text());
-  assert(smXml.includes('/arcade') && smXml.includes('/arcade/obsidian-pulse') && smXml.includes('/stories') && smXml.includes('/radar') && smXml.includes('/radar/today.md') && smXml.includes('/weekly-digest') && smXml.includes('/guides') && smXml.includes('/guides/remote-mcp-streamable-http-glama-checklist') && smXml.includes('/guides/zero-kyc-crypto-swaps-vs-payment-gateways') && smXml.includes('/guides/freelance-crypto-invoicing-latam-brazil-apac') && smXml.includes('/guides/accept-crypto-cross-border-creators') && smXml.includes('/es/accept-crypto') && smXml.includes('/pt/accept-crypto') && smXml.includes('/category/ai-compute') && smXml.includes('/category/open-source') && smXml.includes('/category/social-good'), 'v3.2.0: /sitemap.xml includes /arcade, /arcade/obsidian-pulse, /stories, /radar, all 7 guides, /es & /pt routes');
+  assert(smXml.includes('/arcade') && smXml.includes('/arcade/obsidian-pulse') && smXml.includes('/stories') && smXml.includes('/radar') && smXml.includes('/radar/today.md') && smXml.includes('/weekly-digest') && smXml.includes('/guides') && smXml.includes('/guides/remote-mcp-streamable-http-glama-checklist') && smXml.includes('/guides/zero-kyc-crypto-swaps-vs-payment-gateways') && smXml.includes('/guides/freelance-crypto-invoicing-latam-brazil-apac') && smXml.includes('/guides/accept-crypto-cross-border-creators') && smXml.includes('/es/accept-crypto') && smXml.includes('/pt/accept-crypto') && smXml.includes('/category/ai-compute') && smXml.includes('/category/open-source') && smXml.includes('/category/social-good'), 'v3.3.0: /sitemap.xml includes /arcade, /arcade/obsidian-pulse, /stories, /radar, all 7 guides, /es & /pt routes');
   const embJs = await fetch(`${BASE}/embed.js`);
   const embJsTxt = await embJs.text();
   assert(embJs.status === 200 && embJsTxt.includes('/embed/') && embJsTxt.includes('allow-popups'), 'v1.9.0+: GET /embed.js 200 sandboxed loader');
@@ -277,11 +277,11 @@ async function main() {
   assert(catRss.status === 200 && catRssTxt.includes('<rss') && catRssTxt.includes('wish-001'), 'v2.0.0: GET /feed.xml?category=ai-compute 200 filtered RSS');
   const wkHtml = await fetch(`${BASE}/weekly-digest?bust=${Date.now()}`);
   const wkHtmlTxt = await wkHtml.text();
-  assert(wkHtml.status === 200 && wkHtmlTxt.includes('v3.2.0') && wkHtmlTxt.includes('sitewide-ad-slot') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v3.2.0: GET /weekly-digest 200 bilingual + sitewide ad slot + ItemList JSON-LD');
+  assert(wkHtml.status === 200 && wkHtmlTxt.includes('v3.3.0') && wkHtmlTxt.includes('sitewide-ad-slot') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v3.3.0: GET /weekly-digest 200 bilingual + sitewide ad slot + ItemList JSON-LD');
   const wkZhHtml = await fetch(`${BASE}/weekly-digest?lang=zh`).then(r => r.text());
   assert(wkZhHtml.includes('lang="zh-Hant"') && wkZhHtml.includes('每週 AI 與開源願望精選週報'), 'v2.4.0: GET /weekly-digest?lang=zh renders Traditional Chinese digest');
   const wkJson = await fetch(`${BASE}/api/v1/weekly-digest`).then(r => r.json());
-  assert(wkJson.ok === true && wkJson.version === '3.2.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v3.2.0: GET /api/v1/weekly-digest 200 JSON digest');
+  assert(wkJson.ok === true && wkJson.version === '3.3.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v3.3.0: GET /api/v1/weekly-digest 200 JSON digest');
 
   // 9. v3.1.0 Red Dot Editorial Daily Radar, Live Filter, 4 Languages, Markdown, JSON, Bespoke Art & MCP checks
   const rdEnRes = await fetch(`${BASE}/radar?bust=${Date.now()}`);
@@ -297,7 +297,7 @@ async function main() {
   const rdMd = await rdMdRes.text();
   assert(rdMdRes.status === 200 && rdMd.includes('# AIMiracle Radar') && rdMd.includes('aimiracle_daily_radar'), 'v3.1.0: GET /radar/today.md 200 clean AI-agent Markdown digest');
   const rdApi = await fetch(`${BASE}/api/v1/radar?bust=${Date.now()}`).then(r => r.json());
-  assert(rdApi.ok === true && rdApi.version === '3.2.0' && Array.isArray(rdApi.headlines) && rdApi.headlines.length === 3, `v3.2.0: GET /api/v1/radar 200 JSON (signals=${rdApi.signalCount})`);
+  assert(rdApi.ok === true && rdApi.version === '3.3.0' && Array.isArray(rdApi.headlines) && rdApi.headlines.length === 3, `v3.3.0: GET /api/v1/radar 200 JSON (signals=${rdApi.signalCount})`);
   const artRes = await fetch(`${BASE}/art/radar-ai.jpg`);
   assert(artRes.status === 200 && artRes.headers.get('content-type')?.includes('image/jpeg'), 'v3.0.0: GET /art/radar-ai.jpg 200 same-origin bespoke editorial art');
   const mcpRadar = await fetch(`${BASE}/mcp`, {
@@ -307,19 +307,51 @@ async function main() {
   }).then(r => r.json());
   assert(Boolean(mcpRadar.result?.content?.[0]?.text?.includes('AIMiracle')), 'v3.0.0: POST /mcp aimiracle_daily_radar returns live radar JSON');
 
-  // 10. v3.2.0 Auto-Language Detection (Accept-Language), Red Dot Arcade + Obsidian Pulse + Wyzowl CC0 SFX, & International Viral Stories Desk
+  // 10. v3.3.0 Auto-Language Detection (Accept-Language), Red Dot Arcade + Obsidian Pulse + Wyzowl CC0 SFX, & International Viral Stories Desk
   const autoZhRes = await fetch(`${BASE}/?bust=${Date.now()}`, { headers: { 'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8' } });
   const autoZhTxt = await autoZhRes.text();
-  assert(autoZhRes.status === 200 && autoZhTxt.includes('lang="zh-Hant"') && (autoZhRes.headers.get('vary') || '').includes('Accept-Language'), 'v3.2.0: Accept-Language zh-TW auto-switches / to Traditional Chinese with Vary header');
+  assert(autoZhRes.status === 200 && autoZhTxt.includes('lang="zh-Hant"') && (autoZhRes.headers.get('vary') || '').includes('Accept-Language'), 'v3.3.0: Accept-Language zh-TW auto-switches / to Traditional Chinese with Vary header');
   const autoEsRes = await fetch(`${BASE}/arcade?bust=${Date.now()}`, { headers: { 'Accept-Language': 'es-MX,es;q=0.9' } });
   const autoEsTxt = await autoEsRes.text();
-  assert(autoEsRes.status === 200 && autoEsTxt.includes('lang="es-419"') && autoEsTxt.includes('OBSIDIAN PULSE'), 'v3.2.0: Accept-Language es-MX auto-switches /arcade to Spanish');
+  assert(autoEsRes.status === 200 && autoEsTxt.includes('lang="es-419"') && autoEsTxt.includes('OBSIDIAN PULSE'), 'v3.3.0: Accept-Language es-MX auto-switches /arcade to Spanish');
   const arcGameRes = await fetch(`${BASE}/arcade/obsidian-pulse?bust=${Date.now()}`);
   const arcGameTxt = await arcGameRes.text();
-  assert(arcGameRes.status === 200 && arcGameTxt.includes('opCanvas') && arcGameTxt.includes('wyzowl/sfx-kit') && arcGameTxt.includes('VideoGame') && arcGameTxt.includes('sitewide-ad-slot'), 'v3.2.0: GET /arcade/obsidian-pulse 200 Retina Canvas + Wyzowl CC0 SFX + VideoGame JSON-LD');
+  assert(arcGameRes.status === 200 && arcGameTxt.includes('opCanvas') && arcGameTxt.includes('wyzowl/sfx-kit') && arcGameTxt.includes('VideoGame') && arcGameTxt.includes('sitewide-ad-slot'), 'v3.3.0: GET /arcade/obsidian-pulse 200 Retina Canvas + Wyzowl CC0 SFX + VideoGame JSON-LD');
   const stRes = await fetch(`${BASE}/stories?bust=${Date.now()}`, { headers: { 'Accept-Language': 'zh-TW,zh;q=0.9' } });
   const stTxt = await stRes.text();
-  assert(stRes.status === 200 && stTxt.includes('lang="zh-Hant"') && stTxt.includes('全球熱議話題') && stTxt.includes('CollectionPage'), 'v3.2.0: GET /stories auto-switches to ZH + international viral stories desk');
+  assert(stRes.status === 200 && stTxt.includes('lang="zh-Hant"') && stTxt.includes('全球熱議話題') && stTxt.includes('CollectionPage'), 'v3.3.0: GET /stories auto-switches to ZH + international viral stories desk');
+
+  // 11. v3.3.0 AI Quest Hub (/quests, /quests/:slug, /quests/rss.xml, /api/v1/quests), Homepage 3-Pillar Spotlight & KV Newsletter Subscribe/Unsubscribe
+  assert(autoZhTxt.includes('pillar-grid') && autoZhTxt.includes('/quests') && autoZhTxt.includes('/arcade') && autoZhTxt.includes('/post') && autoZhTxt.includes('data-nl-form'), 'v3.3.0: Homepage renders 3-pillar spotlight (/quests + /arcade + /post) + Newsletter capture');
+  const qHubZhRes = await fetch(`${BASE}/quests?bust=${Date.now()}`, { headers: { 'Accept-Language': 'zh-TW,zh;q=0.9' } });
+  const qHubZh = await qHubZhRes.text();
+  assert(qHubZhRes.status === 200 && qHubZh.includes('lang="zh-Hant"') && qHubZh.includes('Daydreams TaskMarket') && qHubZh.includes('Pluribotica') && qHubZh.includes('Clustly') && qHubZh.includes('data-nl-form'), 'v3.3.0: GET /quests auto-switches ZH + renders 24-site portal, 6 diaries & newsletter');
+  const qDetailRes = await fetch(`${BASE}/quests/daydreams-taskmarket?lang=zh&bust=${Date.now()}`);
+  const qDetail = await qDetailRes.text();
+  assert(qDetailRes.status === 200 && qDetail.includes('TSK-1QFFBS2Y') && qDetail.includes('Visa TAP') && qDetail.includes('最新進展放在最上面'), 'v3.3.0: GET /quests/daydreams-taskmarket renders reverse-chronological field diary');
+  const qPluriRes = await fetch(`${BASE}/quests/pluribotica?lang=en&bust=${Date.now()}`);
+  const qPluri = await qPluriRes.text();
+  assert(qPluriRes.status === 200 && qPluri.includes('@shaochen_mcp_studio') && qPluri.includes('Base Mainnet USDC'), 'v3.3.0: GET /quests/pluribotica renders English field diary');
+  const qApi = await fetch(`${BASE}/api/v1/quests?bust=${Date.now()}`).then(r => r.json());
+  assert(qApi.ok === true && qApi.totalPlatforms >= 20 && Array.isArray(qApi.platforms), `v3.3.0: GET /api/v1/quests JSON (${qApi.totalPlatforms} platforms)`);
+  const updApi = await fetch(`${BASE}/api/v1/updates/latest?bust=${Date.now()}`).then(r => r.json());
+  assert(updApi.ok === true && Array.isArray(updApi.updates) && updApi.updates.length >= 3, 'v3.3.0: GET /api/v1/updates/latest returns dated changelog');
+  const qRssRes = await fetch(`${BASE}/quests/rss.xml?bust=${Date.now()}`);
+  const qRss = await qRssRes.text();
+  assert(qRssRes.status === 200 && qRss.includes('<rss') && qRss.includes('Daydreams TaskMarket'), 'v3.3.0: GET /quests/rss.xml 200 RSS feed');
+  const badNl = await fetch(`${BASE}/api/v1/newsletter/subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'not-an-email' }) });
+  assert(badNl.status === 400, 'v3.3.0: POST /api/v1/newsletter/subscribe rejects invalid email (400)');
+  const testEmail = `e2e.verify.${Date.now()}@example.com`;
+  const goodNlRes = await fetch(`${BASE}/api/v1/newsletter/subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: testEmail, lang: 'zh', source: '/quests' }) });
+  const goodNl = await goodNlRes.json();
+  assert(goodNlRes.status === 201 && goodNl.ok === true && goodNl.subscribed === true && typeof goodNl.unsubscribeUrl === 'string', 'v3.3.0: POST /api/v1/newsletter/subscribe stores real subscriber in KV (201)');
+  if (goodNl.unsubscribeUrl) {
+    await new Promise(r => setTimeout(r, 1500));
+    const unsubRes = await fetch(goodNl.unsubscribeUrl);
+    const unsubTxt = await unsubRes.text();
+    assert(unsubRes.status === 200 && unsubTxt.includes('unsubscribed'), 'v3.3.0: GET /api/v1/newsletter/unsubscribe removes test subscriber cleanly');
+  }
+  assert(smXml.includes('/quests') && smXml.includes('/quests/daydreams-taskmarket') && smXml.includes('/quests/pluribotica') && smXml.includes('/quests/rss.xml'), 'v3.3.0: /sitemap.xml includes /quests, diary pages & RSS');
 
   console.log(`\n=== SUMMARY: ${pass} PASSED, ${fail} FAILED ===`);
   if (fail > 0) process.exit(1);
