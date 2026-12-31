@@ -73,24 +73,27 @@ export function renderStoriesPage({ snap, layoutFn, tickerItems = [], lang = 'en
 
   // 2. Top 4 Live Hacker News Front Page Discussions adapted into international editorial cards
   (snap.hnStories || []).slice(0, 4).forEach((s, idx) => {
+    let host = 'news.ycombinator.com';
+    try { host = new URL(s.url).hostname.replace(/^www\./, ''); } catch {}
+    const ghMatch = String(s.url || '').match(/^https?:\/\/github\.com\/([^/\s#?]+\/[^/\s#?]+)/i);
     cards.push({
       id: `hn-viral-${idx + 1}`,
-      kicker: `GLOBAL TECH PULSE · ▲${s.points} PTS · 💬${s.comments}`,
+      kicker: `GLOBAL TECH PULSE · ▲${s.points} PTS · 💬${s.comments} · ${host.toUpperCase()}`,
       title: s.title,
       summary: lang === 'zh'
-        ? `目前正於全球開發者社群 Hacker News 首頁熱議（${s.points} 票、${s.comments} 則討論）。這類高密度技術話題反映海外工程圈最新痛點與產品機會，適合獨立開發者與 AI 團隊快速對照自身路線。`
+        ? `目前正於全球開發者社群 Hacker News 首頁熱議（${s.points} 票、${s.comments} 則討論，來源網域 ${host}）。這類高密度技術話題反映海外工程圈最新痛點與產品機會，適合獨立開發者與 AI 團隊快速對照自身路線。`
         : lang === 'es'
-          ? `Tendencia activa en la portada global de Hacker News (${s.points} puntos, ${s.comments} comentarios) — señal directa de lo que los builders están evaluando hoy.`
+          ? `Tendencia activa en la portada global de Hacker News (${s.points} puntos, ${s.comments} comentarios, fuente ${host}) — señal directa de lo que los builders están evaluando hoy.`
           : lang === 'pt'
-            ? `Em alta na capa global do Hacker News (${s.points} pontos, ${s.comments} comentários) — termômetro direto do que engenheiros e fundadores discutem hoje.`
-            : `Trending on the global Hacker News front page (${s.points} points, ${s.comments} comments) — a live barometer of what engineers, founders, and AI researchers are debating right now.`,
+            ? `Em alta na capa global do Hacker News (${s.points} pontos, ${s.comments} comentários, fonte ${host}) — termômetro direto do que engenheiros e fundadores discutem hoje.`
+            : `Trending on the global Hacker News front page (${s.points} points, ${s.comments} comments, source ${host}) — a live barometer of what engineers, founders, and AI researchers are debating right now.`,
       takeaway: lang === 'zh'
         ? '點擊原出處檢視完整討論串，並思考如何延伸為開源工具、MCP 端點或長尾教學內容。'
         : 'Open the original thread to verify technical details and spot open-source or API product gaps.',
-      img: snap.repos?.[idx]?.ogImage || '/art/radar-ai.jpg',
+      img: ghMatch ? `https://opengraph.githubassets.com/1/${ghMatch[1]}` : '/art/radar-ai.jpg',
       fallback: '/art/radar-ai.jpg',
       sourceUrl: s.url,
-      sourceLabel: 'Hacker News Source'
+      sourceLabel: host
     });
   });
 
