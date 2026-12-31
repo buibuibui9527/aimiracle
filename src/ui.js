@@ -23,7 +23,7 @@ export function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, ticker
   const zhToggleHref = isZh ? basePath : (basePath === '/' ? '/?lang=zh' : `${basePath}?lang=zh`);
   const tickerText = tickerItems.length
     ? tickerItems.map(t => `<span class="tick-item">${escHtml(t)}</span>`).join('<span class="tick-sep">·</span>')
-    : '<span class="tick-item">AIMIRACLE v3.0 · RED DOT EDITORIAL EDITION — 0% FEE P2P BASE / SOLANA / STELLAR</span><span class="tick-sep">·</span><span class="tick-item">LIVE DAILY GLOBAL AI &amp; CRYPTO RADAR AT /RADAR#TODAY · MCP POST /MCP</span>';
+    : '<span class="tick-item">AIMIRACLE v3.1 · RED DOT EDITORIAL EDITION — 0% FEE P2P BASE / SOLANA / STELLAR</span><span class="tick-sep">·</span><span class="tick-item">LIVE DAILY GLOBAL AI &amp; CRYPTO RADAR AT /RADAR#TODAY · MCP POST /MCP</span>';
 
   return `<!doctype html>
 <html lang="${htmlLang}">
@@ -1357,7 +1357,7 @@ export function renderGuideDetailPage({ slug, tickerItems, lang = 'en', canonica
 
   const relatedHtml = GUIDES.filter(g => g.slug !== slug).map(g => {
     const rc = isZh ? g.zh : g.en;
-    return `<a href="/guides/${g.slug}${isZh ? '?lang=zh' : ''}" style="display:block;padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;color:#38bdf8;text-decoration:none;font-size:0.88rem;">📄 ${escHtml(rc.title)} →</a>`;
+    return `<a href="/guides/${g.slug}${isZh ? '?lang=zh' : ''}" style="display:block;padding:9px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;color:var(--gold);text-decoration:none;font-size:0.88rem;">${escHtml(rc.title)} →</a>`;
   }).join('');
 
   const guidesLabel = isZh ? '實戰指南' : isEs ? 'Guías' : isPt ? 'Guias' : 'Guides';

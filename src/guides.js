@@ -39,37 +39,37 @@ export function renderSitewideAdSlot(lang = 'en') {
   const spBtn = isZh ? '預約贊助版位 ($19 Base USDC) ↗' : isEs ? 'Reservar Espacio ($19 Base USDC) ↗' : isPt ? 'Reservar Espaço ($19 Base USDC) ↗' : 'Book Sponsor Slot ($19 Base USDC) ↗';
   const ssBtn = isZh ? 'SideShift 跨鏈兌換（聯盟）↗' : isEs ? 'Intercambio SideShift (Afiliado) ↗' : isPt ? 'Troca SideShift (Afiliado) ↗' : 'SideShift Swap (Affiliate) ↗';
   return `
-  <section class="sitewide-ad-slot" aria-label="${ariaLabel}" style="max-width:1160px;margin:24px auto 0;padding:0 20px;">
-    <div style="background:linear-gradient(135deg,#0f1526,#121a2f);border:1px solid rgba(56,189,248,.28);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:center;">
+  <section class="sitewide-ad-slot" aria-label="${ariaLabel}" style="max-width:1160px;margin:28px auto 0;padding:0 20px;">
+    <div style="background:linear-gradient(135deg,#111115,#16161c);border:1px solid rgba(212,175,106,.34);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;align-items:center;">
       <div>
-        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:#38bdf8;font-weight:700;margin-bottom:5px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#D4AF6A;font-weight:700;margin-bottom:6px;">
           ${kicker}
         </div>
-        <div style="font-weight:700;font-size:0.98rem;color:#f8fafc;margin-bottom:4px;">
+        <div style="font-weight:700;font-size:0.98rem;color:#F5F1E8;margin-bottom:5px;line-height:1.35;">
           ${headline}
         </div>
-        <p style="margin:0 0 8px;font-size:0.82rem;color:#94a3b8;line-height:1.5;">
+        <p style="margin:0 0 10px;font-size:0.82rem;color:#9B9890;line-height:1.55;">
           ${bodyCopy}
         </p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <a href="${NOWPAYMENTS_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:9px;background:#0284c7;color:#fff;font-size:0.8rem;font-weight:700;text-decoration:none;">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <a href="${NOWPAYMENTS_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="display:inline-flex;align-items:center;padding:7px 13px;border-radius:8px;background:#D4AF6A;color:#09090B;font-size:0.8rem;font-weight:800;text-decoration:none;">
             ${ctaText}
           </a>
-          <a href="${guideHref}" style="font-size:0.8rem;color:#38bdf8;font-weight:600;">
+          <a href="${guideHref}" style="font-size:0.8rem;color:#D4AF6A;font-weight:600;">
             ${guideText}
           </a>
         </div>
-        <div style="margin-top:6px;font-size:0.72rem;color:#64748b;">
+        <div style="margin-top:7px;font-size:0.72rem;color:#7D7A72;line-height:1.45;">
           ${disclosure}
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;background:#0a0e1a;border:1px solid rgba(251,191,36,.32);border-radius:12px;padding:14px 16px;min-height:110px;">
-        <div style="font-size:0.7rem;color:#fbbf24;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">${spKicker}</div>
-        <div style="font-size:0.86rem;font-weight:700;color:#f8fafc;">${spTitle}</div>
-        <div style="font-size:0.78rem;color:#94a3b8;line-height:1.45;">${spDesc}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <a href="https://coinetnet.lushha21.workers.dev/?sponsor=1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:8px;background:#ca8a04;color:#0b0f19;font-size:0.78rem;font-weight:700;text-decoration:none;">${spBtn}</a>
-          <a href="${SIDESHIFT_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="font-size:0.78rem;color:#38bdf8;font-weight:600;">${ssBtn}</a>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;background:#09090B;border:1px solid rgba(245,241,232,.11);border-radius:12px;padding:15px 17px;min-height:112px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.68rem;color:#D4AF6A;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;">${spKicker}</div>
+        <div style="font-size:0.88rem;font-weight:700;color:#F5F1E8;">${spTitle}</div>
+        <div style="font-size:0.78rem;color:#9B9890;line-height:1.5;">${spDesc}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:2px;">
+          <a href="https://coinetnet.lushha21.workers.dev/?sponsor=1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:rgba(212,175,106,.14);border:1px solid rgba(212,175,106,.45);color:#D4AF6A;font-size:0.78rem;font-weight:700;text-decoration:none;">${spBtn}</a>
+          <a href="${SIDESHIFT_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="font-size:0.78rem;color:#7DD3C8;font-weight:600;">${ssBtn}</a>
         </div>
       </div>
     </div>
@@ -596,6 +596,86 @@ export const GUIDES = [
         {
           q: '哪些地區不能使用 NOWPayments 開立加密發票？',
           a: '依 2026/12/08 服務條款 v1.7 §15.1，美國、英國、歐盟、阿聯酋與俄羅斯居民或公民不適用。'
+        }
+      ]
+    }
+  },
+  {
+    slug: 'remote-mcp-streamable-http-glama-checklist',
+    updatedAt: '2026-12-31',
+    category: 'ai-agents',
+    en: {
+      title: '2027 Production Checklist: Streamable HTTP Remote MCP Servers, Glama 100% Health Checks & Official MCP Registry OIDC',
+      desc: 'Field-tested engineering guide to shipping zero-key remote MCP servers on Cloudflare Workers: fixing HTTP 202 notifications/initialized, HTTP 405 SSE probes, GitHub Actions OIDC registry publishing, and /.well-known/mcp/server-card.json.',
+      badge: 'MCP ENGINEERING PLAYBOOK · STREAMABLE HTTP 2025-03-26',
+      summary: 'Why remote MCP servers fail automated directory health checks at 0% — and the exact 5-point HTTP, OIDC, and discovery checklist that turns them 100% Healthy.',
+      sections: [
+        {
+          heading: '1. The Two HTTP Status Codes That Break Most Stateless Remote MCP Servers',
+          paragraphs: [
+            'When automated directories like Glama or MCP Inspector probe a remote Streamable HTTP MCP server (spec 2025-03-26), they run a strict handshake beyond initialize and tools/list: first they send a JSON-RPC notification (`notifications/initialized`, which has no `id`), and second they probe `GET /mcp` with `Accept: text/event-stream`.',
+            'If your Worker returns HTTP 400 or a JSON-RPC error on `notifications/*`, or returns HTTP 200 HTML to an SSE `GET /mcp` probe, health monitors mark the connector Unhealthy (0.0%). Fix: return `HTTP 202` with an empty body for all `notifications/*` methods, return `HTTP 200 {}` for `ping`, `HTTP 204` for `DELETE /mcp`, and `HTTP 405 Method Not Allowed` for `GET /mcp` when Accept includes `text/event-stream` without `text/html`.'
+          ]
+        },
+        {
+          heading: '2. Zero-Secret Publishing to the Official MCP Registry via GitHub Actions OIDC',
+          paragraphs: [
+            'Add a validated `server.json` manifest (declaring `remotes: [{ type: "streamable-http", url: "https://your-domain/mcp" }]`) to your public repository and publish via the official `mcp-publisher` CLI inside GitHub Actions using `id-token: write` OIDC authentication.',
+            'Once published under `io.github.<owner>/<repo>`, Glama and downstream agent directories auto-import the server within ~1 hour without manual form maintenance.'
+          ]
+        },
+        {
+          heading: '3. Dual-Audience Discovery: Humans + Autonomous AI Agents',
+          paragraphs: [
+            'Pair your `/mcp` endpoint with `/.well-known/mcp/server-card.json`, `/llms.txt`, `/SKILL.md`, and a clean Markdown digest (like AIMiracle `/radar/today.md`) so autonomous agents never need to scrape HTML, while human developers can inspect live tools and embed Glama connector badges directly on your homepage.'
+          ]
+        }
+      ],
+      faqs: [
+        {
+          q: 'Why does Glama mark my remote Cloudflare Workers MCP server Unhealthy (0%)?',
+          a: 'Most stateless Workers reject JSON-RPC notifications (`notifications/initialized`) with HTTP 400 instead of HTTP 202 Accepted, or return HTML instead of HTTP 405 to `GET /mcp` SSE probes.'
+        },
+        {
+          q: 'How do AI agents discover my remote MCP server without API keys?',
+          a: 'Publish `server.json` to the Official MCP Registry, expose `/.well-known/mcp/server-card.json` and `/llms.txt`, and list your server on Glama and awesome-remote-mcp-servers.'
+        }
+      ]
+    },
+    zh: {
+      title: '2027 遠端 MCP 伺服器實戰清單：Streamable HTTP、Glama 100% 健康檢查與官方 MCP Registry OIDC 發佈',
+      desc: '基於 Cloudflare Workers 實戰整理的遠端免金鑰 MCP 部署指南：徹底解決 notifications/initialized 應回 HTTP 202、SSE GET 探針回 HTTP 405、GitHub Actions OIDC 登錄與 AI 代理探索設定。',
+      badge: 'MCP 工程實戰指南 · STREAMABLE HTTP',
+      summary: '為什麼多數無狀態遠端 MCP 在目錄健康檢查顯示 0%？一次掌握 5 個關鍵 HTTP 狀態碼與官方登錄要點，讓 AI 代理 24 小時穩定調用。',
+      sections: [
+        {
+          heading: '一、讓遠端 MCP 健康度從 0% 變 100% 的兩個關鍵狀態碼',
+          paragraphs: [
+            '依據 MCP Streamable HTTP 2025-03-26 規範，Glama 等自動化監測器在呼叫 `initialize` 之後，會立即送出不帶 `id` 的 `notifications/initialized`，並對 `GET /mcp`（帶 `Accept: text/event-stream`）發送 SSE 探針。',
+            '實務解方：所有 `notifications/*` 必須回傳空內容的 `HTTP 202`、`ping` 回 `HTTP 200`、`DELETE /mcp` 回 `HTTP 204`；若為無狀態伺服器，純 SSE 的 `GET /mcp` 應回傳 `HTTP 405`（不影響瀏覽器開啟 HTML 說明頁）。'
+          ]
+        },
+        {
+          heading: '二、透過 GitHub Actions OIDC 免密鑰登錄 Official MCP Registry',
+          paragraphs: [
+            '在公開倉庫放置符合結構的 `server.json` 並以 GitHub Actions `id-token: write` 搭配 `mcp-publisher` 發佈，約 1 小時內即可被 Glama 與主流代理生態自動索引。'
+          ]
+        },
+        {
+          heading: '三、同時服務人類與自主 AI 代理的雙軌結構',
+          paragraphs: [
+            '同時提供 `/.well-known/mcp/server-card.json`、`/llms.txt`、`/SKILL.md` 與純 Markdown 摘要（例如 AIMiracle `/radar/today.md`），能讓搜尋引擎與 LLM 代理無需解析複雜 HTML 即精準引用。'
+          ]
+        }
+      ],
+      faqs: [
+        {
+          q: '為什麼 Cloudflare Workers 部署的 MCP 在 Glama 顯示 Unhealthy？',
+          a: '最常見原因是 `notifications/initialized` 未回傳 `HTTP 202`，或無狀態 `GET /mcp` SSE 探針未回傳 `HTTP 405`。'
+        },
+        {
+          q: '部署遠端免金鑰 MCP 需要花錢買伺服器嗎？',
+          a: '不需要，Cloudflare Workers 免費方案配合 Edge Cache 即可承載高併發遠端 MCP 查詢。'
         }
       ]
     }

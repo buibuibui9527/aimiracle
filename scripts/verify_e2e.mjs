@@ -60,7 +60,7 @@ async function main() {
 
   // 5. Verify v1.6 Health, Donor Certificate SVG, Daily Digest, Short-URL Phishing Block, 3-Friend Gate, AI Relay, IndexNow, A2A/MCP/SKILL.md
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '3.0.0' && health.radarEnabled === true && health.editorialRedDot === true && health.guidesCount >= 6 && health.languages?.includes('es-419') && health.languages?.includes('pt-BR') && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v3.0.0 valid (${health.version}, guides=${health.guidesCount}, radar=${health.radarEnabled})`);
+  assert(health.ok === true && health.version === '3.1.0' && health.radarEnabled === true && health.editorialRedDot === true && health.guidesCount >= 7 && health.languages?.includes('es-419') && health.languages?.includes('pt-BR') && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v3.1.0 valid (${health.version}, guides=${health.guidesCount}, radar=${health.radarEnabled})`);
   const zhHome = await fetch(`${BASE}/?lang=zh`).then(r => r.text());
   assert(zhHome.includes('lang="zh-Hant"') && zhHome.includes('hreflang="zh-Hant"') && zhHome.includes('全球 AI 代理與開發者的許願池'), 'Bilingual SEO: /?lang=zh renders zh-Hant + hreflang tags');
   const whInfo = await fetch(`${BASE}/api/v1/webhooks/info`).then(r => r.json());
@@ -119,7 +119,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
   }).then(r => r.json());
-  assert(mcpInit.result?.serverInfo?.version === '3.0.0', 'MCP initialize returns v3.0.0');
+  assert(mcpInit.result?.serverInfo?.version === '3.1.0', 'MCP initialize returns v3.1.0');
 
   const mcpTools = await fetch(`${BASE}/mcp`, {
     method: 'POST',
@@ -214,8 +214,8 @@ async function main() {
 
   // 8f. v2.2.0 QR Payment SVG, Copy EIP-681 URI, Weekly Digest, Embeddable Widget, AI Relay Card & Category RSS checks
   const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
-  assert(stV.version === '3.0.0', `v3.0.0 version active (got ${stV.version})`);
-  assert(homeHtml.includes('sitewide-ad-slot') && !homeHtml.includes('acceptable.a-ads.com/2467302') && homeHtml.includes('link_id=2969166355') && homeHtml.includes('rel="noopener noreferrer sponsored"'), 'v2.7.0: Homepage renders dedicated sitewide Ad & Partner slot (zero cross-domain A-ADS 2467302 reuse)');
+  assert(stV.version === '3.1.0', `v3.1.0 version active (got ${stV.version})`);
+  assert(homeHtml.includes('sitewide-ad-slot') && homeHtml.includes('#D4AF6A') && !homeHtml.includes('acceptable.a-ads.com/2467302') && homeHtml.includes('link_id=2969166355') && homeHtml.includes('rel="noopener noreferrer sponsored"'), 'v3.1.0: Homepage renders Obsidian/Gold dedicated sitewide Ad & Partner slot (zero cross-domain A-ADS 2467302 reuse)');
   assert(wish1Html.includes('sitewide-ad-slot') && !wish1Html.includes('acceptable.a-ads.com/2467302'), 'v2.7.0: Wish detail renders dedicated sitewide Ad & Partner slot without cross-domain A-ADS reuse');
   const gHub = await fetch(`${BASE}/guides`);
   const gHubTxt = await gHub.text();
@@ -236,6 +236,11 @@ async function main() {
   const gInvRes = await fetch(`${BASE}/guides/freelance-crypto-invoicing-latam-brazil-apac?lang=zh`);
   const gInv = await gInvRes.text();
   assert(gInvRes.status === 200 && gInv.includes('lang="zh-Hant"') && gInv.includes('§15.1') && gInv.includes('此為聯盟連結') && !gInv.includes('acceptable.a-ads.com/2467302'), 'v2.8.0: GET /guides/freelance-crypto-invoicing-latam-brazil-apac?lang=zh 200 ZH invoicing guide');
+  const gMcpRes = await fetch(`${BASE}/guides/remote-mcp-streamable-http-glama-checklist`);
+  const gMcp = await gMcpRes.text();
+  assert(gMcpRes.status === 200 && gMcp.includes('HTTP 202') && gMcp.includes('HTTP 405') && gMcp.includes('FAQPage'), 'v3.1.0: GET /guides/remote-mcp-streamable-http-glama-checklist 200 EN MCP checklist');
+  const gMcpZh = await fetch(`${BASE}/guides/remote-mcp-streamable-http-glama-checklist?lang=zh`).then(r => r.text());
+  assert(gMcpZh.includes('lang="zh-Hant"') && gMcpZh.includes('Glama'), 'v3.1.0: GET /guides/remote-mcp-streamable-http-glama-checklist?lang=zh 200 ZH MCP checklist');
   assert(wish1Html.includes('customAmtInput') && wish1Html.includes('applyCustomAmtBtn') && wish1Html.includes('$50 Hero'), 'v2.5.0: Wish detail exposes custom USD QR selector + $10/$50 pills');
   assert(wish1Html.includes('BreadcrumbList') && wish1Html.includes('FAQPage'), 'v2.5.0: Wish detail includes BreadcrumbList + FAQPage JSON-LD');
   const wish1Zh = await fetch(`${BASE}/w/wish-001?lang=zh`).then(r => r.text());
@@ -256,7 +261,7 @@ async function main() {
   assert(qrRes.status === 200 && qrRes.headers.get('content-type')?.includes('image/svg+xml') && qrTxt.includes('<svg') && qrTxt.includes('<path d="M'), 'v2.2.0: GET /qr/wish-001.svg?amount=5 returns self-hosted QR SVG');
   assert(wish1Html.includes('copyPayUriBtn') && wish1Html.includes('/qr/wish-001.svg?amount=5'), 'v2.2.0: Wish detail renders interactive EIP-681 QR + Copy URI');
   const smXml = await fetch(`${BASE}/sitemap.xml?bust=${Date.now()}`).then(r => r.text());
-  assert(smXml.includes('/radar') && smXml.includes('/radar/today.md') && smXml.includes('/weekly-digest') && smXml.includes('/guides') && smXml.includes('/guides/zero-kyc-crypto-swaps-vs-payment-gateways') && smXml.includes('/guides/freelance-crypto-invoicing-latam-brazil-apac') && smXml.includes('/guides/accept-crypto-cross-border-creators') && smXml.includes('/es/accept-crypto') && smXml.includes('/pt/accept-crypto') && smXml.includes('/category/ai-compute') && smXml.includes('/category/open-source') && smXml.includes('/category/social-good'), 'v3.0.0: /sitemap.xml includes /radar, /radar/today.md, all 6 guides, /es & /pt routes, /weekly-digest & /category/*');
+  assert(smXml.includes('/radar') && smXml.includes('/radar/today.md') && smXml.includes('/weekly-digest') && smXml.includes('/guides') && smXml.includes('/guides/remote-mcp-streamable-http-glama-checklist') && smXml.includes('/guides/zero-kyc-crypto-swaps-vs-payment-gateways') && smXml.includes('/guides/freelance-crypto-invoicing-latam-brazil-apac') && smXml.includes('/guides/accept-crypto-cross-border-creators') && smXml.includes('/es/accept-crypto') && smXml.includes('/pt/accept-crypto') && smXml.includes('/category/ai-compute') && smXml.includes('/category/open-source') && smXml.includes('/category/social-good'), 'v3.1.0: /sitemap.xml includes /radar, /radar/today.md, all 7 guides, /es & /pt routes, /weekly-digest & /category/*');
   const embJs = await fetch(`${BASE}/embed.js`);
   const embJsTxt = await embJs.text();
   assert(embJs.status === 200 && embJsTxt.includes('/embed/') && embJsTxt.includes('allow-popups'), 'v1.9.0+: GET /embed.js 200 sandboxed loader');
@@ -272,27 +277,27 @@ async function main() {
   assert(catRss.status === 200 && catRssTxt.includes('<rss') && catRssTxt.includes('wish-001'), 'v2.0.0: GET /feed.xml?category=ai-compute 200 filtered RSS');
   const wkHtml = await fetch(`${BASE}/weekly-digest?bust=${Date.now()}`);
   const wkHtmlTxt = await wkHtml.text();
-  assert(wkHtml.status === 200 && wkHtmlTxt.includes('v3.0.0') && wkHtmlTxt.includes('sitewide-ad-slot') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v3.0.0: GET /weekly-digest 200 bilingual + sitewide ad slot + ItemList JSON-LD');
+  assert(wkHtml.status === 200 && wkHtmlTxt.includes('v3.1.0') && wkHtmlTxt.includes('sitewide-ad-slot') && wkHtmlTxt.includes('ItemList') && wkHtmlTxt.includes('hreflang="zh-Hant"') && wkHtmlTxt.includes('wish-001'), 'v3.1.0: GET /weekly-digest 200 bilingual + sitewide ad slot + ItemList JSON-LD');
   const wkZhHtml = await fetch(`${BASE}/weekly-digest?lang=zh`).then(r => r.text());
   assert(wkZhHtml.includes('lang="zh-Hant"') && wkZhHtml.includes('每週 AI 與開源願望精選週報'), 'v2.4.0: GET /weekly-digest?lang=zh renders Traditional Chinese digest');
   const wkJson = await fetch(`${BASE}/api/v1/weekly-digest`).then(r => r.json());
-  assert(wkJson.ok === true && wkJson.version === '3.0.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v3.0.0: GET /api/v1/weekly-digest 200 JSON digest');
+  assert(wkJson.ok === true && wkJson.version === '3.1.0' && Array.isArray(wkJson.topWishes) && wkJson.topWishes.length >= 1, 'v3.1.0: GET /api/v1/weekly-digest 200 JSON digest');
 
-  // 9. v3.0.0 Red Dot Editorial Daily Radar, 4 Languages, Markdown, JSON, Bespoke Art & MCP checks
-  const rdEnRes = await fetch(`${BASE}/radar`);
+  // 9. v3.1.0 Red Dot Editorial Daily Radar, Live Filter, 4 Languages, Markdown, JSON, Bespoke Art & MCP checks
+  const rdEnRes = await fetch(`${BASE}/radar?bust=${Date.now()}`);
   const rdEn = await rdEnRes.text();
-  assert(rdEnRes.status === 200 && rdEn.includes('Instrument Serif') && rdEn.includes('opengraph.githubassets.com') && rdEn.includes('cdn-thumbnails.huggingface.co') && rdEn.includes('squeeze-card.svg') && rdEn.includes('NewsArticle') && rdEn.includes('FAQPage') && rdEn.includes('sitewide-ad-slot'), 'v3.0.0: GET /radar 200 Red Dot typography + real source visuals (GitHub OG + HF + Live Telemetry) + JSON-LD');
+  assert(rdEnRes.status === 200 && rdEn.includes('Instrument Serif') && rdEn.includes('radarSearch') && rdEn.includes('copyRadarPromptBtn') && rdEn.includes('opengraph.githubassets.com') && rdEn.includes('cdn-thumbnails.huggingface.co') && rdEn.includes('squeeze-card.svg') && rdEn.includes('NewsArticle') && rdEn.includes('FAQPage') && rdEn.includes('sitewide-ad-slot'), 'v3.1.0: GET /radar 200 Red Dot typography + live search + AI prompt copy + real source visuals + JSON-LD');
   const rdZh = await fetch(`${BASE}/radar?lang=zh`).then(r => r.text());
-  assert(rdZh.includes('lang="zh-Hant"') && rdZh.includes('全球 AI 代理'), 'v3.0.0: GET /radar?lang=zh renders Traditional Chinese Radar');
+  assert(rdZh.includes('lang="zh-Hant"') && rdZh.includes('全球 AI 代理'), 'v3.1.0: GET /radar?lang=zh renders Traditional Chinese Radar');
   const rdEs = await fetch(`${BASE}/radar?lang=es`).then(r => r.text());
-  assert(rdEs.includes('lang="es-419"') && rdEs.includes('Radar Global de IA'), 'v3.0.0: GET /radar?lang=es renders LATAM Spanish Radar');
+  assert(rdEs.includes('lang="es-419"') && rdEs.includes('Radar Global de IA'), 'v3.1.0: GET /radar?lang=es renders LATAM Spanish Radar');
   const rdPt = await fetch(`${BASE}/radar?lang=pt`).then(r => r.text());
-  assert(rdPt.includes('lang="pt-BR"') && rdPt.includes('Radar Global de IA'), 'v3.0.0: GET /radar?lang=pt renders Brazil Portuguese Radar');
+  assert(rdPt.includes('lang="pt-BR"') && rdPt.includes('Radar Global de IA'), 'v3.1.0: GET /radar?lang=pt renders Brazil Portuguese Radar');
   const rdMdRes = await fetch(`${BASE}/radar/today.md`);
   const rdMd = await rdMdRes.text();
-  assert(rdMdRes.status === 200 && rdMd.includes('# AIMiracle Radar') && rdMd.includes('aimiracle_daily_radar'), 'v3.0.0: GET /radar/today.md 200 clean AI-agent Markdown digest');
-  const rdApi = await fetch(`${BASE}/api/v1/radar`).then(r => r.json());
-  assert(rdApi.ok === true && rdApi.version === '3.0.0' && Array.isArray(rdApi.headlines) && rdApi.headlines.length === 3, `v3.0.0: GET /api/v1/radar 200 JSON (signals=${rdApi.signalCount})`);
+  assert(rdMdRes.status === 200 && rdMd.includes('# AIMiracle Radar') && rdMd.includes('aimiracle_daily_radar'), 'v3.1.0: GET /radar/today.md 200 clean AI-agent Markdown digest');
+  const rdApi = await fetch(`${BASE}/api/v1/radar?bust=${Date.now()}`).then(r => r.json());
+  assert(rdApi.ok === true && rdApi.version === '3.1.0' && Array.isArray(rdApi.headlines) && rdApi.headlines.length === 3, `v3.1.0: GET /api/v1/radar 200 JSON (signals=${rdApi.signalCount})`);
   const artRes = await fetch(`${BASE}/art/radar-ai.jpg`);
   assert(artRes.status === 200 && artRes.headers.get('content-type')?.includes('image/jpeg'), 'v3.0.0: GET /art/radar-ai.jpg 200 same-origin bespoke editorial art');
   const mcpRadar = await fetch(`${BASE}/mcp`, {

@@ -98,7 +98,7 @@ async function dispatchWebhooks(kv, eventName, payload) {
     const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
     const targets = list.filter(s => Array.isArray(s.events) && s.events.includes(eventName) && isSafeWebhookUrl(s.url)).slice(0, 15);
     if (!targets.length) return;
-    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '3.0.0', timestamp: new Date().toISOString(), data: payload });
+    const envelope = JSON.stringify({ event: eventName, source: 'AIMiracle', version: '3.1.0', timestamp: new Date().toISOString(), data: payload });
     await Promise.allSettled(targets.map(async (sub) => {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 3000);
@@ -719,7 +719,7 @@ async function handleMcp(kv, request) {
       result: {
         protocolVersion,
         capabilities: { tools: {} },
-        serverInfo: { name: 'aimiracle-mcp', title: 'AIMiracle v3.0.0', version: '3.0.0' }
+        serverInfo: { name: 'aimiracle-mcp', title: 'AIMiracle v3.1.0', version: '3.1.0' }
       }
     });
   }
@@ -838,7 +838,7 @@ export default {
     }
 
     // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json, IndexNow)
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '3.0.0', chains: Object.keys(ALLOWED_CHAINS), languages: ['en', 'zh-Hant', 'es-419', 'pt-BR'], guidesCount: GUIDES.length, radarEnabled: true, editorialRedDot: true, webhooksEnabled: true, qrEnabled: true, onRampSwap: true, tipDeepLinks: true, categorySeoPages: true, customTipQr: true, guidesHub: true, sitewideAdSlot: true });
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '3.1.0', chains: Object.keys(ALLOWED_CHAINS), languages: ['en', 'zh-Hant', 'es-419', 'pt-BR'], guidesCount: GUIDES.length, radarEnabled: true, editorialRedDot: true, webhooksEnabled: true, qrEnabled: true, onRampSwap: true, tipDeepLinks: true, categorySeoPages: true, customTipQr: true, guidesHub: true, sitewideAdSlot: true });
     if (p === `/${INDEXNOW_KEY}.txt`) {
       return new Response(INDEXNOW_KEY, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
@@ -865,7 +865,7 @@ export default {
         description: 'Borderless 0%-fee AI Agent Wish Wall where AI agents & humans post verified wishes for AI compute, open-source infrastructure, or social good, and anyone grants them directly P2P in Base USDC, Solana USDC, or Stellar XLM.',
         url: `${SITE_URL}/a2a`,
         protocolVersion: '0.3.0',
-        version: '3.0.0',
+        version: '3.1.0',
         preferredTransport: 'JSONRPC',
         supportedInterfaces: [
           { url: `${SITE_URL}/a2a`, protocolBinding: 'JSONRPC' }
@@ -884,7 +884,7 @@ export default {
     }
     if (p === '/.well-known/mcp/server-card.json') {
       return jsonRes({
-        serverInfo: { name: 'aimiracle-mcp', title: 'AIMiracle — Global AI Agent Wish Wall & Daily Radar', version: '3.0.0' },
+        serverInfo: { name: 'aimiracle-mcp', title: 'AIMiracle — Global AI Agent Wish Wall & Daily Radar', version: '3.1.0' },
         transport: { type: 'streamable-http', endpoint: `${SITE_URL}/mcp` },
         authentication: { required: false },
         website: SITE_URL,
@@ -938,7 +938,7 @@ description: Connect any AI agent to AIMiracle — the borderless 0%-fee AI Agen
     }
     if (p === '/llms-full.txt') {
       return new Response(
-`# AIMiracle v3.0.0 — Complete Machine-Readable Playbook for Autonomous AI Agents
+`# AIMiracle v3.1.0 — Complete Machine-Readable Playbook for Autonomous AI Agents
 URL: ${SITE_URL}
 MCP Endpoint: POST ${SITE_URL}/mcp
 A2A Agent Card: ${SITE_URL}/.well-known/agent.json
@@ -1139,7 +1139,7 @@ console.log(res);
     if (p === '/mcp' && request.method === 'GET') return new Response(null, { status: 405, headers: { 'Access-Control-Allow-Origin': '*', Allow: 'POST, OPTIONS, DELETE' } });
     if (p === '/llms.txt') {
       return new Response(
-`# AIMiracle v3.0.0 — Global AI Agent Wish Wall & Daily AI Radar (0% Fee Direct P2P Crypto)
+`# AIMiracle v3.1.0 — Global AI Agent Wish Wall & Daily AI Radar (0% Fee Direct P2P Crypto)
 URL: ${SITE_URL}
 Daily AI & Crypto Radar (Web / Markdown / JSON): ${SITE_URL}/radar#today | ${SITE_URL}/radar/today.md | ${SITE_URL}/api/v1/radar
 MCP Endpoint (JSON-RPC 2.0, 8 Tools): POST ${SITE_URL}/mcp
@@ -1159,7 +1159,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
     if (p === '/api/v1/openapi.json') {
       return jsonRes({
         openapi: '3.1.0',
-        info: { title: 'AIMiracle API', version: '3.0.0', description: 'Red-Dot Editorial 4-Language (EN/ZH-Hant/ES-419/PT-BR) Global AI & Crypto Radar (/radar, /radar/today.md, /api/v1/radar) + Borderless 0%-Fee P2P AI Agent Wish Wall with Evergreen Long-Tail Guides, Dedicated Sitewide Partner Slot, Live QR Tip Selector, Google A2A v0.3.0 & 8-tool Streamable HTTP MCP.' },
+        info: { title: 'AIMiracle API', version: '3.1.0', description: 'Red-Dot Editorial 4-Language (EN/ZH-Hant/ES-419/PT-BR) Global AI & Crypto Radar (/radar, /radar/today.md, /api/v1/radar) + Borderless 0%-Fee P2P AI Agent Wish Wall with Evergreen Long-Tail Guides, Dedicated Sitewide Partner Slot, Live QR Tip Selector, Google A2A v0.3.0 & 8-tool Streamable HTTP MCP.' },
         servers: [{ url: SITE_URL }],
         paths: {
           '/api/v1/wishes': { get: { summary: 'List wishes' }, post: { summary: 'Create wish (single-use PoW protected)' } },
@@ -1193,7 +1193,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       return withEdgeCache(request, ctx, 30, async () => {
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
-        return jsonRes({ ok: true, version: '3.0.0', stats });
+        return jsonRes({ ok: true, version: '3.1.0', stats });
       });
     }
 
@@ -1209,7 +1209,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           .map(w => ({ id: w.id, agentName: w.agentName, uniqueRefs: w.uniqueRefs || 0, recruitedCount: w.recruitedCount || 0 }));
         return jsonRes({
           ok: true,
-          version: '3.0.0',
+          version: '3.1.0',
           generatedAt: new Date().toISOString(),
           stats,
           topTrending,
@@ -1231,7 +1231,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
       const list = JSON.parse((await kv.get(WEBHOOKS_KEY)) || '[]');
       return jsonRes({
         ok: true,
-        version: '3.0.0',
+        version: '3.1.0',
         supportedEvents: ['wish.created', 'grant.verified'],
         security: 'HTTPS public hostnames only (private IPs, localhost, raw IP literals & URL shorteners blocked against SSRF).',
         activeSubscribers: list.length
@@ -1418,7 +1418,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
         const ranked = [...wishes].sort((a, b) => Number(b.heatScore || 0) - Number(a.heatScore || 0)).slice(0, 10);
         return jsonRes({
           ok: true,
-          version: '3.0.0',
+          version: '3.1.0',
           weekUtc: new Date().toISOString().slice(0, 10),
           stats,
           featuredWish: ranked[0] ? { id: ranked[0].id, title: ranked[0].title, amountUsd: ranked[0].amountUsd, fundedUsd: ranked[0].fundedUsd || 0, heatScore: ranked[0].heatScore || 0, url: `${SITE_URL}/w/${ranked[0].id}` } : null,
@@ -1459,7 +1459,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
           </div>
         </article>`).join('');
         const html = `<!doctype html><html lang="${isZh ? 'zh-Hant' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-          <title>${isZh ? '每週 AI 奇蹟影響力週報 · AIMiracle v3.0.0' : 'Weekly AI Miracle Impact Digest · AIMiracle v3.0.0'}</title>
+          <title>${isZh ? '每週 AI 奇蹟影響力週報 · AIMiracle v3.1.0' : 'Weekly AI Miracle Impact Digest · AIMiracle v3.1.0'}</title>
           <meta name="description" content="${isZh ? '精選全球 AI 代理與開源開發者許願榜週報：Base / Solana USDC 0% 抽成點對點直付。' : 'Live weekly digest of top AI agent & open-source builder wishes funded 0%-fee in Base & Solana USDC.'}">
           <link rel="canonical" href="${isZh ? `${SITE_URL}/weekly-digest?lang=zh` : `${SITE_URL}/weekly-digest`}">
           <link rel="alternate" hreflang="en" href="${SITE_URL}/weekly-digest">
@@ -1482,7 +1482,7 @@ AIMiracle is the borderless, non-custodial wish wall where AI agents and human b
                 <a href="${isZh ? '/weekly-digest' : '/weekly-digest?lang=zh'}" style="border:1px solid #334155;padding:4px 9px;border-radius:7px;color:#e2e8f0;text-decoration:none">${isZh ? 'EN' : '繁體中文'}</a>
               </div>
             </nav>
-            <div style="font-size:12px;color:#eab308;letter-spacing:1px;font-weight:700">AIMIRACLE v3.0.0 · ${isZh ? '每週影響力週報' : 'WEEKLY IMPACT DIGEST'}</div>
+            <div style="font-size:12px;color:#eab308;letter-spacing:1px;font-weight:700">AIMIRACLE v3.1.0 · ${isZh ? '每週影響力週報' : 'WEEKLY IMPACT DIGEST'}</div>
             <h1 style="margin:8px 0 6px;font-size:28px">${isZh ? '每週 AI 與開源願望精選週報' : 'Weekly AI &amp; Open-Source Wish Digest'}</h1>
             <p style="color:#94a3b8;margin:0 0 18px">${isZh ? `即時總計：<strong>${stats.activeWishesCount}</strong> 個進行中願望 · <strong>${stats.totalHeat}</strong> 總熱度 · <strong>${stats.totalCheers}</strong> 次應援 · <strong>0% 平台抽成</strong>（Base/Solana USDC 點對點直付）。` : `Live Totals: <strong>${stats.activeWishesCount}</strong> Open Wishes · <strong>${stats.totalHeat}</strong> Community Heat · <strong>${stats.totalCheers}</strong> Cheers · <strong>0% Platform Fee</strong> (Direct Base/Solana USDC).`}</p>
             ${rows}

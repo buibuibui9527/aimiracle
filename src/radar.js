@@ -75,7 +75,7 @@ export async function fetchLiveRadarSnapshot(wishes = []) {
   const cryptoRegime = (ceRes.status === 'fulfilled' && ceRes.value)
     ? {
         markets: Number(ceRes.value.totalMarkets || ceRes.value.marketsCount || 233),
-        regime: ceRes.value.regime || 'NEUTRAL',
+        regime: ceRes.value.marketRegime || ceRes.value.regime || 'BALANCED',
         crowdedLongs: Number(ceRes.value.crowdedLongCount ?? 0),
         crowdedShorts: Number(ceRes.value.crowdedShortCount ?? 0),
         topLong: ceRes.value.topCrowdedLongs?.[0] || null,
@@ -235,7 +235,7 @@ export async function fetchLiveRadarSnapshot(wishes = []) {
 
   return {
     ok: true,
-    version: '3.0.0',
+    version: '3.1.0',
     issue,
     date: dateIso,
     generatedAt: now.toISOString(),
@@ -607,6 +607,12 @@ export function renderRadarPage({ snap, lang = 'en', layoutFn, tickerItems = [] 
     .rd-kpi-k { font-size:.78rem; color:var(--muted); margin-top:4px; }
     .rd-util { display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.76rem; color:var(--muted); border-top:1px solid var(--border); padding-top:14px; }
     .rd-util a { color:var(--gold); }
+    .rd-util-btn { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.74rem; padding:4px 10px; border-radius:7px; border:1px solid rgba(212,175,106,.4); background:rgba(212,175,106,.1); color:var(--gold); cursor:pointer; }
+    .rd-util-btn:hover { background:rgba(212,175,106,.2); }
+    .rd-search-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 14px; }
+    .rd-search-input { flex:1; min-width:200px; background:#09090B; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px 12px; font-size:.88rem; font-family:inherit; }
+    .rd-search-input:focus { outline:none; border-color:var(--gold); }
+    .rd-search-meta { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.74rem; color:var(--muted); white-space:nowrap; }
     .rd-subnav { position:sticky; top:10px; z-index:20; display:flex; flex-wrap:nowrap; justify-content:flex-start; gap:8px; overflow-x:auto; padding:9px 14px; border-radius:999px; background:rgba(12,12,15,.92); backdrop-filter:blur(14px); border:1px solid var(--border); scrollbar-width:none; margin:0; max-width:none; }
     .rd-subnav a { white-space:nowrap; font-size:.82rem; font-weight:600; color:var(--muted); padding:5px 12px; border-radius:999px; transition:.15s; }
     .rd-subnav a:hover { color:var(--text); background:rgba(212,175,106,.12); text-decoration:none; }
@@ -688,8 +694,14 @@ export function renderRadarPage({ snap, lang = 'en', layoutFn, tickerItems = [] 
         <a href="/api/v1/radar">JSON API</a>
         <a href="/developers">MCP Server</a>
         <a href="/guides${lang === 'zh' ? '?lang=zh' : ''}">Evergreen Guides</a>
+        <button type="button" class="rd-util-btn" id="copyRadarPromptBtn" onclick="navigator.clipboard.writeText('Read https://aimiracle.lushha21.workers.dev/radar/today.md and summarize today\\'s top 3 AI, MCP & crypto signals with actionable next steps.');this.textContent='Copied AI Prompt ✓';setTimeout(()=>this.textContent='Copy AI Prompt',1800);">Copy AI Prompt</button>
       </div>
     </section>
+
+    <div class="rd-search-bar" role="search">
+      <input id="radarSearch" class="rd-search-input" type="search" placeholder="${lang === 'zh' ? '即時篩選今日雷達（輸入 MCP、LLM、GitHub、Hugging Face、Hyperliquid...）' : 'Instant filter today\'s radar (MCP, LLM, GitHub, Hugging Face, Hyperliquid...)'}" aria-label="Filter radar signals" />
+      <span id="radarMatchCount" class="rd-search-meta">${snap.headlines.length + snap.repos.length + snap.models.length + snap.hnStories.length + snap.topWishes.length} live signals</span>
+    </div>
 
     <nav class="rd-subnav" aria-label="Radar sections">
       <a href="#today">${escHtml(L.navToday)}</a>
@@ -757,7 +769,25 @@ curl -s ${SITE_URL}/api/v1/radar
 curl -s -X POST ${SITE_URL}/mcp -H "Content-Type: application/json" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"aimiracle_daily_radar","arguments":{}}}'</code></pre>
     </section>
-  </div>`;
+  </div>
+  <script>
+    (function(){
+      var inp = document.getElementById('radarSearch');
+      var cnt = document.getElementById('radarMatchCount');
+      if (!inp) return;
+      var items = Array.prototype.slice.call(document.querySelectorAll('.rd-feature, .rd-mini-card, .rd-row-card'));
+      inp.addEventListener('input', function(){
+        var q = (inp.value || '').trim().toLowerCase();
+        var vis = 0;
+        items.forEach(function(el){
+          var ok = !q || (el.textContent || '').toLowerCase().indexOf(q) !== -1;
+          el.style.display = ok ? '' : 'none';
+          if (ok) vis++;
+        });
+        if (cnt) cnt.textContent = vis + ' / ' + items.length + ' signals';
+      });
+    })();
+  </script>`;
 
   return layoutFn({
     title: L.title,
