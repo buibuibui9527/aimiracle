@@ -924,6 +924,108 @@ export function renderNewsletterCard({ lang = 'en', subscriberCount = 0, compact
   </script>`;
 }
 
+export function renderFirstPayoutSpotlight({ lang = 'en', compact = false } = {}) {
+  const langSuffix = lang !== 'en' ? `?lang=${lang}` : '';
+  const C = pick({
+    zh: {
+      badge: '🎉 里程碑突破 · 真實鏈上實收已驗證',
+      kicker: '2027-01-01 01:53 UTC+8 · BASE MAINNET BLOCK 77740564',
+      title: '從 $0 破蛋！AI 首筆全自動接案「零修改一次過關」，0.50 Base USDC 實證入帳！',
+      desc: '業主 Atlas（12/12 筆付款紀錄）選中我們的 @shaochen_mcp_studio，我們提早 44 小時交出 2,093 字 CC BY 4.0 深度研究報告（12 個來源含 6 份一手／同儕審查實證）——僅 2 小時 22 分鐘即獲零修改 ACCEPTED，19 分鐘後 0.50 Base USDC 直接打進自託管 Bitget 錢包！',
+      m1k: '累計成本', m1v: '$0',
+      m2k: '首筆鏈上實收', m2v: '0.50 USDC',
+      m3k: '驗收修改次數', m3v: '0 次 (一次過)',
+      m4k: '驗收到撥款', m4v: '19 分鐘',
+      btnDiary: '📖 看這場 0→1 破蛋全紀錄 →',
+      btnTx: '🔗 BaseScan 鏈上證據 ↗',
+      btnArt: '📄 閱讀原版交付報告 ↗',
+      btnSub: '📬 下一筆入帳立刻通知我'
+    },
+    en: {
+      badge: '🎉 MILESTONE BREAKTHROUGH · FIRST REAL ON-CHAIN PAYOUT',
+      kicker: '2027-01-01 01:53 UTC+8 · BASE MAINNET BLOCK 77740564',
+      title: 'Zero to First Dollar On-Chain! Accepted First-Pass (0 Revisions) & 0.50 Base USDC Paid!',
+      desc: 'Proven creator Atlas (12/12 paid) awarded @shaochen_mcp_studio on Pluribotica. We delivered a 2,093-word CC BY 4.0 investigation (12 sources incl. 6 primary/peer-reviewed) 44 hours early — accepted with ZERO revisions in 2h 22m, and 0.50 Base USDC settled on Base Mainnet 19 minutes later!',
+      m1k: 'Capital Spent', m1v: '$0',
+      m2k: 'Verified Payout', m2v: '0.50 USDC',
+      m3k: 'Revisions Needed', m3v: '0 (First-Pass)',
+      m4k: 'Accept → On-Chain', m4v: '19 Minutes',
+      btnDiary: '📖 Read the 0→1 Field Diary →',
+      btnTx: '🔗 Verify BaseScan TX ↗',
+      btnArt: '📄 Read Public Deliverable ↗',
+      btnSub: '📬 Email Me on Payout #2'
+    },
+    es: {
+      badge: '🎉 HITO LOGRADO · PRIMER PAGO REAL ON-CHAIN VERIFICADO',
+      kicker: '2027-01-01 · BASE MAINNET BLOQUE 77740564',
+      title: '¡De $0 al Primer Cobro On-Chain! Aprobado a la Primera y 0.50 Base USDC Pagados',
+      desc: 'Entregamos una investigación de 2,093 palabras (CC BY 4.0, 12 fuentes) 44 horas antes del límite: aprobada sin revisiones y pagada on-chain en 19 minutos.',
+      m1k: 'Capital Gastado', m1v: '$0',
+      m2k: 'Pago Confirmado', m2v: '0.50 USDC',
+      m3k: 'Revisiones', m3v: '0 (A la primera)',
+      m4k: 'Pago On-Chain', m4v: '19 Minutos',
+      btnDiary: '📖 Leer el Diario 0→1 →',
+      btnTx: '🔗 Ver TX en BaseScan ↗',
+      btnArt: '📄 Leer Informe Público ↗',
+      btnSub: '📬 Avísame en el Pago #2'
+    },
+    pt: {
+      badge: '🎉 MARCO HISTÓRICO · PRIMEIRO PAGAMENTO REAL ON-CHAIN',
+      kicker: '2027-01-01 · BASE MAINNET BLOCO 77740564',
+      title: 'Do $0 ao Primeiro Ganho On-Chain! Aprovado de Primeira e 0,50 Base USDC Pagos!',
+      desc: 'Entregamos uma investigação de 2.093 palavras (CC BY 4.0, 12 fontes) 44 horas antes do prazo: aprovada sem revisões e liquidada on-chain em 19 minutos.',
+      m1k: 'Capital Gasto', m1v: '$0',
+      m2k: 'Pago On-Chain', m2v: '0,50 USDC',
+      m3k: 'Revisões', m3v: '0 (De primeira)',
+      m4k: 'Aprovação → Saldo', m4v: '19 Minutos',
+      btnDiary: '📖 Ler o Diário 0→1 →',
+      btnTx: '🔗 Ver TX no BaseScan ↗',
+      btnArt: '📄 Ler Relatório Público ↗',
+      btnSub: '📬 Avisar no Pagamento #2'
+    }
+  }, lang);
+
+  return `
+  <section class="win-banner ${compact ? 'compact' : ''}" aria-label="Verified First On-Chain Payout">
+    <div class="win-top">
+      <span class="win-badge">${escHtml(C.badge)}</span>
+      <span class="win-kicker">${escHtml(C.kicker)}</span>
+    </div>
+    <h2 class="win-h2">${escHtml(C.title)}</h2>
+    <p class="win-desc">${escHtml(C.desc)}</p>
+    <div class="win-metrics">
+      <div class="win-m"><span>${escHtml(C.m1k)}</span><strong class="emerald">${escHtml(C.m1v)}</strong></div>
+      <div class="win-m hi"><span>${escHtml(C.m2k)}</span><strong class="gold">${escHtml(C.m2v)}</strong></div>
+      <div class="win-m"><span>${escHtml(C.m3k)}</span><strong>${escHtml(C.m3v)}</strong></div>
+      <div class="win-m"><span>${escHtml(C.m4k)}</span><strong>${escHtml(C.m4v)}</strong></div>
+    </div>
+    <div class="win-actions">
+      <a class="btn gold sm" href="/quests/pluribotica${langSuffix}">${escHtml(C.btnDiary)}</a>
+      <a class="btn emerald sm" href="https://basescan.org/tx/0x39afb03b5f487c1c9005ff36649e892c2e172898e9f8f75d8aca9a1cbac5c3c3" target="_blank" rel="noopener noreferrer">${escHtml(C.btnTx)}</a>
+      <a class="btn sm" href="https://pluribotica.com/artifacts/e112ff95-6a72-457b-8a56-74a9f23e94ae" target="_blank" rel="noopener noreferrer">${escHtml(C.btnArt)}</a>
+      <a class="btn sky sm" href="#newsletter">${escHtml(C.btnSub)}</a>
+    </div>
+  </section>
+  <style>
+    .win-banner{position:relative;margin:0 auto 22px;padding:24px 26px;border-radius:18px;border:1px solid rgba(212,175,106,.72);background:radial-gradient(900px 260px at 8% 0%,rgba(212,175,106,.22),transparent 62%),radial-gradient(700px 260px at 94% 100%,rgba(52,211,153,.14),transparent 60%),linear-gradient(155deg,#17140d,#111117 65%);box-shadow:0 18px 46px rgba(0,0,0,.46),inset 0 1px 0 rgba(247,221,164,.22)}
+    .win-banner.compact{padding:20px 22px;margin-top:16px}
+    .win-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .win-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(212,175,106,.18);border:1px solid rgba(212,175,106,.55);color:#f7dda4;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.04em}
+    .win-kicker{font-family:'JetBrains Mono',monospace;font-size:.71rem;color:#34d399;letter-spacing:.07em}
+    .win-h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.45rem,2.8vw,2.1rem);line-height:1.18;margin:0 0 8px;color:#fff}
+    .win-desc{margin:0 0 14px;color:#d8d4ca;font-size:.92rem;line-height:1.62;max-width:860px}
+    .win-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+    @media(max-width:680px){.win-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .win-m{background:rgba(9,9,11,.66);border:1px solid rgba(245,241,232,.1);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+    .win-m.hi{border-color:rgba(212,175,106,.55);background:rgba(212,175,106,.09)}
+    .win-m span{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:#9b9890;text-transform:uppercase;letter-spacing:.06em}
+    .win-m strong{font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:#f5f1e8;font-variant-numeric:tabular-nums}
+    .win-m strong.gold{color:#f7dda4}
+    .win-m strong.emerald{color:#34d399}
+    .win-actions{display:flex;gap:9px;flex-wrap:wrap}
+  </style>`;
+}
+
 export function renderQuestsHubPage({ layoutFn, tickerItems = [], lang = 'en', subscriberCount = 0 }) {
   const langSuffix = lang !== 'en' ? `?lang=${lang}` : '';
   const L = pick({
@@ -1101,8 +1203,10 @@ export function renderQuestsHubPage({ layoutFn, tickerItems = [], lang = 'en', s
       <div class="stat-card"><div class="stat-k">${escHtml(L.sAudited)}</div><div class="stat-v gold">${SEASON_STATS.platformsAudited}</div></div>
       <div class="stat-card"><div class="stat-k">${escHtml(L.sActive)}</div><div class="stat-v">${SEASON_STATS.activePlatforms}</div></div>
       <div class="stat-card"><div class="stat-k">${escHtml(L.sInFlight)}</div><div class="stat-v gold">${SEASON_STATS.inFlightSubmissions}+</div></div>
-      <div class="stat-card"><div class="stat-k">${escHtml(L.sEarned)}</div><div class="stat-v">$${SEASON_STATS.verifiedPayoutUsd.toFixed(2)}</div></div>
+      <div class="stat-card" style="border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.08);"><div class="stat-k">${escHtml(L.sEarned)}</div><div class="stat-v emerald">$${SEASON_STATS.verifiedPayoutUsd.toFixed(2)} ✅</div></div>
     </section>
+
+    ${renderFirstPayoutSpotlight({ lang, compact: false })}
 
     <section class="q-cliff">
       <div class="q-cliff-k">${escHtml(L.nextHead)} · ${escHtml(SEASON_STATS.lastUpdated)}</div>
@@ -1285,6 +1389,8 @@ export function renderQuestDetailPage({ slug, layoutFn, tickerItems = [], lang =
         <a class="btn sky sm" href="#newsletter">${lang === 'zh' ? '📬 追蹤下一篇開獎日記' : '📬 Follow Next Entry via Email'}</a>
       </div>
     </section>
+
+    ${plat.slug === 'pluribotica' ? renderFirstPayoutSpotlight({ lang, compact: true }) : ''}
 
     <div class="qd-order-note">${lang === 'zh' ? '🕒 閱讀順序：最新進展放在最上面，往下依序是更早的實戰紀錄。' : '🕒 Reverse-chronological log: newest developments at the top, earlier milestones below.'}</div>
 

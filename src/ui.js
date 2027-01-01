@@ -6,7 +6,7 @@ import {
   escHtml
 } from './security.js';
 import { GUIDES, renderSitewideAdSlot } from './guides.js';
-import { renderNewsletterCard } from './quests.js';
+import { renderNewsletterCard, renderFirstPayoutSpotlight } from './quests.js';
 
 const SITE_NAME = 'AIMiracle';
 const SITE_URL = 'https://aimiracle.lushha21.workers.dev';
@@ -420,6 +420,8 @@ export function renderHomePage({ wishes, stats, filters, tickerItems, lang = 'en
     <h1>${P.h1}</h1>
     <p>${P.sub}</p>
   </section>
+
+  ${renderFirstPayoutSpotlight({ lang, compact: false })}
 
   <section class="pillar-grid" aria-label="Featured Destinations">
     <a class="pillar-card p-gold" href="/quests${langSuffix}">
