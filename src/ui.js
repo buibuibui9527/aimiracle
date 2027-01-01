@@ -25,7 +25,7 @@ export function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, ticker
   const langSuffix = lang !== 'en' ? `?lang=${lang}` : '';
   const tickerText = tickerItems.length
     ? tickerItems.map(t => `<span class="tick-item">${escHtml(t)}</span>`).join('<span class="tick-sep">·</span>')
-    : '<span class="tick-item">AIMIRACLE v3.3 · AI QUEST HUB (24 SITES + 6 LIVE DIARIES) · DAILY ARCADE · 0% FEE WISH WALL</span><span class="tick-sep">·</span><span class="tick-item">EXPLORE /QUESTS · PLAY /ARCADE · WISH AT /POST · AUTO-MULTILINGUAL</span>';
+    : '<span class="tick-item">AIMIRACLE v3.4 · FIRST ON-CHAIN PAYOUT (0.50 BASE USDC) · 24-SITE AI QUEST HUB · DAY 02 ARCADE</span><span class="tick-sep">·</span><span class="tick-item">EXPLORE /QUESTS · PLAY /ARCADE/PRISM-AEGIS · WISH AT /POST · AUTO-MULTILINGUAL</span>';
 
   return `<!doctype html>
 <html lang="${htmlLang}">
@@ -35,6 +35,7 @@ export function layout({ title, desc, path = '/', ogUrl = SITE_URL, body, ticker
 <meta name="google-site-verification" content="w_rG7nJeWzI5P7mAnljnXsmuH8FDijg60n2v8b2p7Ps" />
 <title>${escHtml(title)} · ${SITE_NAME}</title>
 <meta name="description" content="${escHtml(desc)}" />
+<link rel="canonical" href="${escHtml(ogUrl)}" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />

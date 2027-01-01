@@ -6,10 +6,45 @@ const SFX_CDN = 'https://cdn.jsdelivr.net/gh/wyzowl/sfx-kit@main';
 
 export const ARCADE_GAMES = [
   {
+    slug: 'prism-aegis',
+    day: 2,
+    releaseDate: '2027-01-01',
+    badge: 'DAY 02 · NEW · 7-MECHANIC TACTICAL COMBO',
+    mechanics: [
+      'Hard Counters (3-Shape Triangle)',
+      'One Resource, Two Uses (Flux)',
+      'Pick 1 of 3 + Multiplicative Synergy',
+      'Telegraphed Sentinel Danger',
+      'The Closing Space (Shrinking Arena)',
+      'Power Spike (4s Nova Shatter)',
+      'Surprise Vault + <0.15s Retry'
+    ],
+    en: {
+      title: 'PRISM AEGIS: TRINITY PARRY',
+      subtitle: 'Counter 3 distinct geometric shard classes, spend shared Flux on Shield Repair vs 4s Nova Shatter, survive telegraphed Sentinels & stack multiplicative Synergy tags every wave.',
+      cta: 'Play Day 02 Drop →'
+    },
+    zh: {
+      title: '稜鏡神盾：三元彈反 (PRISM AEGIS)',
+      subtitle: '看準三色幾何屬性硬克制彈反、抉擇共用能量「補盾或 4 秒星爆清場」，每波三選一疊出乘法協同標籤、抗衡空間收縮！',
+      cta: '立即開玩 Day 02 新作 →'
+    },
+    es: {
+      title: 'PRISM AEGIS: TRINITY PARRY',
+      subtitle: 'Domina el triángulo de contraataque, gestiona Flux entre Escudo y Nova de 4s, y combina cartas con sinergia multiplicativa cada oleada.',
+      cta: 'Jugar Día 02 →'
+    },
+    pt: {
+      title: 'PRISM AEGIS: TRINITY PARRY',
+      subtitle: 'Domine o triângulo de contra-ataque, gerencie Flux entre Escudo e Nova de 4s, e combine cartas com sinergia multiplicativa a cada onda.',
+      cta: 'Jogar Dia 02 →'
+    }
+  },
+  {
     slug: 'obsidian-pulse',
     day: 1,
     releaseDate: '2026-12-31',
-    badge: 'DAY 01 · 8-MECHANIC COMBO',
+    badge: 'DAY 01 · v1.1 VISUAL JUICE UPGRADE',
     mechanics: [
       'Perfect Timing (95ms 3×)',
       'Press Your Luck (Unbanked Pot)',
@@ -911,6 +946,22 @@ export function renderObsidianPulseGameHtml({ siteUrl, lang = 'en', isCoinetnet 
         ctx.globalAlpha = state.flash * 0.22;
         ctx.fillRect(0, 0, w, h);
         ctx.globalAlpha = 1;
+      }
+
+      // v1.1 Visual Juice: Ambient orbital sparks + Overdrive golden rim aura
+      const tNow = performance.now() * 0.001;
+      for (let oi = 0; oi < 8; oi++) {
+        const ang = tNow * (0.45 + (oi % 3) * 0.18) + oi * (Math.PI / 4);
+        const rad = Math.min(w, h) * (0.28 + (oi % 2) * 0.11);
+        ctx.fillStyle = state.overdrive > 0 ? 'rgba(74,222,128,0.45)' : 'rgba(212,175,106,0.28)';
+        ctx.beginPath();
+        ctx.arc(w / 2 + Math.cos(ang) * rad, h / 2 + Math.sin(ang) * rad, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (state.overdrive > 0) {
+        ctx.strokeStyle = 'rgba(74,222,128,0.55)';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(3, 3, w - 6, h - 6);
       }
 
       // Live Ghost Progress Bar along bottom edge of canvas (Mechanic #13/#16)
