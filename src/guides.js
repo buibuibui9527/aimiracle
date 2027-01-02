@@ -2,6 +2,8 @@ import { escHtml } from './security.js';
 
 export const NOWPAYMENTS_AFFILIATE_URL = 'https://account.nowpayments.io/create-account?link_id=2969166355';
 export const SIDESHIFT_AFFILIATE_URL = 'https://sideshift.ai/a/pAkgyUNP55';
+export const PROMOTEDBY_AFFILIATE_URL = 'https://promotedby.ai/?ref=agent_g161gaq2ozryrl8o';
+export const SELLAPP_PARTNER_URL = 'https://museviralstudio.sell.app';
 
 export function renderSitewideAdSlot(lang = 'en') {
   const isZh = lang === 'zh';
@@ -70,6 +72,8 @@ export function renderSitewideAdSlot(lang = 'en') {
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:2px;">
           <a href="https://coinetnet.lushha21.workers.dev/?sponsor=1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:rgba(212,175,106,.14);border:1px solid rgba(212,175,106,.45);color:#D4AF6A;font-size:0.78rem;font-weight:700;text-decoration:none;">${spBtn}</a>
           <a href="${SIDESHIFT_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="font-size:0.78rem;color:#7DD3C8;font-weight:600;">${ssBtn}</a>
+          <a href="${PROMOTEDBY_AFFILIATE_URL}" target="_blank" rel="noopener noreferrer sponsored" style="font-size:0.76rem;color:#A7F3D0;font-weight:600;">${isZh ? 'PromotedBy AI 推廣 (聯盟) ↗' : 'PromotedBy AI (Affiliate) ↗'}</a>
+          <a href="${SELLAPP_PARTNER_URL}" target="_blank" rel="noopener noreferrer sponsored" style="font-size:0.76rem;color:#C4B5FD;font-weight:600;">${isZh ? 'Muse 數位商店 (合作) ↗' : 'Muse AI Store (Partner) ↗'}</a>
         </div>
       </div>
     </div>

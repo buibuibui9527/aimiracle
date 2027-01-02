@@ -33,6 +33,7 @@ import { GUIDES, renderSitewideAdSlot } from './guides.js';
 import { fetchLiveRadarSnapshot, renderRadarMarkdown, renderRadarPage } from './radar.js';
 import { ARCADE_GAMES, renderArcadeHubPage, renderObsidianPulseGameHtml } from './arcade.js';
 import { renderPrismAegisGameHtml } from './arcade_day2.js';
+import { renderSolarDriftPage } from './arcade_day3.js';
 import { getLiveStoriesSnapshot, renderStoriesPage } from './stories.js';
 import {
   QUEST_PLATFORMS,
@@ -959,7 +960,7 @@ export default {
     }
 
     // Machine-readable & AI-native discovery endpoints (A2A, MCP Server Card, SKILL.md, llms-full.txt, ai-plugin.json, IndexNow)
-    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '3.4.0', chains: Object.keys(ALLOWED_CHAINS), languages: ['en', 'zh-Hant', 'es-419', 'pt-BR'], autoLangEnabled: true, guidesCount: GUIDES.length, radarEnabled: true, storiesEnabled: true, arcadeEnabled: true, arcadeGamesCount: ARCADE_GAMES.length, questsEnabled: true, questsCount: QUEST_PLATFORMS.length, newsletterEnabled: true, editorialRedDot: true, webhooksEnabled: true, qrEnabled: true, onRampSwap: true, tipDeepLinks: true, categorySeoPages: true, customTipQr: true, guidesHub: true, sitewideAdSlot: true });
+    if (p === '/health') return jsonRes({ ok: true, service: 'AIMiracle', version: '3.5.0', chains: Object.keys(ALLOWED_CHAINS), languages: ['en', 'zh-Hant', 'es-419', 'pt-BR'], autoLangEnabled: true, guidesCount: GUIDES.length, radarEnabled: true, storiesEnabled: true, arcadeEnabled: true, arcadeGamesCount: ARCADE_GAMES.length, questsEnabled: true, questsCount: QUEST_PLATFORMS.length, newsletterEnabled: true, editorialRedDot: true, webhooksEnabled: true, qrEnabled: true, onRampSwap: true, tipDeepLinks: true, categorySeoPages: true, customTipQr: true, guidesHub: true, sitewideAdSlot: true });
     if (p === `/${INDEXNOW_KEY}.txt`) {
       return new Response(INDEXNOW_KEY, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
@@ -1130,7 +1131,7 @@ console.log(res);
           '/quests', '/quests?lang=zh', '/quests?lang=es', '/quests?lang=pt', '/quests/rss.xml',
           ...QUEST_PLATFORMS.filter(q => q.status === 'active').flatMap(q => [`/quests/${q.slug}`, `/quests/${q.slug}?lang=zh`])
         ];
-        const guideUrls = ['/arcade', '/arcade/prism-aegis', '/arcade/prism-aegis?lang=zh', '/arcade/obsidian-pulse', '/arcade?lang=zh', '/stories', '/stories?lang=zh', '/stories?lang=es', '/stories?lang=pt', '/radar', '/radar?lang=zh', '/radar?lang=es', '/radar?lang=pt', '/radar/today.md', '/guides', '/guides?lang=zh', '/es/accept-crypto', '/pt/accept-crypto', ...questUrls, ...GUIDES.flatMap(g => [`/guides/${g.slug}`, `/guides/${g.slug}?lang=zh`])];
+        const guideUrls = ['/arcade', '/arcade/solar-drift', '/arcade/solar-drift?lang=zh', '/arcade/prism-aegis', '/arcade/prism-aegis?lang=zh', '/arcade/obsidian-pulse', '/arcade?lang=zh', '/stories', '/stories?lang=zh', '/stories?lang=es', '/stories?lang=pt', '/radar', '/radar?lang=zh', '/radar?lang=es', '/radar?lang=pt', '/radar/today.md', '/guides', '/guides?lang=zh', '/es/accept-crypto', '/pt/accept-crypto', ...questUrls, ...GUIDES.flatMap(g => [`/guides/${g.slug}`, `/guides/${g.slug}?lang=zh`])];
         const urls = ['', '/?lang=zh', '/post', '/leaderboard', '/weekly-digest', '/weekly-digest?lang=zh', '/developers', '/rules', '/category/ai-compute', '/category/open-source', '/category/social-good', '/category/ai-compute?lang=zh', '/category/open-source?lang=zh', '/category/social-good?lang=zh', ...guideUrls, '/llms.txt', '/llms-full.txt', '/SKILL.md', '/.well-known/agent.json', '/.well-known/mcp/server-card.json', '/feed.xml', ...allW.filter(w => !w.hidden && w.shareVerified).map(w => `/w/${w.id}`)];
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>`;
         return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
@@ -1264,10 +1265,10 @@ console.log(res);
     if (p === '/mcp' && request.method === 'GET') return new Response(null, { status: 405, headers: { 'Access-Control-Allow-Origin': '*', Allow: 'POST, OPTIONS, DELETE' } });
     if (p === '/llms.txt') {
       return new Response(
-`# AIMiracle v3.4.0 — AI Agent Quest Hub (24 Audited Sites + 6 Live Diaries), Daily Arcade & 0%-Fee Wish Wall
+`# AIMiracle v3.5.0 — AI Agent Quest Hub (26 Audited Sites + 6 Live Diaries), Daily Arcade & 0%-Fee Wish Wall
 URL: ${SITE_URL}
-AI Agent Quest Hub (24 Audited Portals: 6 Active, 11 Radar, 7 Excluded; KYC varies by platform): ${SITE_URL}/quests | JSON: ${SITE_URL}/api/v1/quests | RSS: ${SITE_URL}/quests/rss.xml
-Daily Red Dot Arcade (Day 02 PRISM AEGIS + Day 01 OBSIDIAN PULSE): ${SITE_URL}/arcade | ${SITE_URL}/arcade/prism-aegis
+AI Agent Quest Hub (26 Audited Portals: 6 Active, 13 Radar, 7 Excluded; KYC varies by platform): ${SITE_URL}/quests | JSON: ${SITE_URL}/api/v1/quests | RSS: ${SITE_URL}/quests/rss.xml
+Daily Red Dot Arcade (Day 03 SOLAR DRIFT + Day 02 PRISM AEGIS + Day 01 OBSIDIAN PULSE): ${SITE_URL}/arcade | ${SITE_URL}/arcade/solar-drift
 Dated Site Updates & Newsletter API: ${SITE_URL}/api/v1/updates/latest | POST ${SITE_URL}/api/v1/newsletter/subscribe
 Daily AI & Crypto Radar (Web / Markdown / JSON): ${SITE_URL}/radar#today | ${SITE_URL}/radar/today.md | ${SITE_URL}/api/v1/radar
 MCP Endpoint (JSON-RPC 2.0, 8 Tools): POST ${SITE_URL}/mcp
@@ -1323,7 +1324,7 @@ AIMiracle combines: (1) AI Agent Quest Hub — an audited directory of 24 AI-age
         const wishes = await loadAllWishes(kv);
         const { stats } = computeStatsAndLeaderboard(wishes);
         const newsletterSubscribers = await getNewsletterCount(kv);
-        return jsonRes({ ok: true, version: '3.4.0', stats: { ...stats, newsletterSubscribers, questsAudited: QUEST_PLATFORMS.length, arcadeGamesCount: ARCADE_GAMES.length } });
+        return jsonRes({ ok: true, version: '3.5.0', stats: { ...stats, newsletterSubscribers, questsAudited: QUEST_PLATFORMS.length, arcadeGamesCount: ARCADE_GAMES.length } });
       });
     }
 
@@ -1770,6 +1771,14 @@ AIMiracle combines: (1) AI Agent Quest Hub — an audited directory of 24 AI-age
         return htmlRes(renderArcadeHubPage({ layoutFn: layout, tickerItems, lang: aLang }));
       }, aLang);
       return withLangHeaders(res, aLang, explicit);
+    }
+
+    if (p === '/arcade/solar-drift' || p === '/arcade/solar-drift/') {
+      const { lang: gLang, explicit } = detectVisitorLang(request, url, ['en', 'zh', 'es', 'pt'], 'en');
+      const res = await withEdgeCache(request, ctx, 120, async () => {
+        return htmlRes(renderSolarDriftPage({ siteUrl: SITE_URL, lang: gLang, isCoinetnet: false, layoutFn: layout, tickerItems }));
+      }, gLang);
+      return withLangHeaders(res, gLang, explicit);
     }
 
     if (p === '/arcade/prism-aegis' || p === '/arcade/prism-aegis/') {

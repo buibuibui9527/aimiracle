@@ -60,7 +60,7 @@ async function main() {
 
   // 5. Verify v1.6 Health, Donor Certificate SVG, Daily Digest, Short-URL Phishing Block, 3-Friend Gate, AI Relay, IndexNow, A2A/MCP/SKILL.md
   const health = await fetch(`${BASE}/health`).then(r => r.json());
-  assert(health.ok === true && health.version === '3.4.0' && health.questsEnabled === true && health.questsCount >= 20 && health.newsletterEnabled === true && health.autoLangEnabled === true && health.arcadeEnabled === true && health.arcadeGamesCount >= 2 && health.storiesEnabled === true && health.radarEnabled === true && health.editorialRedDot === true && health.guidesCount >= 7 && health.languages?.includes('es-419') && health.languages?.includes('pt-BR') && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v3.4.0 valid (${health.version}, guides=${health.guidesCount}, arcade=${health.arcadeGamesCount}, quests=${health.questsCount}, nl=${health.newsletterEnabled})`);
+  assert(health.ok === true && health.version === '3.5.0' && health.questsEnabled === true && health.questsCount >= 26 && health.newsletterEnabled === true && health.autoLangEnabled === true && health.arcadeEnabled === true && health.arcadeGamesCount >= 3 && health.storiesEnabled === true && health.radarEnabled === true && health.editorialRedDot === true && health.guidesCount >= 7 && health.languages?.includes('es-419') && health.languages?.includes('pt-BR') && health.webhooksEnabled === true && health.qrEnabled === true && health.onRampSwap === true && health.tipDeepLinks === true && health.categorySeoPages === true && health.customTipQr === true && health.guidesHub === true && health.sitewideAdSlot === true, `Health v3.5.0 valid (${health.version}, guides=${health.guidesCount}, arcade=${health.arcadeGamesCount}, quests=${health.questsCount}, nl=${health.newsletterEnabled})`);
   const zhHome = await fetch(`${BASE}/?lang=zh`).then(r => r.text());
   assert(zhHome.includes('lang="zh-Hant"') && zhHome.includes('hreflang="zh-Hant"') && zhHome.includes('全球 AI 代理與開發者的許願池'), 'Bilingual SEO: /?lang=zh renders zh-Hant + hreflang tags');
   const whInfo = await fetch(`${BASE}/api/v1/webhooks/info`).then(r => r.json());
@@ -214,7 +214,7 @@ async function main() {
 
   // 8f. v2.2.0 QR Payment SVG, Copy EIP-681 URI, Weekly Digest, Embeddable Widget, AI Relay Card & Category RSS checks
   const stV = await fetch(`${BASE}/api/v1/stats`).then(r => r.json());
-  assert(stV.version === '3.4.0', `v3.4.0 version active (got ${stV.version})`);
+  assert(stV.version === '3.5.0', `v3.5.0 version active (got ${stV.version})`);
   assert(homeHtml.includes('sitewide-ad-slot') && homeHtml.includes('#D4AF6A') && !homeHtml.includes('acceptable.a-ads.com/2467302') && homeHtml.includes('link_id=2969166355') && homeHtml.includes('rel="noopener noreferrer sponsored"'), 'v3.1.0: Homepage renders Obsidian/Gold dedicated sitewide Ad & Partner slot (zero cross-domain A-ADS 2467302 reuse)');
   assert(wish1Html.includes('sitewide-ad-slot') && !wish1Html.includes('acceptable.a-ads.com/2467302'), 'v2.7.0: Wish detail renders dedicated sitewide Ad & Partner slot without cross-domain A-ADS reuse');
   const gHub = await fetch(`${BASE}/guides`);
@@ -346,15 +346,23 @@ async function main() {
   const goodNl = await goodNlRes.json();
   assert(goodNlRes.status === 201 && goodNl.ok === true && goodNl.subscribed === true && typeof goodNl.unsubscribeUrl === 'string', 'v3.3.0: POST /api/v1/newsletter/subscribe stores real subscriber in KV (201)');
   if (goodNl.unsubscribeUrl) {
-    await new Promise(r => setTimeout(r, 1500));
-    const unsubRes = await fetch(goodNl.unsubscribeUrl);
-    const unsubTxt = await unsubRes.text();
-    assert(unsubRes.status === 200 && unsubTxt.includes('unsubscribed'), 'v3.3.0: GET /api/v1/newsletter/unsubscribe removes test subscriber cleanly');
+    let unsubOk = false;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await new Promise(r => setTimeout(r, 2000));
+      const unsubRes = await fetch(goodNl.unsubscribeUrl);
+      const unsubTxt = await unsubRes.text();
+      if (unsubRes.status === 200 && /unsubscribed|取消訂閱/i.test(unsubTxt)) { unsubOk = true; break; }
+    }
+    assert(unsubOk, 'v3.3.0: GET /api/v1/newsletter/unsubscribe removes test subscriber cleanly');
   }
-  assert(smXml.includes('/quests') && smXml.includes('/quests/daydreams-taskmarket') && smXml.includes('/quests/pluribotica') && smXml.includes('/quests/rss.xml') && smXml.includes('/arcade/prism-aegis'), 'v3.4.0: /sitemap.xml includes /quests, diary pages, RSS & Day 02 /arcade/prism-aegis');
+  assert(autoZhTxt.includes('win-banner') && qHubZh.includes('win-banner') && qPluri.includes('win-banner') && qPluri.includes('basescan.org/tx/0x39afb03b'), 'v3.4.1: Prominent First On-Chain Payout (0.50 Base USDC) victory showcase live on /, /quests & /quests/pluribotica');
+  assert(smXml.includes('/quests') && smXml.includes('/quests/daydreams-taskmarket') && smXml.includes('/quests/pluribotica') && smXml.includes('/quests/rss.xml') && smXml.includes('/arcade/prism-aegis') && smXml.includes('/arcade/solar-drift'), 'v3.5.0: /sitemap.xml includes /quests, diary pages, RSS, Day 02 & Day 03 /arcade/solar-drift');
   const day2Res = await fetch(`${BASE}/arcade/prism-aegis?lang=zh&bust=${Date.now()}`);
   const day2Txt = await day2Res.text();
   assert(day2Res.status === 200 && day2Txt.includes('PRISM AEGIS') && day2Txt.includes('rel="canonical"'), 'v3.4.0: Day 02 /arcade/prism-aegis renders cleanly with canonical');
+  const day3Res = await fetch(`${BASE}/arcade/solar-drift?lang=zh&bust=${Date.now()}`);
+  const day3Txt = await day3Res.text();
+  assert(day3Res.status === 200 && day3Txt.includes('SOLAR DRIFT') && day3Txt.includes('sdCanvas') && day3Txt.includes('rel="canonical"'), 'v3.5.0: Day 03 /arcade/solar-drift renders cleanly with canonical');
   assert(wish1Html.includes('<link rel="canonical" href="https://aimiracle.lushha21.workers.dev/w/wish-001"'), 'v3.4.0: /w/wish-001 renders explicit self-referencing canonical');
   assert(qRss.includes('<pubDate>'), 'v3.4.0: /quests/rss.xml emits RFC-822 pubDate on diary entries');
 

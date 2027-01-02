@@ -6,6 +6,41 @@ const SFX_CDN = 'https://cdn.jsdelivr.net/gh/wyzowl/sfx-kit@main';
 
 export const ARCADE_GAMES = [
   {
+    slug: 'solar-drift',
+    day: 3,
+    releaseDate: '2027-01-02',
+    badge: 'DAY 03 · NEW · 7-MECHANIC ORBITAL COMBO',
+    mechanics: [
+      'Risk & Reward (3× Solar Corona)',
+      'Press Your Luck (Unbanked Shards Pot)',
+      'Hidden Shortcut (Gold Wormhole +250)',
+      'Tension & Release (Storm vs Calm)',
+      'The Comeback (Emergency Repair)',
+      'Race Your Ghost (?beat= Target)',
+      'So Close + <0.15s Instant Retry'
+    ],
+    en: {
+      title: 'SOLAR DRIFT: ORBITAL SLINGSHOT',
+      subtitle: 'Dive into the 3× Inner Solar Corona to stack exponential unbanked shards, thread Golden Wormholes (+250 & cool heat), bank before Solar Flares hit, and race your Ghost!',
+      cta: 'Play Day 03 Drop →'
+    },
+    zh: {
+      title: '太陽漂移：軌道彈射 (SOLAR DRIFT)',
+      subtitle: '按住潛入 3 倍高風險日冕內環狂吸未鎖定獎池、穿過隱藏金色蟲洞瞬間 +250 散熱、在太陽耀斑爆發前按下鎖定入袋並競速殘影！',
+      cta: '立即開玩 Day 03 新作 →'
+    },
+    es: {
+      title: 'SOLAR DRIFT: ORBITAL SLINGSHOT',
+      subtitle: 'Sumérgete en la Corona 3× para multiplicar tu bote, cruza Portales Dorados (+250) y asegura antes de la llamarada.',
+      cta: 'Jugar Día 03 →'
+    },
+    pt: {
+      title: 'SOLAR DRIFT: ORBITAL SLINGSHOT',
+      subtitle: 'Mergulhe na Coroa 3× para multiplicar o pote, atravesse Portais Dourados (+250) e salve antes das erupções.',
+      cta: 'Jogar Dia 03 →'
+    }
+  },
+  {
     slug: 'prism-aegis',
     day: 2,
     releaseDate: '2027-01-01',

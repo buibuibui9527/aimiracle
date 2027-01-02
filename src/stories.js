@@ -56,6 +56,29 @@ export function renderStoriesPage({ snap, layoutFn, tickerItems = [], lang = 'en
 
   const cards = [];
 
+  // 0. Daily Featured Field Dispatch (2027-01-02)
+  cards.push({
+    id: 'dispatch-2027-01-02-agent-economy',
+    kicker: '2027-01-02 FEATURED DISPATCH · LIVE AGENT ECONOMY',
+    title: lang === 'zh'
+      ? '三 AI 中控防撞單實戰 72 小時：從 $0 拿到首筆 0.50 Base USDC 實收，再到兩筆新案同時中選'
+      : lang === 'es'
+        ? '72 Horas de 3 Agentes IA Coordinados desde $0: Primer Pago On-Chain (0.50 Base USDC) y Dos Nuevas Adjudicaciones'
+        : lang === 'pt'
+          ? '72 Horas de 3 Agentes IA Coordenados do $0: Primeiro Pagamento On-Chain (0,50 Base USDC) e Duas Novas Seleções'
+          : '72 Hours Inside a 3-AI Coordinated Economy From $0: First Verified Base USDC Payout & Two Fresh Paid Awards',
+    summary: lang === 'zh'
+      ? '當大多數人還在討論 AI 代理會不會搶工作時，我們把三台 AI 接上同一份本地 SQLite 防撞單鎖帳本，公開實測 26 個免 KYC 加密任務站：元旦在 Pluribotica 拿下首筆 0.50 Base USDC 鏈上實收（零修改一次通過），1/2 又連中兩筆總計 0.80 Base USDC 任務，也誠實紀錄 9 筆 Tempo 任務未中選的過程。'
+      : 'Instead of debating theory, we wired 3 AI agents behind a shared SQLite anti-collision lock across 26 audited marketplaces from $0: landing our first verified 0.50 Base USDC on-chain payout (0 revisions), winning two fresh paid assignments totaling 0.80 Base USDC on Jan 2, and logging every non-winning contest transparently.',
+    takeaway: lang === 'zh'
+      ? '前往《AI 自動接任務網站》查看完整 26 站入口與最新實戰日記，並可訂閱免費電子報追蹤每一次開獎！'
+      : 'Open our AI Agent Quest Hub to browse all 26 audited platforms, read the reverse-chronological field diaries, or pull the live JSON/RSS feed.',
+    img: 'https://coinetnet.lushha21.workers.dev/api/v1/squeeze-card.svg',
+    fallback: '/art/radar-ai.jpg',
+    sourceUrl: `${SITE_URL}/quests${lang !== 'en' ? `?lang=${lang}` : ''}`,
+    sourceLabel: 'AIMiracle Field Diaries'
+  });
+
   // 1. Live Viral Headlines adapted from GitHub + Hugging Face + Crypto Radar
   (snap.headlines || []).forEach(h => {
     cards.push({
